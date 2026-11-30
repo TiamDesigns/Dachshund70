@@ -1,7 +1,7 @@
 import FreeCAD as App, Part, Mesh, MeshPart, math
 E=r"<work>/exports/"
-O=r"<work>/print-v19/"
-V='v19'
+O=r"<work>/print-v20/"
+V='v20'
 c=math.cos(math.radians(4)); s=math.sin(math.radians(4))
 X0=44.0
 def box(x0,y0,z0,x1,y1,z1): return Part.makeBox(x1-x0,y1-y0,z1-z0,App.Vector(x0,y0,z0))
@@ -64,5 +64,6 @@ save(PL,'Dachshund70-Wired-Plate-print-left-%s.stl'%V,0.01); save(PR,'Dachshund7
 
 t=Part.read(E+'tray.step')
 m=App.Matrix(); m.rotateX(math.radians(-4)); t=t.transformGeometry(m)
+m=App.Matrix(); m.rotateX(math.radians(180)); t=t.transformGeometry(m)
 bb=t.BoundBox; t.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin))
-save(t,'Dachshund70-Rev3-Screen-tray-%s.stl'%V,0.01)
+save(t,'Dachshund70-Rev3-Screen-carrier-%s.stl'%V,0.01)

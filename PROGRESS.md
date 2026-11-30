@@ -17,13 +17,21 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 - Feet: six YMDK silicone bars (40.5 x 11.8 x 1.8, R5.9 ends) in 40.7 x 12.0 x 0.8 pockets at the old foot
   positions. The bottom shell has no through holes but the eight case-screw holes; the hub board is held by one M3
   heat-set insert (blind, under H2) and its ports in the back wall.
+- Full print set v20 (Tiam rejected v19's screen slot and 2-screw tray: droop, complex geometry): the screen column is
+  refilled solid down to the same underside level as the other bezels (M z 8.5), and the panel drops into one plain
+  rectangular pocket with a full 1.2 mm wall to the Delete column, to the knob opening and in front. To make room the
+  screen and knob moved 0.85 mm right and 0.87 mm forward, so every road round them is 5.1 mm (right bezel 6.45).
+  A ribbed printed carrier (1.5 plate, ribs along the back and both sides) sits under the panel and screws up with
+  4 x M2x5 self-tapping into 1.6 mm pilots in the top shell (2 right, 2 front), in shallow rectangular seats.
+  The knob's mounts moved with it (rail insert holes, rail pocket). File names: Screen-carrier-v20 replaces the tray.
+  (`hardware/case/print-proto/make_print_v20.py`)
 - Full print set v19: the screen tray now hangs from the top shell (Tiam picked option A over bottom-case posts):
   its right edge slides into a 2 mm slot in the top shell's right wall, and two front arms (between the e-paper and
   front-light tails, and right of the front-light tail) take 2 x M2x5 self-tapping screws up into 1.6 mm pilots in the
   front bezel (0.7 mm of skin left under the top face, no inserts so no heat near it). The three bottom-case posts are
   gone; the adapter board still sits on its own two posts (taped). Also: an open channel in the floor in front of the
   hub's J2 for the JST-SH plug, and the battery bay and two old screen-board floor pockets filled level with the floor.
-  (`hardware/case/print-proto/make_print_v19.py`)
+  
 - Full print set v18 (all parts, one version): the joint over the hub bay is gone (the ring's back slot at x -35.5 to
   -23.5 is filled and the top-shell tongue and the bottom-shell tab remnant there are cut away; Tiam: that tongue and
   groove was the overhang), and the key openings now have the same 0.3 x 45 deg top chamfer as the window and the knob
