@@ -17,11 +17,18 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 - Feet: six YMDK silicone bars (40.5 x 11.8 x 1.8, R5.9 ends) in 40.7 x 12.0 x 0.8 pockets at the old foot
   positions. The bottom shell has no through holes but the eight case-screw holes; the hub board is held by one M3
   heat-set insert (blind, under H2) and its ports in the back wall.
+- Full print set v19: the screen tray now hangs from the top shell (Tiam picked option A over bottom-case posts):
+  its right edge slides into a 2 mm slot in the top shell's right wall, and two front arms (between the e-paper and
+  front-light tails, and right of the front-light tail) take 2 x M2x5 self-tapping screws up into 1.6 mm pilots in the
+  front bezel (0.7 mm of skin left under the top face, no inserts so no heat near it). The three bottom-case posts are
+  gone; the adapter board still sits on its own two posts (taped). Also: an open channel in the floor in front of the
+  hub's J2 for the JST-SH plug, and the battery bay and two old screen-board floor pockets filled level with the floor.
+  (`hardware/case/print-proto/make_print_v19.py`)
 - Full print set v18 (all parts, one version): the joint over the hub bay is gone (the ring's back slot at x -35.5 to
   -23.5 is filled and the top-shell tongue and the bottom-shell tab remnant there are cut away; Tiam: that tongue and
   groove was the overhang), and the key openings now have the same 0.3 x 45 deg top chamfer as the window and the knob
   opening. Files: Bottom, Top A, Ring and wired-plate halves, joint keys and screen tray, all -v18
-  (`hardware/case/print-proto/make_print_v18.py`).
+  .
 - Bottom v17 (Tiam: still overhangs and fussy geometry round the hub): the hub area is rebuilt as one open
   rectangular bay (no roof) in front of a plain back wall, about 2.6 mm thick and full height. The wall has a 2 mm deep
   slot for the board's edge, reliefs behind the outer skin for the USB-A flanges and USB-C bodies (short bridges only),
