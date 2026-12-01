@@ -20,3 +20,9 @@
 (rule "Ground pads solid"
   (constraint zone_connection solid)
   (condition "A.Type == 'Pad' && A.NetName == 'GND'"))
+
+# USB pairs (netclass USB: 0.3 mm tracks, 0.2 mm gap, about 90 ohm differential on L1 over the In1 ground plane
+# of JLC's JLC04161H-7628 stackup). Keep the copper pours 0.3 mm away so they don't pull the impedance down.
+(rule "USB pairs to pours"
+  (constraint clearance (min 0.3))
+  (condition "A.NetClass == 'USB' && B.Type == 'Zone'"))
