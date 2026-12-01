@@ -6,6 +6,20 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Wired mainboard rev 1.5: decoupling and ground at the RP2350B (2026-12-01)
+
+A review of rev 1.4 (asked by Tiam alongside the hub board check) found it wired correctly (ERC 0, DRC clean, every
+ground-pour island stitched, LED_5V/VBUS 0.5 mm: about 50 mV drop at the 300 mA firmware cap) but with all ten 3.3 V
+100 nF caps parked 35 to 45 mm from the RP2350B, and the chip's exposed pad on a single ground via.
+
+- Eight caps moved next to the chip (1.6 to 4.8 mm from their pins) and routed with the board's grid router
+  (`tools/router.py`, with everything else held fixed); C2, C12, C24 stay near J4 (no room within 7 mm).
+- Five more vias in the exposed pad and three ground ties from its island to the front pour.
+- Zones refilled; DRC 0 violations, 0 unconnected, parity clean (kicad-cli 10.0, Docker). Export
+  `hardware/step/Dachshund70-Wired-v04.step` (no 3D models for U1 or the two buttons in KiCad's library).
+- Not done (noted by the review, still open): QSPI_SS carries the BOOT button's long branch past the crystal (move
+  R4 next to U1/U2), and USB D+/D- are unequal lengths with vias (fine at full speed).
+
 ### E-paper adapter board (2026-11-24)
 
 `hardware/Dachshund70-EPD/` (rev 1.0): joins the wired mainboard's J4 to the GDEY037T03-FT21's three FPCs
