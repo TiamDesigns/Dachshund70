@@ -1,7 +1,7 @@
 import FreeCAD as App, Part, Mesh, MeshPart, math
 E=r"<work>/exports/"
-O=r"<work>/print-v20/"
-V='v20'
+O=r"<work>/print-v21/"
+V='v21'
 c=math.cos(math.radians(4)); s=math.sin(math.radians(4))
 X0=44.0
 def box(x0,y0,z0,x1,y1,z1): return Part.makeBox(x1-x0,y1-y0,z1-z0,App.Vector(x0,y0,z0))
@@ -62,8 +62,13 @@ for y0,y1,xs in bands:
 PL=pl.common(left); PR=pl.cut(left)
 save(PL,'Dachshund70-Wired-Plate-print-left-%s.stl'%V,0.01); save(PR,'Dachshund70-Wired-Plate-print-right-%s.stl'%V,0.01)
 
-t=Part.read(E+'tray.step')
-m=App.Matrix(); m.rotateX(math.radians(-4)); t=t.transformGeometry(m)
-m=App.Matrix(); m.rotateX(math.radians(180)); t=t.transformGeometry(m)
-bb=t.BoundBox; t.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin))
-save(t,'Dachshund70-Rev3-Screen-carrier-%s.stl'%V,0.01)
+def lay(name,flip):
+    t=Part.read(E+name)
+    m=App.Matrix(); m.rotateX(math.radians(-4)); t=t.transformGeometry(m)
+    if flip:
+        m=App.Matrix(); m.rotateX(math.radians(180)); t=t.transformGeometry(m)
+    bb=t.BoundBox; t.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin)); return t
+# ---- screen bed (modular: reprint this part for another screen), printed top face down
+save(lay('bed.step',True),'Dachshund70-Rev3-Screen-bed-GDEY027T91-%s.stl'%V,0.01)
+# ---- encoder rail, printed on its flat base
+save(lay('rail.step',False),'Dachshund70-Rev3-Encoder-rail-%s.stl'%V,0.01)

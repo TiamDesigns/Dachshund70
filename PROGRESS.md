@@ -25,6 +25,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
   4 x M2x5 self-tapping into 1.6 mm pilots in the top shell (2 right, 2 front), in shallow rectangular seats.
   The knob's mounts moved with it (rail insert holes, rail pocket). File names: Screen-carrier-v20 replaces the tray.
   (`hardware/case/print-proto/make_print_v20.py`)
+- Full print set v21 (Tiam: remove extras, fix the encoder bracket hitting the accent ring, ring "ribbons", screen on
+  a bed screwed to the bottom case). Removed from the model: Top shell B, the old foot set, old screen parts, the
+  tri-mode mainboard, USB-C board and the v20 screen carrier. Encoder rail trimmed at x 165.0 (no ring clash); the
+  ring's inner edge was re-cut as one clean opening (the ribbons were hairline sliver faces, 113 -> 76 faces); the top
+  shell's encoder area is one plain pocket (cover clash gone). Top shell: carrier seats and wall hollows refilled, the
+  screen pocket runs into the right wall as a slot open from below (no overhangs). New modular screen bed (printed,
+  top face down): panel rests on its front and back strips (0.5 mm foam), adapter sits in its pocket on two 1.5 mm
+  ledges, tail channels and an FFC slot; 3 x M2x6 SHCS from above into M2 heat-set inserts in short bottom-case bosses
+  at (162,-22), (152.5,30), (166,30), never touching the floating mainboard. Old adapter posts removed. Another
+  screen only needs a new bed. (`hardware/case/print-proto/make_print_v21.py`)
 - Full print set v19: the screen tray now hangs from the top shell (Tiam picked option A over bottom-case posts):
   its right edge slides into a 2 mm slot in the top shell's right wall, and two front arms (between the e-paper and
   front-light tails, and right of the front-light tail) take 2 x M2x5 self-tapping screws up into 1.6 mm pilots in the
