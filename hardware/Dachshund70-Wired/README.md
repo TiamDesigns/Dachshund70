@@ -1,11 +1,12 @@
 # Dachshund70 wired mainboard
 
-Rev 1.4 (2026-11-24). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 1.5 (2026-12-01). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 same outline as mainboard rev 1.4 (x 19 to 326, y 39 to 160.1, the MCU column on the right), every part on the back,
 so it drops into the same plate, case and flex.
 
-Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean, kicad-cli 10.0.3).
+Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean; rev 1.5 checked with
+kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v04.step`.
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
@@ -13,7 +14,8 @@ Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the s
 touch version of that screen: J4 grows to 16 pins for its touch controller's I2C, interrupt and reset. Rev 1.3
 switches the screen to e-paper with capacitive touch, since the screen is mostly for changing settings; rev 1.4
 picks the panel: Good Display's 3.7" GDEY037T03-FT21 (240 × 416, capacitive touch, front light). Both keep rev
-1.2's copper and GPIOs, with the screen lines renamed.
+1.2's copper and GPIOs, with the screen lines renamed. Rev 1.5 moves the RP2350B's decoupling capacitors from a
+corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below).
 
 ## What's on it
 
@@ -81,6 +83,17 @@ and turn LED_EN off in USB suspend. There's no battery, so the old battery-life 
   join short rings inside the pad ring: +3V3 in three arcs tied together on the front under the chip, +1V1 in an
   arch over the exposed pad, and PGND straight into the exposed pad. The regulator's inductor and caps sit at the
   chip's bottom-right corner, next to VREG_LX/VREG_FB/VREG_AVDD, with their grounds on short links to vias.
+- Decoupling (rev 1.5): the 100 nF caps sit 1.6 to 4.8 mm from the power pins they serve, in the few pockets the
+  fan-out leaves free, each on a short track to the nearest +3V3 or +1V1 copper (ring, arch or via): C3 (pin 41, next
+  to C11), C1 (pin 5), C5 (pin 76), C4 and C25 (pins 64 to 69, on the +3V3 run down to the regulator), C6 and C26
+  (pins 59/60, on the VREG_AVDD feed), and C8 on +1V1 (pin 32, top edge). C7 stays at the regulator output next to
+  L1/C10. C2, C12 and C24 found no room within 7 mm of the chip and stay by the touch pull-ups R12/R13, on +3V3 near
+  J4. Rev 1.4 had all ten 3.3 V caps parked in that corner, 35 to 45 mm from the chip, which doesn't filter fast
+  switching noise.
+- Exposed pad (rev 1.5): six vias in the pad (rev 1.4 had one), plus three ground vias beside the chip that tie the
+  pad's back-layer island straight to the front pour, so the chip's return current and the regulator's PGND no
+  longer share a single via. Vias in a pad can wick solder: ask JLCPCB to tent or plug them (or accept the small
+  risk, they're 0.3 mm).
 - The screen and touch lines (e-paper SPI, touch I2C) leave the chip's right side and J4's pins in a staircase to via columns and run
   between them as a fixed twelve-line bus on the front, nested so no two cross. The crystal is turned so XIN and
   XOUT are short, with a ground guard under it between them.
