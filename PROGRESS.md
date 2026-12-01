@@ -59,6 +59,24 @@ RP2350B (QFN-80). The board stays 2-layer.
 - Not ordered, not tested, no firmware yet. Open: the AMOLED module's FPC pinout and drawing (varies by seller),
   L1's land pattern (Murata DFE201610P stands in for the Abracon part), RP2350 firmware.
 
+### USB hub board rev 1.1: 90 Ω USB pairs, 4 layers, rounded corners (2026-12-01)
+
+Tiam asked whether an 8 kHz mouse dongle keeps 8 kHz behind the hub, for rounded corners on the hub board, and
+whether a USB DAC dongle (TRN Black Pearl) would run from it.
+
+- Checked: the CH334F is a USB 2.0 high-speed MTT hub, so a high-speed device (8 kHz mice are high speed) passes
+  straight through at 480 Mbit/s and the keyboard's full-speed traffic goes through its own port's TT. Straps,
+  crystal and supply match the rev 1.0 notes and a reference CH334F design (PSELF low, RESET#/CDP open, 12 MHz
+  crystal without load caps).
+- Found: rev 1.0 routed D+/D− as 0.15 mm zigzag tracks on 2 layers with no plane under them (well over 90 Ω, up to
+  5.5 mm of skew, 2-4 vias per line). Fixed in rev 1.1: JLC04161H-7628 4-layer stackup (In1 GND, In2 power), every
+  high-speed pair 0.3/0.2 mm coupled on F.Cu (about 90 Ω), split symmetrically around each USBLC6's centre pin,
+  matched to within 0.23 mm. Parts moved to make room; details in `hardware/Dachshund70-Hub/README.md`.
+- Outline corners R5 like the mainboard. The case pocket isn't changed (the board only lost material).
+- DRC 0 errors, 0 unconnected, parity clean; export `hardware/step/Dachshund70-Hub-v02.step`. Not ordered.
+- Rev 1.0's notes said both new boards are 2-layer by Tiam's choice; rev 1.1 is 4-layer for the impedance, pending
+  Tiam's OK.
+
 ### Wired mainboard, USB hub board and wired plate (2026-11-24)
 
 Tiam asked for a wired-only board next to the tri-mode one (which stays as it is): no radio or battery, a cheaper
