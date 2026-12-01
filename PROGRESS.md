@@ -35,6 +35,17 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
   ledges, tail channels and an FFC slot; 3 x M2x6 SHCS from above into M2 heat-set inserts in short bottom-case bosses
   at (162,-22), (152.5,30), (166,30), never touching the floating mainboard. Old adapter posts removed. Another
   screen only needs a new bed. (`hardware/case/print-proto/make_print_v21.py`)
+- Full print set v22 (Tiam's v21 review): the wired plate (v02, `gen_plate.py` NOTCH_LEFT / SIDEBAR_BOTTOM /
+  BOTTOM_ROW_RIGHT) now follows the bezel openings on the right with 0.5 mm overlap: beside Del/Backspace/Enter/Up
+  it reaches 0.5 past the column's bezel edge (it stopped 1 mm short, leaving a visible gap), and in the bottom row
+  it stops 0.5 past the right arrow instead of running on to x 159. Top shell: the right top-edge blend and the
+  back-right corner rebuilt from the mirrored left side (an old refill had left a 0.1-0.8 mm lip with vertical
+  faces), the right wall's leftover hollows and carrier pilot holes filled solid, the missing 0.3 bezel chamfer
+  added on the column side of Backspace/Enter/Up and above the right arrow, and the knob opening and screen window
+  widened so every lane at the Delete / Backspace / knob / screen crossroads is 3.81 mm at the base (3.64 at the
+  chamfer), like the lanes between keys. The window now shows about 1.3 mm of the panel's border on its left and
+  back edges. Bottom shell: the front face was two coplanar faces with a seam; merged.
+  (`hardware/case/print-proto/make_print_v22.py`)
 - Full print set v19: the screen tray now hangs from the top shell (Tiam picked option A over bottom-case posts):
   its right edge slides into a 2 mm slot in the top shell's right wall, and two front arms (between the e-paper and
   front-light tails, and right of the front-light tail) take 2 x M2x5 self-tapping screws up into 1.6 mm pilots in the

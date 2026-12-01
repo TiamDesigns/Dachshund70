@@ -1,7 +1,7 @@
 import FreeCAD as App, Part, Mesh, MeshPart, math
 E=r"<work>/exports/"
-O=r"<work>/print-v21/"
-V='v21'
+O=r"<work>/print-v22/"
+V='v22'
 c=math.cos(math.radians(4)); s=math.sin(math.radians(4))
 X0=44.0
 def box(x0,y0,z0,x1,y1,z1): return Part.makeBox(x1-x0,y1-y0,z1-z0,App.Vector(x0,y0,z0))
@@ -54,7 +54,7 @@ for i in range(3):
 k=key(4.0,4.0); k.translate(App.Vector(0,36,0)); keys.append(k)
 save(Part.makeCompound(keys),'Dachshund70-Rev3-Joint-keys-%s.stl'%V)
 # ---- wired plate: stepped split through the webs between switch cutouts (KiCad coords; STEP Y = -KiCad y)
-pl=Part.read(r"<work>/wplate-v01.step")
+pl=Part.read(r"<work>/wplate-v02.step")
 bands=[(0,61.43,224.785),(61.43,82.86,229.55),(82.86,101.91,219.03),(101.91,120.96,224.785),(120.96,140.01,215.265),(140.01,200,209.94)]
 left=None
 for y0,y1,xs in bands:

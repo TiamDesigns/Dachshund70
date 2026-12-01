@@ -99,7 +99,7 @@ ARM_OUTER = SLOT + ARM_WIDTH
 # Ø3.6 boss round each of the module's holes (mainboard mm) that reaches 0.575 mm
 # past the notch's left edge, so each relief is Ø3.9 on the hole (0.15 mm clear),
 # open to the edge where the circle would leave a sliver.
-POST_RELIEFS = ((306.625, 41.24), (306.625, 57.84))
+POST_RELIEFS = ((309.66, 41.24), (309.66, 57.84))   # case rev 3 v22: module screws moved with the knob (M x 131.41)
 POST_RELIEF_D = 3.9
 
 # The plate's own outside corners. Case rev 3: R1.5, concentric with the case lip's R1.0
@@ -122,7 +122,7 @@ OUTLINE_OUTSIDE_RADIUS = 0.7
 # Delete cutout (1.45 mm at the two post reliefs) and leaves the whole shaft and
 # a wheel on it clear; the module's own board, below the plate, runs under the web.
 ENCODER_BOX = (308.105, 41.33, 328.595, 55.7)
-NOTCH_LEFT = 305.25
+NOTCH_LEFT = 306.725       # case rev 3 v22 (Tiam, 2026-12-01): 0.5 past the bezel's column edge (M x 127.975), so no gap shows from above
 NOTCH_BELOW_COURTYARD = 1.3
 NOTCH_RADIUS = 2.0
 # The notch runs on forward, from NOTCH_LEFT to the right-hand edge, down to
@@ -133,6 +133,11 @@ NOTCH_RADIUS = 2.0
 # Sharp panel's tail, which loops down through here into the mainboard's J4
 # (KiCad x 312-316, y 106-115) beside the panel's 5 V boost.
 SIDEBAR_WEB = 2.0           # plate left above the right arrow's switch cutout
+# Case rev 3 v22: the plate's edges follow the bezel openings with a 0.5 mm overlap, no more: the sidebar
+# notch's bottom edge sits 0.5 under the lane above the right arrow (bezel edge M y -39.97), and in the
+# bottom row the plate stops 0.5 past the right arrow's opening (M x 147.025). None = old rule.
+SIDEBAR_BOTTOM = 139.02
+BOTTOM_ROW_RIGHT = 325.775
 
 # Light windows over the reverse-mount indicator LEDs.
 # From mainboard rev 1.3 the other five (layer, battery) are on the screen board, over the sidebar notch.
@@ -345,12 +350,19 @@ def build(mb):
     _, ax, ay = max(mb["switches"], key=lambda s: s[1])
     if ax - half < NOTCH_LEFT:
         raise SystemExit("the right arrow's cutout starts left of the notch")
-    sidebar_bottom = round(ay - half - SIDEBAR_WEB, 2)
+    sidebar_bottom = round(ay - half - SIDEBAR_WEB, 2) if SIDEBAR_BOTTOM is None else SIDEBAR_BOTTOM
+    if sidebar_bottom > ay - half - 1.0:
+        raise SystemExit("the sidebar notch comes too close to the right arrow's cutout")
     # Oversize the notch past the outline so only its inside corner is real.
     notch = union([rect(NOTCH_LEFT, y0 - 10, x1 + 10, notch_bottom),
                    rect(NOTCH_LEFT, y0 - 10, x1 + 10, sidebar_bottom)])
     round_outside_corners(notch, NOTCH_RADIUS)
     outline.BooleanSubtract(notch)
+    if BOTTOM_ROW_RIGHT is not None:
+        if BOTTOM_ROW_RIGHT < ax + half + 1.0:
+            raise SystemExit("the plate's right edge comes too close to the right arrow's cutout")
+        # Stops in the slot between the plate edge and the front nubs' arms, so the arms and prongs stay.
+        outline.BooleanSubtract(rect(BOTTOM_ROW_RIGHT, y0 - 10, x1 + 10, y1 + SLOT / 2))
     for n in led_notches:
         outline.BooleanSubtract(n)
     # Relief round each of the encoder module's posts; the one by the top edge is
