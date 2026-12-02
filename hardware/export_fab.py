@@ -1,12 +1,15 @@
 """Export fab files for every board, ready to upload to JLCPCB.
 
-    python hardware/export_fab.py [out_dir]
+    python hardware/export_fab.py [out_dir] [board ...]
 
-Writes to out_dir (default hardware/fab/):
+Writes to out_dir (default hardware/fab/), for every board or only the ones named:
 
-- <board>-gerbers.zip  for the mainboard, USB-C daughterboard, dongle, plate, encoder module and
-  screen board
-- <board>-bom.csv and <board>-cpl.csv  for JLCPCB assembly of the five PCBs
+- <board>-<tag>-gerbers.zip  Gerbers and drill files
+- <board>-<tag>-bom.csv and <board>-<tag>-cpl.csv  for JLCPCB assembly of the assembled boards
+
+<tag> is the board's revision and the export's version from TAGS below (Tiam's rule: every exported file carries a
+version number). Bump the version in TAGS on each new export of a board. 4-layer boards (the hub) get their inner
+copper layers too.
 
 Each zip holds the copper, mask, paste, silkscreen and outline Gerbers plus
 Excellon drill files (plated and non-plated holes separate, mm), set up the
@@ -42,6 +45,21 @@ ASSEMBLED = ["Dachshund70", "Dachshund70-USB", "Dachshund70-Dongle", "Dachshund7
 SOCKET_FOOTPRINT = "SW_Hotswap_Kailh_MX"
 SOCKET_OFFSET = (-0.6215, -3.81)
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+# Revision and export version in the output names. Boards not listed get no tag.
+TAGS = {"Dachshund70-Wired": "rev1.6-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
+        "Dachshund70-Encoder": "rev1.0-v01", "Dachshund70-Wired-Plate": "v02"}
+
+
+def stem(name):
+    return f"{name}-{TAGS[name]}" if name in TAGS else name
+
+
+def layers(board):
+    # Inner copper layers the board actually uses (the hub is 4-layer).
+    text = open(board, encoding="utf-8").read(200000)
+    inner = [f"In{i}.Cu" for i in range(1, 31) if f'"In{i}.Cu" signal' in text or f'"In{i}.Cu" power' in text
+             or f'"In{i}.Cu" mixed' in text]
+    return ",".join(["F.Cu", *inner, "B.Cu"]) + LAYERS[len("F.Cu,B.Cu"):]
 
 
 def run(*args):
@@ -60,12 +78,12 @@ def export(name, out_dir):
     board = os.path.join(HERE, name, f"{name}.kicad_pcb")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = tmp + os.sep
-        run("pcb", "export", "gerbers", "--layers", LAYERS, "--subtract-soldermask", "--no-x2",
+        run("pcb", "export", "gerbers", "--layers", layers(board), "--subtract-soldermask", "--no-x2",
             "--no-netlist", "-o", tmp, board)
         run("pcb", "export", "drill", "--format", "excellon", "--excellon-units", "mm",
             "--excellon-zeros-format", "decimal", "--excellon-oval-format", "alternate",
             "--excellon-separate-th", "-o", tmp, board)
-        out = os.path.join(out_dir, f"{name}-gerbers.zip")
+        out = os.path.join(out_dir, f"{stem(name)}-gerbers.zip")
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(os.listdir(tmp)):
                 if f.endswith(".gbrjob") or (f.endswith(".drl") and not has_holes(os.path.join(tmp, f))):
@@ -88,7 +106,7 @@ def assembly(name, out_dir):
         pos = {r["Ref"]: r for r in csv.DictReader(open(pos_raw, encoding="utf-8"))}
 
     placed, skipped = [], []
-    with open(os.path.join(out_dir, f"{name}-bom.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, f"{stem(name)}-bom.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
         for r in bom:
@@ -99,7 +117,7 @@ def assembly(name, out_dir):
             w.writerow([r["MPN"] or r["Value"], ",".join(refs), r["Footprint"].split(":")[-1], r["LCSC"]])
             placed += refs
 
-    with open(os.path.join(out_dir, f"{name}-cpl.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, f"{stem(name)}-cpl.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for ref in placed:
@@ -117,10 +135,13 @@ def assembly(name, out_dir):
 def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "fab")
     os.makedirs(out_dir, exist_ok=True)
+    only = sys.argv[2:]
     for name in BOARDS:
-        export(name, out_dir)
+        if not only or name in only:
+            export(name, out_dir)
     for name in ASSEMBLED:
-        assembly(name, out_dir)
+        if not only or name in only:
+            assembly(name, out_dir)
 
 
 if __name__ == "__main__":
