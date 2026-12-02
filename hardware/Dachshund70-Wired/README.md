@@ -1,21 +1,24 @@
 # Dachshund70 wired mainboard
 
-Rev 1.5 (2026-12-01). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 1.6 (2026-12-02). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 same outline as mainboard rev 1.4 (x 19 to 326, y 39 to 160.1, the MCU column on the right), every part on the back,
 so it drops into the same plate, case and flex.
 
 Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean; rev 1.5 checked with
-kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v04.step`.
+kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v05.step`. Order files: `python hardware/export_fab.py`
+(`Dachshund70-Wired-rev1.6-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
 (450 × 600, RM690B0 driver) on quad SPI, which the RP2040 couldn't drive at a useful frame rate. Rev 1.2 adds the
 touch version of that screen: J4 grows to 16 pins for its touch controller's I2C, interrupt and reset. Rev 1.3
 switches the screen to e-paper with capacitive touch, since the screen is mostly for changing settings; rev 1.4
-picks the panel: Good Display's 3.7" GDEY037T03-FT21 (240 × 416, capacitive touch, front light). Both keep rev
+picks the panel: Good Display's 2.7" GDEY027T91-FT11 (264 × 176, capacitive touch, front light), which fits the
+column between the knob and the arrows (the 3.7" made the keyboard too wide, the 2.9" was too long). Both keep rev
 1.2's copper and GPIOs, with the screen lines renamed. Rev 1.5 moves the RP2350B's decoupling capacitors from a
-corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below).
+corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below). Rev 1.6 moves the BOOT resistor R4 next to the flash
+and tents and plugs the exposed-pad vias on the front, ready to order.
 
 ## What's on it
 
@@ -92,8 +95,11 @@ and turn LED_EN off in USB suspend. There's no battery, so the old battery-life 
   switching noise.
 - Exposed pad (rev 1.5): six vias in the pad (rev 1.4 had one), plus three ground vias beside the chip that tie the
   pad's back-layer island straight to the front pour, so the chip's return current and the regulator's PGND no
-  longer share a single via. Vias in a pad can wick solder: ask JLCPCB to tent or plug them (or accept the small
-  risk, they're 0.3 mm).
+  longer share a single via. Rev 1.6: the seven vias under the pad are tented and plugged on the front (far) side
+  (KiCad via properties), so solder can't run through them; JLC's default "Tented" via covering does this.
+- BOOT (rev 1.6): R4 (1k) sits next to the flash and its QSPI_SS pull-up R10 (314.2, 105.6), so the flash
+  chip-select is 14 mm with 3 vias (rev 1.5: 66 mm, 9 vias, a long stub past the crystal). Only the 1k-isolated
+  BOOT_SW net runs to SW1, along the column's right edge and at least 2.9 mm from the crystal and its tracks.
 - The screen and touch lines (e-paper SPI, touch I2C) leave the chip's right side and J4's pins in a staircase to via columns and run
   between them as a fixed twelve-line bus on the front, nested so no two cross. The crystal is turned so XIN and
   XOUT are short, with a ground guard under it between them.
@@ -117,11 +123,9 @@ It needs rev 1.0's board geometry as `geom_old.json` and the scratch folder in `
 
 ## Open checks
 
-- **Screen:** Good Display GDEY037T03-FT21: 3.7" e-paper, 240 × 416, 93 × 53 mm outline, 82 × 47 mm picture,
-  FT6336U capacitive touch on I2C, front light. The bare panel needs the e-paper's booster circuit (inductor, MOSFET,
-  diodes, caps, as on Good Display's DESPI boards) and a front-light driver on the adapter, fed from J4's 3.3 V and
-  dimmed by FL_PWM; check the front light's forward voltage and current in its datasheet first (it may need a small
-  boost from 3.3 V). The case window grows to about 2.8u wide (case thread).
+- **Screen:** Good Display GDEY027T91-FT11: 2.7" e-paper, 264 × 176, 70.42 × 45.8 × 2.1 mm outline, 57.29 × 38.19 mm
+  picture, FT6336U capacitive touch, 4-LED front light (in series, driven by a boost on the adapter). The adapter
+  board is `hardware/Dachshund70-EPD/` (its README lists the checks before ordering).
 - **L1:** the footprint is Murata's DFE201610P land pattern standing in for the Abracon AOTA-B201610S3R3-101-T
   (same 2016 size). Check the land pattern and the polarity dot against Abracon's drawing before ordering.
 
