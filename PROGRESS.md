@@ -14,7 +14,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
   PEC12R's body left only 0.43 mm for clearance plus wall under that dome, so the module now uses a 9 mm Bourns
   PEC09-2225F-N0012 (24 detents, 12 pulses, 25 mm D-shaft, no push switch). Walls are 2.4 mm or more.
 - `hardware/Dachshund70-Encoder/` rev 2.0: 16.2 × 22.0 mm, PEC09 footprint, M2 holes at (2.5, 2.7)/(2.5, 19.3),
-  J1 unchanged pinout with pins 1 and 5 unused. ERC 0, DRC 0 with parity. STEP `Dachshund70-Encoder-v02.step`;
+  J1 unchanged pinout with pins 1 and 5 unused. ERC 0, DRC 0 with parity. STEP `Dachshund70-Encoder-v03.step`;
   stand-in model `hardware/3dmodels/Bourns_PEC09-2x25F-N_standin.step`.
 - Firmware: `CONFIG_KB_ENCODER_STEPS_PER_DETENT` defaults to 2 and `boards/Dachshund70/board.json` says 2 (24
   detents, 12 pulses). The encoder's push (row 0, col 14) stays in the matrix and keymap but can't be pressed.

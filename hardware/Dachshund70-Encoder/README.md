@@ -48,6 +48,6 @@ front-left corner. Z is measured up from the PCB's top face. In the KiCad file t
 ## Status
 
 ERC 0, DRC 0 (kicad-cli 10, with schematic parity; run as a user with KiCad's library tables, or root shows
-two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v02.step`.
+two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v03.step`.
 Not ordered, made or fitted. Rev 1.x (PEC12R-2230F-S0024, 22.5 × 22.0, push switch) is in git history and
 `hardware/step/Dachshund70-Encoder-v01.step`.
