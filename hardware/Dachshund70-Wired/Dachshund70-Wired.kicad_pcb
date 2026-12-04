@@ -72934,7 +72934,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "W25Q128JVSIQ"
+		(property "Value" "W25Q64JVSSIQ"
 			(at 0 -3.6 270)
 			(layer "B.Fab")
 			(uuid "0830660d-6a2b-410b-b5e5-5afc5db63118")
@@ -72983,7 +72983,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C97521"
+		(property "LCSC" "C179171"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -72996,7 +72996,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "Winbond W25Q128JVSIQ"
+		(property "MPN" "Winbond W25Q64JVSSIQ"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -96747,7 +96747,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C42411119"
+		(property "LCSC" "C5832345"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -96760,7 +96760,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "Abracon AOTA-B201610S3R3-101-T"
+		(property "MPN" "cjiang FTC201610S3R3MBCA (3.3 uH, Isat 2.3 A, 140 mOhm, 2016)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
