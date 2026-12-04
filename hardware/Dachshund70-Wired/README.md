@@ -1,13 +1,13 @@
 # Dachshund70 wired mainboard
 
-Rev 1.6 (2026-12-02). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 1.7 (2026-12-04). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 same outline as mainboard rev 1.4 (x 19 to 326, y 39 to 160.1, the MCU column on the right), every part on the back,
 so it drops into the same plate, case and flex.
 
 Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean; rev 1.5 checked with
-kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v05.step`. Order files: `python hardware/export_fab.py`
-(`Dachshund70-Wired-rev1.6-v01-*`).
+kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v06.step`. Order files: `python hardware/export_fab.py`
+(`Dachshund70-Wired-rev1.7-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
@@ -18,7 +18,8 @@ picks the panel: Good Display's 2.7" GDEY027T91-FT11 (264 × 176, capacitive tou
 column between the knob and the arrows (the 3.7" made the keyboard too wide, the 2.9" was too long). Both keep rev
 1.2's copper and GPIOs, with the screen lines renamed. Rev 1.5 moves the RP2350B's decoupling capacitors from a
 corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below). Rev 1.6 moves the BOOT resistor R4 next to the flash
-and tents and plugs the exposed-pad vias on the front, ready to order.
+and tents and plugs the exposed-pad vias on the front. Rev 1.7 splits the spacebar (below), keeping hot-swap on
+every key.
 
 ## What's on it
 
@@ -27,13 +28,17 @@ and tents and plugs the exposed-pad vias on the front, ready to order.
   through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1, QSPI_SS to GND through 1k) and RESET (SW2)
   buttons, and SWDIO/SWCLK test pads (TP5, TP6). The ROM has a UF2 bootloader (hold BOOT at reset), so flashing
   stays drag-and-drop.
-- **77 keys**, 6.25u spacebar only (no split layout), Kailh-pattern hot-swap sockets (HanElectricity
+- **79 keys**, split spacebar only (rev 1.7: 1.25u Mod at row 5 col 4, 2.75u Space at col 6, 2.25u Mod at col 8,
+  the keymap's "Split (Mod, Space, Mod)" option; 2u stabilisers ST4 and ST5 under the two long keys), Kailh-pattern hot-swap sockets (HanElectricity
   CPG151101S11-2, C49352235) on every key, a 1N4148W per key, COL2ROW.
-- **77 SK6812MINI-E** reverse-mount LEDs (LED1-LED77), one under each key at the switch's LED window
+- **79 SK6812MINI-E** reverse-mount LEDs (LED1-LED79), one under each key at the switch's LED window
   (key centre + 5.08 mm), through a 3.4 mm light cutout, each with a 100 nF cap. The chain is serpentine:
   LED1 is Delete, the top row runs right to left, the next left to right, and so on; LED77 is Right arrow.
+  Rev 1.7 adds LED78 (under the 1.25u Mod) and LED79 (under the 2.25u Mod) into the bottom row's run, so the chain
+  there goes LED71 (Alt), LED78, LED72 (Space), LED79, LED73 (Fn): LED78 is chain position 72, LED72 position 73,
+  LED79 position 74, and LED73 to LED77 are positions 75 to 79.
 - **LED power:** an AO3401A (Q1) switches VBUS to LED_5V, driven by a 2N7002 (Q2) from GPIO1 (LED_EN, 100k
-  pull-down so the LEDs stay off through reset and USB suspend). R6/C19 slow its turn-on so the 77 LED caps and
+  pull-down so the LEDs stay off through reset and USB suspend). R6/C19 slow its turn-on so the 79 LED caps and
   C18 (22 µF) don't pull VBUS down. A 74AHCT1G125 (U4) powered from LED_5V lifts the 3.3 V data to 5 V (33 Ω out).
 - **3.3 V** from an ME6211C33 (U3, 500 mA) on VBUS.
 - **Connectors**, all at the edge with their mouths out, in rev 1.4's places:
@@ -69,12 +74,13 @@ The schematic is the reference: the left side of the chip carries the matrix (CO
 side the screen and touch, so neither crosses the other. Scan the matrix with pull-ups (drive rows low, read columns): the
 RP2350's erratum E9 makes its internal pull-downs unreliable.
 
-Rows and columns follow `boards/Dachshund70/README.md`'s matrix (row 5, col 6 is the 6.25u spacebar; row 5 cols 4
-and 8 are gone with the split layout).
+Rows and columns follow `boards/Dachshund70/README.md`'s matrix. Rev 1.7 uses its split layout: row 5 col 4 is the
+1.25u Mod, col 6 the 2.75u Space, col 8 the 2.25u Mod (rev 1.0 to 1.6 had only the 6.25u spacebar at col 6). With
+hot-swap sockets the two layouts can't share the board (their sockets overlap), so a 6.25u bar no longer fits.
 
 ## Power budget
 
-The board is bus-powered through the hub (or a plain USB-C board). 77 LEDs at full white would draw about 2.8 A,
+The board is bus-powered through the hub (or a plain USB-C board). 79 LEDs at full white would draw about 2.8 A,
 far over USB's 500 mA (or 900 mA / 1.5 A on hosts that offer it), and on the hub the keyboard shares the PC's port
 with the back ports. The firmware must cap the LEDs' total brightness, for example to about 300 mA at the default,
 and turn LED_EN off in USB suspend. There's no battery, so the old battery-life limits no longer apply.
