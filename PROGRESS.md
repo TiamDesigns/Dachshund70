@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder board rev 3.0: JLC-stocked PEC09 with push switch (2026-12-04)
+
+- Tiam: only parts JLC stocks. No switchless PEC09 is stocked at JLC, so SW1 is now Bourns PEC09-2320F-S0015
+  (C22402590): 30 detents / 15 pulses (2 steps per detent, as before), 20 mm D-flat shaft, 7 mm bushing, push
+  switch wired to COL14 / ENC_SW (row 0, col 14 through the mainboard's D114). Its body is 13.3 deep, so J1 moves to
+  the front edge and the case's encoder cover and opening grow about 2 mm left (Tiam's choice over a shorter knob or
+  the Alps EC10E mouse-wheel encoder). ERC clean, DRC 0, parity clean. STEP `Dachshund70-Encoder-v05.step`.
+- Not tested on hardware.
+
 ### Encoder cover separate again, encoder board rev 2.1, fab bundle v06 (2026-12-04)
 
 - Tiam: the encoder cover is a separate CNC aluminium part in the accent ring's colour. It drops into the top shell
