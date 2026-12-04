@@ -37971,7 +37971,7 @@
 				)
 			)
 		)
-		(property "Value" "W25Q128JVSIQ"
+		(property "Value" "W25Q64JVSSIQ"
 			(at 528.32 115.57 0)
 			(effects
 				(font
@@ -38006,7 +38006,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C97521"
+		(property "LCSC" "C179171"
 			(at 520.7 127 0)
 			(hide yes)
 			(effects
@@ -38015,7 +38015,7 @@
 				)
 			)
 		)
-		(property "MPN" "Winbond W25Q128JVSIQ"
+		(property "MPN" "Winbond W25Q64JVSSIQ"
 			(at 520.7 127 0)
 			(hide yes)
 			(effects
@@ -42436,7 +42436,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C42411119"
+		(property "LCSC" "C5832345"
 			(at 680.72 76.2 0)
 			(hide yes)
 			(effects
@@ -42445,7 +42445,7 @@
 				)
 			)
 		)
-		(property "MPN" "Abracon AOTA-B201610S3R3-101-T"
+		(property "MPN" "cjiang FTC201610S3R3MBCA (3.3 uH, Isat 2.3 A, 140 mOhm, 2016)"
 			(at 680.72 76.2 0)
 			(hide yes)
 			(effects

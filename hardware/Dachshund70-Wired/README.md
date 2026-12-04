@@ -23,7 +23,7 @@ every key.
 
 ## What's on it
 
-- **RP2350B** (U1, QFN-80, 10 × 10 mm) with a W25Q128JVSIQ flash (U2, 16 MB), 12 MHz crystal (Y1, ABM8-272-T3,
+- **RP2350B** (U1, QFN-80, 10 × 10 mm) with a W25Q64JVSSIQ flash (U2, 8 MB; rev 1.7, the W25Q128JVSIQ was out of stock at LCSC on 2026-12-04, same footprint and pinout), 12 MHz crystal (Y1, ABM8-272-T3,
   15 pF, 1k on XOUT), its own 1.1 V switching regulator (L1 3.3 µH, C9 4.7 µF in, C10 4.7 µF out, VREG_AVDD
   through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1, QSPI_SS to GND through 1k) and RESET (SW2)
   buttons, and SWDIO/SWCLK test pads (TP5, TP6). The ROM has a UF2 bootloader (hold BOOT at reset), so flashing
@@ -132,8 +132,10 @@ It needs rev 1.0's board geometry as `geom_old.json` and the scratch folder in `
 - **Screen:** Good Display GDEY027T91-FT11: 2.7" e-paper, 264 × 176, 70.42 × 45.8 × 2.1 mm outline, 57.29 × 38.19 mm
   picture, FT6336U capacitive touch, 4-LED front light (in series, driven by a boost on the adapter). The adapter
   board is `hardware/Dachshund70-EPD/` (its README lists the checks before ordering).
-- **L1:** the footprint is Murata's DFE201610P land pattern standing in for the Abracon AOTA-B201610S3R3-101-T
-  (same 2016 size). Check the land pattern and the polarity dot against Abracon's drawing before ordering.
+- **L1:** rev 1.7 fits a cjiang FTC201610S3R3MBCA (LCSC C5832345: 3.3 µH, 2.0 × 1.6 mm, Isat 2.3 A, 140 mΩ) on the
+  Murata DFE201610P land pattern. Raspberry Pi's reference part, the Abracon AOTA-B201610S3R3-101-T, was out of stock
+  at LCSC on 2026-12-04 (19 weeks from the factory). Raspberry Pi only characterised the regulator with the Abracon
+  part, so check the 1.1 V rail's ripple at bring-up, and switch back if the Abracon reappears.
 
 - USB D+/D− are routed as ordinary 0.15 mm tracks, not an impedance-controlled pair. Fine for 12 Mbit/s full speed
   over a few centimetres.
