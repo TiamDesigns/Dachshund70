@@ -6,6 +6,17 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder cover separate again, encoder board rev 2.1, fab bundle v06 (2026-12-04)
+
+- Tiam: the encoder cover is a separate CNC aluminium part in the accent ring's colour. It drops into the top shell
+  from above, sits on two tabs, and is screwed to them from inside (2 × M2 × 6 countersunk); the encoder board
+  screws to the cover (2 × M2 × 5). Built in Fusion ("Encoder cover v2"; Tiam saves), with the old seat pocket,
+  boss remnants and screen-slot slivers removed from the shell's inside. Case STEP/DXF not re-exported yet.
+- Encoder board rev 2.1: mounting holes moved from (2.5, 2.7)/(2.5, 19.3) to (5.4, 3.52)/(5.4, 18.42), under the
+  cover. DRC 0, parity clean. STEP `Dachshund70-Encoder-v04.step`. Fab bundle
+  `/mnt/project-files/fab/wired-build-v06/` replaces v05.
+- Not tested on hardware.
+
 ### 6.25u spacebar back beside the split, fab bundle v05 (2026-12-04)
 
 - Wired mainboard rev 1.9: the bottom row takes a 6.25u spacebar or a 2.25u + 1.75u + 2.25u split, all hot-swap

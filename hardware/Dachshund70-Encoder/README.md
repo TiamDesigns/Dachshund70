@@ -3,6 +3,8 @@
 The roller encoder on its own small board, cabled to the mainboard. Introduced with mainboard Rev 1.1,
 which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 
+**Rev 2.1 (2026-12-04):** the two M2 holes move in under the separate drop-in encoder cover (below).
+
 **Rev 2.0 (2026-12-04):** a 9 mm Bourns PEC09 replaces the 12 mm PEC12R so the case's encoder dome can be
 machined from aluminium as part of the top shell (the PEC12R's square body came within 0.43 mm of the
 Ø19.2 dome's outside, leaving no room for a wall). The board is smaller and the push switch is gone.
@@ -38,16 +40,20 @@ front-left corner. Z is measured up from the PCB's top face. In the KiCad file t
 - Encoder pads A, C, B at u = 10.2, v = 13.5, 11.0, 8.5. Body rear face u ≈ 8.15, front face u = 15.2
   (1.0 mm in from the right edge), M7 bushing 10 mm on from there, shaft tip at u = 40.2. Shaft axis at
   v = 11.0 and 6.5 mm above the PCB top (the datasheet's mounting-surface height).
-- Two M2 holes (2.2 mm) at (2.5, 2.7) and (2.5, 19.3). The board hangs from two tapped M2 bosses in the top
-  shell's encoder dome; the M2 × 5 screws go up from below.
+- Two M2 holes (2.2 mm) at (5.4, 3.52) and (5.4, 18.42) (rev 2.0: (2.5, 2.7) and (2.5, 19.3)). The board hangs
+  from the encoder cover, a separate CNC aluminium part in the accent colour that drops into the top shell and is
+  screwed to it from inside (2 × M2 × 6 countersunk). Two M2 × 5 socket-head screws go up from below into Ø1.6
+  tapped holes in the cover; the heads clear J1's mounting pads by 1.3 mm. The cover's end wall has a 7.1 mm slot
+  that locates the PEC09's M7 bushing, so the knob is centred by the cover, not by these holes. Fit the cover
+  and its screws first, then this board.
 - J1's pad row at u = 1.6, v = 9 (pin 1) to 13 (pin 5); its body runs to u ≈ 6.1 and its mounting pads are at
   u ≈ 5.5, v 7.7 and 14.3.
 - In the case (Fusion "Dachshund70 case rev2", 2026-12-04) the board's left edge is at case x 128.8, 0.33 mm
-  from the plate, and its underside is 4.9 mm above the mainboard; the encoder cover and rail of rev 1.x are gone.
+  from the plate, and its underside is 4.9 mm above the mainboard; the cover rail of rev 1.x is gone.
 
 ## Status
 
 ERC 0, DRC 0 (kicad-cli 10, with schematic parity; run as a user with KiCad's library tables, or root shows
-two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v03.step`.
+two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v04.step`.
 Not ordered, made or fitted. Rev 1.x (PEC12R-2230F-S0024, 22.5 × 22.0, push switch) is in git history and
 `hardware/step/Dachshund70-Encoder-v01.step`.
