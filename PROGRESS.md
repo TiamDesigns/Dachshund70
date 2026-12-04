@@ -6,6 +6,25 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder module rev 2.0: Bourns PEC09, for a machined aluminium encoder dome (2026-12-04)
+
+- Thread "Fit encoder and find bezel-free screen". The case (Fusion "Dachshund70 case rev2", edited on Tiam's
+  desktop) drops the printed encoder cover, its rail and four screws: the Ø19.2 dome over the encoder is now part
+  of the top shell, machined from aluminium, and the module hangs from two tapped M2 bosses inside it. The
+  PEC12R's body left only 0.43 mm for clearance plus wall under that dome, so the module now uses a 9 mm Bourns
+  PEC09-2225F-N0012 (24 detents, 12 pulses, 25 mm D-shaft, no push switch). Walls are 2.4 mm or more.
+- `hardware/Dachshund70-Encoder/` rev 2.0: 16.2 × 22.0 mm, PEC09 footprint, M2 holes at (2.5, 2.7)/(2.5, 19.3),
+  J1 unchanged pinout with pins 1 and 5 unused. ERC 0, DRC 0 with parity. STEP `Dachshund70-Encoder-v02.step`;
+  stand-in model `hardware/3dmodels/Bourns_PEC09-2x25F-N_standin.step`.
+- Firmware: `CONFIG_KB_ENCODER_STEPS_PER_DETENT` defaults to 2 and `boards/Dachshund70/board.json` says 2 (24
+  detents, 12 pulses). The encoder's push (row 0, col 14) stays in the matrix and keymap but can't be pressed.
+- Same session, in Fusion only: knob back to Ø19.2 with 0.30–0.33 mm gaps, module screws on the board's holes,
+  the 2.7" e-paper centred in its window (even 0.66 mm border), screen bed cleared for the moved adapter, six
+  foot pockets for 33 × 9 × 3 mm oval silicone feet (33.2 × 9.2, R4.6, 1.5 deep). The case STEP/DXF exports,
+  `hardware/case/BOM.md` (still lists the encoder cover) and the case README are not re-exported yet.
+- Not tested on hardware. Known: the PEC09 has no authorised stock today; the encoder cable model in Fusion is
+  out of date (J1 is 3.5 mm higher).
+
 ### Wired build ready to order: mainboard rev 1.6, fab files for every board (2026-12-02)
 
 - Mainboard rev 1.6: R4 (BOOT, 1k) moved next to the flash, so QSPI_SS is 14 mm with 3 vias (was 66 mm, 9 vias,

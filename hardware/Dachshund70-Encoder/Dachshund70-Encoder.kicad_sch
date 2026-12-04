@@ -255,7 +255,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:RotaryEncoder_Switch"
+		(symbol "Device:RotaryEncoder"
 			(pin_names
 				(offset 0.254)
 				(hide yes)
@@ -275,7 +275,7 @@
 					)
 				)
 			)
-			(property "Value" "RotaryEncoder_Switch"
+			(property "Value" "RotaryEncoder"
 				(at 0 -6.604 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -307,7 +307,7 @@
 					)
 				)
 			)
-			(property "Description" "Rotary encoder, dual channel, incremental quadrate outputs, with switch"
+			(property "Description" "Rotary encoder, dual channel, incremental quadrate outputs"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -318,7 +318,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "rotary switch encoder switch push button"
+			(property "ki_keywords" "rotary switch encoder"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -329,7 +329,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "RotaryEncoder*Switch*"
+			(property "ki_fp_filters" "RotaryEncoder*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -340,7 +340,7 @@
 					)
 				)
 			)
-			(symbol "RotaryEncoder_Switch_0_1"
+			(symbol "RotaryEncoder_0_1"
 				(rectangle
 					(start -5.08 5.08)
 					(end 5.08 -5.08)
@@ -354,9 +354,7 @@
 				)
 				(polyline
 					(pts
-						(xy -5.08 2.54)
-						(xy -3.81 2.54)
-						(xy -3.81 2.032)
+						(xy -5.08 2.54) (xy -3.81 2.54) (xy -3.81 2.032)
 					)
 					(stroke
 						(width 0)
@@ -368,10 +366,7 @@
 				)
 				(polyline
 					(pts
-						(xy -5.08 0)
-						(xy -3.81 0)
-						(xy -3.81 -1.016)
-						(xy -3.302 -2.032)
+						(xy -5.08 0) (xy -3.81 0) (xy -3.81 -1.016) (xy -3.302 -2.032)
 					)
 					(stroke
 						(width 0)
@@ -383,9 +378,7 @@
 				)
 				(polyline
 					(pts
-						(xy -5.08 -2.54)
-						(xy -3.81 -2.54)
-						(xy -3.81 -2.032)
+						(xy -5.08 -2.54) (xy -3.81 -2.54) (xy -3.81 -2.032)
 					)
 					(stroke
 						(width 0)
@@ -397,10 +390,7 @@
 				)
 				(polyline
 					(pts
-						(xy -4.318 0)
-						(xy -3.81 0)
-						(xy -3.81 1.016)
-						(xy -3.302 2.032)
+						(xy -4.318 0) (xy -3.81 0) (xy -3.81 1.016) (xy -3.302 2.032)
 					)
 					(stroke
 						(width 0)
@@ -423,8 +413,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.635 -1.778)
-						(xy -0.635 1.778)
+						(xy -0.635 -1.778) (xy -0.635 1.778)
 					)
 					(stroke
 						(width 0.254)
@@ -447,8 +436,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.381 -1.778)
-						(xy -0.381 1.778)
+						(xy -0.381 -1.778) (xy -0.381 1.778)
 					)
 					(stroke
 						(width 0.254)
@@ -472,8 +460,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.127 1.778)
-						(xy -0.127 -1.778)
+						(xy -0.127 1.778) (xy -0.127 -1.778)
 					)
 					(stroke
 						(width 0.254)
@@ -485,9 +472,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.254 2.921)
-						(xy -0.508 2.667)
-						(xy 0.127 2.286)
+						(xy 0.254 2.921) (xy -0.508 2.667) (xy 0.127 2.286)
 					)
 					(stroke
 						(width 0.254)
@@ -499,85 +484,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.254 -3.048)
-						(xy -0.508 -2.794)
-						(xy 0.127 -2.413)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 1.016)
-						(xy 3.81 -1.016)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 0)
-						(xy 3.429 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 4.318 1.016)
-					(radius 0.127)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 4.318 -1.016)
-					(radius 0.127)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 2.54)
-						(xy 4.318 2.54)
-						(xy 4.318 1.016)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 -2.54)
-						(xy 4.318 -2.54)
-						(xy 4.318 -1.016)
+						(xy 0.254 -3.048) (xy -0.508 -2.794) (xy 0.127 -2.413)
 					)
 					(stroke
 						(width 0.254)
@@ -588,7 +495,7 @@
 					)
 				)
 			)
-			(symbol "RotaryEncoder_Switch_1_1"
+			(symbol "RotaryEncoder_1_1"
 				(pin passive line
 					(at -7.62 2.54 0)
 					(length 2.54)
@@ -643,48 +550,12 @@
 						)
 					)
 				)
-				(pin passive line
-					(at 7.62 2.54 180)
-					(length 2.54)
-					(name "S1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "S1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 7.62 -2.54 180)
-					(length 2.54)
-					(name "S2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "S2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 			)
 			(embedded_fonts no)
 		)
 	)
 	(symbol
-		(lib_id "Device:RotaryEncoder_Switch")
+		(lib_id "Device:RotaryEncoder")
 		(at 100.33 80.01 0)
 		(unit 1)
 		(in_bom yes)
@@ -699,7 +570,7 @@
 				)
 			)
 		)
-		(property "Value" "PEC12R-2230F-S0024 (shaft parallel to the board, 30 mm)"
+		(property "Value" "PEC09-2225F-N0012 (shaft parallel to the board, 25 mm, no switch)"
 			(at 100.33 90.17 0)
 			(effects
 				(font
@@ -707,7 +578,7 @@
 				)
 			)
 		)
-		(property "MPN" "Bourns PEC12R-2230F-S0024"
+		(property "MPN" "Bourns PEC09-2225F-N0012"
 			(at 100.33 90.17 0)
 			(hide yes)
 			(effects
@@ -725,7 +596,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Rotary_Encoder:RotaryEncoder_Bourns_Horizontal_PEC12R-2x17F-Sxxxx"
+		(property "Footprint" "Rotary_Encoder:RotaryEncoder_Bourns_Horizontal_PEC09-2xxxF-Nxxxx"
 			(at 100.33 80.01 0)
 			(hide yes)
 			(effects
@@ -734,7 +605,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.bourns.com/docs/product-datasheets/pec12r.pdf"
+		(property "Datasheet" "https://www.bourns.com/docs/product-datasheets/pec09.pdf"
 			(at 100.33 80.01 0)
 			(hide yes)
 			(effects
@@ -743,7 +614,7 @@
 				)
 			)
 		)
-		(property "Description" "Rotary encoder, dual channel, incremental quadrate outputs, with switch and MP Pin"
+		(property "Description" "Rotary encoder, dual channel, incremental quadrate outputs"
 			(at 100.33 80.01 0)
 			(hide yes)
 			(effects
@@ -903,57 +774,6 @@
 	)
 	(wire
 		(pts
-			(xy 107.95 77.47)
-			(xy 113.03 77.47)
-		)
-		(uuid "5dd2aff0-56f1-4712-8561-b0dcf084d00c")
-	)
-	(label "COL14"
-		(at 113.03 77.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d561e3d9-db07-4b82-b9eb-9ef98121a810")
-	)
-	(wire
-		(pts
-			(xy 107.95 82.55)
-			(xy 113.03 82.55)
-		)
-		(uuid "ea632b8f-8b73-4eb2-9b44-b6e944a972c0")
-	)
-	(label "ENC_SW"
-		(at 113.03 82.55 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "60c6e823-e5b7-4f3c-aacf-5ff882ef2fea")
-	)
-	(wire
-		(pts
-			(xy 154.94 74.93)
-			(xy 149.86 74.93)
-		)
-		(uuid "e76d0d70-d384-4973-b9e2-3e74a6c8d08b")
-	)
-	(label "ENC_SW"
-		(at 149.86 74.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a1832977-6774-4001-a36f-00a3a707bb5c")
-	)
-	(wire
-		(pts
 			(xy 154.94 77.47)
 			(xy 149.86 77.47)
 		)
@@ -1014,24 +834,7 @@
 		)
 		(uuid "6ce5d31e-917d-4e13-9f3b-ccc23c0d9b76")
 	)
-	(wire
-		(pts
-			(xy 154.94 85.09)
-			(xy 149.86 85.09)
-		)
-		(uuid "8c6577c9-5cb1-4881-95cf-c21b4505ca74")
-	)
-	(label "COL14"
-		(at 149.86 85.09 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "cb8827db-5cf4-4136-9556-f92f8578d86b")
-	)
-	(text "Encoder module for the Dachshund70 mainboard (J5). The mainboard keeps the 10 nF debounce capacitors and the push-switch diode; this board is the encoder and the cable port only."
+	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 2.0: Bourns PEC09 without push switch, so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
 		(exclude_from_sim no)
 		(at 76.2 55.88 0)
 		(effects
@@ -1041,6 +844,14 @@
 			(justify left bottom)
 		)
 		(uuid "3a08c3a4-7dd7-4b04-895e-d903a6a6ac6e")
+	)
+	(no_connect
+		(at 154.94 74.93)
+		(uuid "f62a6704-e405-464d-bb27-13a472be575d")
+	)
+	(no_connect
+		(at 154.94 85.09)
+		(uuid "d76f912e-2de1-46a0-aed6-f8c3a4467974")
 	)
 	(sheet_instances
 		(path "/"

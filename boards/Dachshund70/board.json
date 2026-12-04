@@ -20,7 +20,7 @@
     ]
   },
   "encoders": [
-    { "id": 0, "pinA": "P0.11", "pinB": "P0.12", "stepsPerDetent": 4, "push": { "row": 0, "col": 14 } }
+    { "id": 0, "pinA": "P0.11", "pinB": "P0.12", "stepsPerDetent": 2, "push": { "row": 0, "col": 14 } }
   ],
   "indicators": {
     "type": "SK6812MINI-E",
