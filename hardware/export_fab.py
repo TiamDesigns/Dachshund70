@@ -47,7 +47,7 @@ SOCKET_OFFSET = (-0.6215, -3.81)
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
 TAGS = {"Dachshund70-Wired": "rev1.9-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
-        "Dachshund70-Encoder": "rev2.1-v01", "Dachshund70-Wired-Plate": "v05"}
+        "Dachshund70-Encoder": "rev3.0-v01", "Dachshund70-Wired-Plate": "v05"}
 
 
 def stem(name):
