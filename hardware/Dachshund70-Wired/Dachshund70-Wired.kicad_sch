@@ -9420,28 +9420,6 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 504.19)
-			(xy 210.82 504.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ac30e2ab-4975-49c3-80f7-1e0c7e91e0fd")
-	)
-	(wire
-		(pts
-			(xy 226.06 504.19)
-			(xy 246.38 504.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2731a27f-d44f-4cea-9825-55b4f2659027")
-	)
-	(wire
-		(pts
 			(xy 261.62 504.19)
 			(xy 281.94 504.19)
 		)
@@ -27196,7 +27174,7 @@
 				)
 			)
 		)
-		(property "Value" "MX Space (6.25u)"
+		(property "Value" "MX Space (2.75u)"
 			(at 193.04 171.45 0)
 			(effects
 				(font
@@ -27204,7 +27182,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_6.25u"
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_2.75u"
 			(at 193.04 177.80 0)
 			(hide yes)
 			(effects
@@ -42163,7 +42141,7 @@
 				)
 			)
 		)
-		(property "Value" "Stab Space 6.25u"
+		(property "Value" "Stab Space 2.75u"
 			(at 449.58 85.725 0)
 			(effects
 				(font
@@ -42171,7 +42149,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Keyswitch:Stabilizer_Cherry_MX_6.25u"
+		(property "Footprint" "Keyswitch:Stabilizer_Cherry_MX_2.00u"
 			(at 449.58 88.9 0)
 			(hide yes)
 			(effects
@@ -43303,5 +43281,849 @@
 			(justify right bottom)
 		)
 		(uuid "51244f99-6ff9-4f53-8eb2-a5971fe152fd")
+	)
+	(symbol
+		(lib_id "Switch:SW_Push")
+		(at 142.24 177.8 0)
+		(mirror y)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4986b069-8fa3-4dbf-8685-a14f2e5d7401")
+		(property "Reference" "SW604"
+			(at 142.24 173.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MX Mod (1.25u)"
+			(at 142.24 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_1.25u"
+			(at 142.24 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49352235"
+			(at 142.24 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HanElectricity CPG151101S11-2 (Kailh-pattern hot-swap socket; switch not included)"
+			(at 142.24 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "SW604")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 147.32 185.42 90)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4a3ef0a9-ce6b-40cd-bc67-5c0313139271")
+		(property "Reference" "D604"
+			(at 149.86 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1N4148W"
+			(at 149.86 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 147.32 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 147.32 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C81598"
+			(at 147.32 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "1N4148W"
+			(at 147.32 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "D604")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 147.32 177.8)
+			(xy 147.32 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d943d68-80ab-4e55-b465-1980e72d386a")
+	)
+	(label "COL4"
+		(at 137.16 177.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "08b0a461-7c14-4ad2-a2f8-2213657b22c9")
+	)
+	(label "ROW5"
+		(at 147.32 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d92cfe23-65d1-42c9-9b29-a447aca1a34d")
+	)
+	(symbol
+		(lib_id "Switch:SW_Push")
+		(at 243.84 177.8 0)
+		(mirror y)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aa4672cf-bb11-4b28-9382-054519db5912")
+		(property "Reference" "SW608"
+			(at 243.84 173.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MX Mod (2.25u)"
+			(at 243.84 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_2.25u"
+			(at 243.84 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 243.84 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49352235"
+			(at 243.84 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HanElectricity CPG151101S11-2 (Kailh-pattern hot-swap socket; switch not included)"
+			(at 243.84 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "SW608")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 248.92 185.42 90)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0142d526-a47b-43ea-a2aa-fac92c1c3e31")
+		(property "Reference" "D608"
+			(at 251.46 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1N4148W"
+			(at 251.46 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 248.92 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C81598"
+			(at 248.92 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "1N4148W"
+			(at 248.92 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "D608")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 248.92 177.8)
+			(xy 248.92 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c3f42e9-1050-44e8-bbaf-5d5d2b82e9c2")
+	)
+	(label "COL8"
+		(at 238.76 177.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "42b74515-25fd-4bb2-845b-cd84b948025c")
+	)
+	(label "ROW5"
+		(at 248.92 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "04a12987-53b7-4acb-9b34-c71f4a1c8d86")
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 449.58 101.6 0)
+		(unit 1)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "9449d803-0bf3-4895-85a5-4544251115a5")
+		(property "Reference" "ST5"
+			(at 449.58 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Stab Mod 2.25u"
+			(at 449.58 98.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Keyswitch:Stabilizer_Cherry_MX_2.00u"
+			(at 449.58 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 449.58 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 449.58 101.6 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "ST5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "LED:SK6812MINI-E")
+		(at 254 543.56 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "96541718-eafa-416d-b879-bd46c4ef649d")
+		(property "Reference" "LED78"
+			(at 256.54 538.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SK6812MINI-E (Space)"
+			(at 256.54 548.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Dachshund70:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount_Cutout3.4"
+			(at 254 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5149201"
+			(at 254 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "OPSCO SK6812MINI-E"
+			(at 254 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "LED78")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 271.78 553.72 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "69312298-559c-426a-96df-84502ed0fd8b")
+		(property "Reference" "C178"
+			(at 270.51 549.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 270.51 558.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 271.78 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 271.78 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL05B104KO5NNNC"
+			(at 271.78 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "C178")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "LED_5V"
+		(shape passive)
+		(at 254 535.94 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5ea1eb45-0157-4e13-b120-e2064cea7b4e")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 254 551.18 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4030cd7e-ebd2-4759-86b2-4cc70bfc1987")
+	)
+	(global_label "LED_5V"
+		(shape passive)
+		(at 271.78 551.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "84fdb7e7-47ec-4ef7-a710-207262738ec4")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 271.78 556.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f42276eb-219c-4707-b980-9504f750934c")
+	)
+	(symbol
+		(lib_id "LED:SK6812MINI-E")
+		(at 325.12 543.56 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "add05aea-bd54-4fcf-a717-98803040cbfd")
+		(property "Reference" "LED79"
+			(at 327.66 538.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SK6812MINI-E (Space)"
+			(at 327.66 548.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Dachshund70:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount_Cutout3.4"
+			(at 325.12 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 325.12 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5149201"
+			(at 325.12 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "OPSCO SK6812MINI-E"
+			(at 325.12 543.56 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "LED79")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 342.9 553.72 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d328856e-d31e-4f71-9293-e2bc2fb8f94e")
+		(property "Reference" "C179"
+			(at 341.63 549.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 341.63 558.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 342.9 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 342.9 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 342.9 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL05B104KO5NNNC"
+			(at 342.9 553.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "Dachshund70-Wired"
+				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
+					(reference "C179")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "LED_5V"
+		(shape passive)
+		(at 325.12 535.94 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7ac7171c-c4e1-46a7-9878-33b5bc69adbc")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 325.12 551.18 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f83960ff-5fe4-46ba-bc3c-bfef9ad969fa")
+	)
+	(global_label "LED_5V"
+		(shape passive)
+		(at 342.9 551.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e9d9a8ae-a0c1-4b70-affc-79fd71e6007f")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 342.9 556.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "443b2d52-d1bb-4e16-a91f-36690fb201ed")
+	)
+	(label "LED_D71"
+		(at 190.5 504.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "85f6e4e5-7b40-4ef7-be21-e5fcb780b951")
+	)
+	(label "LED_D71"
+		(at 246.38 543.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "44aa36cc-1569-48a0-9bef-9a369c377335")
+	)
+	(label "LED_D78"
+		(at 261.62 543.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7c26b297-1113-4f49-a376-e7eb716948ef")
+	)
+	(label "LED_D78"
+		(at 210.82 504.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2271a991-cd02-4355-b8b7-f3369ac6bb31")
+	)
+	(label "LED_D72"
+		(at 226.06 504.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d9968e88-2271-4235-ad4f-e9585b0eaa94")
+	)
+	(label "LED_D72"
+		(at 317.5 543.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2b159528-e7ae-4be3-a4b8-ca6ba6d6411a")
+	)
+	(label "LED_D79"
+		(at 332.74 543.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "39a75ab1-fd40-41b8-ab9a-c8d0a2fa8160")
+	)
+	(label "LED_D79"
+		(at 246.38 504.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f2fa9cf9-9506-4433-9ce3-a3f645d923e7")
 	)
 )

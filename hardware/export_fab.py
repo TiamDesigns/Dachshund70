@@ -46,8 +46,8 @@ SOCKET_FOOTPRINT = "SW_Hotswap_Kailh_MX"
 SOCKET_OFFSET = (-0.6215, -3.81)
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
-TAGS = {"Dachshund70-Wired": "rev1.6-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
-        "Dachshund70-Encoder": "rev1.0-v01", "Dachshund70-Wired-Plate": "v02"}
+TAGS = {"Dachshund70-Wired": "rev1.7-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
+        "Dachshund70-Encoder": "rev2.0-v01", "Dachshund70-Wired-Plate": "v03"}
 
 
 def stem(name):
@@ -109,13 +109,22 @@ def assembly(name, out_dir):
     with open(os.path.join(out_dir, f"{stem(name)}-bom.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
+        # One row per part number: the hot-swap sockets sit on switch footprints of several sizes, and JLC's
+        # BOM check wants each LCSC number once.
+        rows = {}
         for r in bom:
             refs = r["Reference"].split(",")
             if not (r["LCSC"] or r["MPN"]):
                 skipped += refs
                 continue
-            w.writerow([r["MPN"] or r["Value"], ",".join(refs), r["Footprint"].split(":")[-1], r["LCSC"]])
+            key = r["LCSC"] or r["MPN"]
+            if key in rows:
+                rows[key][1] += refs
+            else:
+                rows[key] = [r["MPN"] or r["Value"], refs, r["Footprint"].split(":")[-1], r["LCSC"]]
             placed += refs
+        for comment, refs, fp, lcsc in rows.values():
+            w.writerow([comment, ",".join(refs), fp, lcsc])
 
     with open(os.path.join(out_dir, f"{stem(name)}-cpl.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

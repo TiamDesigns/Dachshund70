@@ -670,7 +670,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "JST SM05B-SRSS-TB"
+		(property "MPN" "JST SM05B-SRSS-TB(LF)(SN)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -682,7 +682,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C136657"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)

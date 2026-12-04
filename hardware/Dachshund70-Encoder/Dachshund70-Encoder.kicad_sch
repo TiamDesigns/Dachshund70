@@ -656,7 +656,7 @@
 				)
 			)
 		)
-		(property "MPN" "JST SM05B-SRSS-TB"
+		(property "MPN" "JST SM05B-SRSS-TB(LF)(SN)"
 			(at 160.02 90.17 0)
 			(hide yes)
 			(effects
@@ -665,7 +665,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C136657"
 			(at 160.02 90.17 0)
 			(hide yes)
 			(effects
