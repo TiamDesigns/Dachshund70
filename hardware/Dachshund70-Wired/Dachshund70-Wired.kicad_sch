@@ -27174,7 +27174,7 @@
 				)
 			)
 		)
-		(property "Value" "MX Space (2.75u)"
+		(property "Value" "MX Space (6.25u) or middle 1.75u"
 			(at 193.04 171.45 0)
 			(effects
 				(font
@@ -27182,7 +27182,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_2.75u"
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_6.25u"
 			(at 193.04 177.80 0)
 			(hide yes)
 			(effects
@@ -42141,7 +42141,7 @@
 				)
 			)
 		)
-		(property "Value" "Stab Space 2.75u"
+		(property "Value" "Stab 2.25u left (outer holes = 6.25u stab)"
 			(at 449.58 85.725 0)
 			(effects
 				(font
@@ -43299,7 +43299,7 @@
 				)
 			)
 		)
-		(property "Value" "MX Mod (1.25u)"
+		(property "Value" "MX Space L (2.25u split)"
 			(at 142.24 171.45 0)
 			(effects
 				(font
@@ -43307,7 +43307,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_1.25u"
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_2.25u"
 			(at 142.24 177.8 0)
 			(hide yes)
 			(effects
@@ -43469,7 +43469,7 @@
 				)
 			)
 		)
-		(property "Value" "MX Mod (2.25u)"
+		(property "Value" "MX Space R (2.25u split)"
 			(at 243.84 171.45 0)
 			(effects
 				(font
@@ -43638,7 +43638,7 @@
 				)
 			)
 		)
-		(property "Value" "Stab Mod 2.25u"
+		(property "Value" "Stab 2.25u right (outer holes = 6.25u stab)"
 			(at 449.58 98.42 0)
 			(effects
 				(font

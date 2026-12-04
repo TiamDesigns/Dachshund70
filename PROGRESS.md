@@ -6,6 +6,19 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### 6.25u spacebar back beside the split, fab bundle v05 (2026-12-04)
+
+- Wired mainboard rev 1.9: the bottom row takes a 6.25u spacebar or a 2.25u + 1.75u + 2.25u split, all hot-swap
+  (Tiam asked for both). SW604 (2.25u, col 4) and SW608 (2.25u, col 8) sit 2u either side of SW606 (6.25u, or the
+  1.75u middle key, col 6); their 2u stabilisers ST4/ST5 share the 6.25u stabiliser's holes. Checked with the real
+  footprints: of 1.25/2.75/2.25, 2/2.25/2, 1.75/2.75/1.75 and 2.25/1.75/2.25 only the last has no overlapping holes
+  beside a 6.25u, with sockets north or south. Re-routed with `tools/router.py`; DRC 0, 0 unconnected, parity
+  clean. STEP `Dachshund70-Wired-v08.step`.
+- Plate v05: 6.25u and split cutouts merged, DRC 0, STEP and DXF v05.
+- Fab bundle `/mnt/project-files/fab/wired-build-v05/` (order notes v05), replacing v04. Layout support picture
+  `/mnt/project-files/layouts/Dachshund70-Wired-layout-support-v01.png`.
+- Not tested on hardware.
+
 ### Split spacebar with hot-swap, parts swapped for stock, fab bundle v02 (2026-12-04)
 
 - Wired mainboard rev 1.7: the bottom row is the keymap's split layout (1.25u Mod row 5 col 4, 2.75u Space col 6,
