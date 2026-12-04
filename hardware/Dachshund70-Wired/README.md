@@ -1,13 +1,13 @@
 # Dachshund70 wired mainboard
 
-Rev 1.7 (2026-12-04). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 1.8 (2026-12-04). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 same outline as mainboard rev 1.4 (x 19 to 326, y 39 to 160.1, the MCU column on the right), every part on the back,
 so it drops into the same plate, case and flex.
 
 Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean; rev 1.5 checked with
-kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v06.step`. Order files: `python hardware/export_fab.py`
-(`Dachshund70-Wired-rev1.7-v01-*`).
+kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v07.step`. Order files: `python hardware/export_fab.py`
+(`Dachshund70-Wired-rev1.8-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
@@ -19,7 +19,7 @@ column between the knob and the arrows (the 3.7" made the keyboard too wide, the
 1.2's copper and GPIOs, with the screen lines renamed. Rev 1.5 moves the RP2350B's decoupling capacitors from a
 corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below). Rev 1.6 moves the BOOT resistor R4 next to the flash
 and tents and plugs the exposed-pad vias on the front. Rev 1.7 splits the spacebar (below), keeping hot-swap on
-every key.
+every key, and rev 1.8 moves Caps Lock's switch 4.76 mm left for a stepped Caps Lock cap.
 
 ## What's on it
 
@@ -29,7 +29,9 @@ every key.
   buttons, and SWDIO/SWCLK test pads (TP5, TP6). The ROM has a UF2 bootloader (hold BOOT at reset), so flashing
   stays drag-and-drop.
 - **79 keys**, split spacebar only (rev 1.7: 1.25u Mod at row 5 col 4, 2.75u Space at col 6, 2.25u Mod at col 8,
-  the keymap's "Split (Mod, Space, Mod)" option; 2u stabilisers ST4 and ST5 under the two long keys), Kailh-pattern hot-swap sockets (HanElectricity
+  the keymap's "Split (Mod, Space, Mod)" option; 2u stabilisers ST4 and ST5 under the two long keys). Caps Lock is stepped (rev 1.8): a 1.75u cap whose raised 1.25u part carries the stem, so
+  SW400, its LED and diode sit 0.25u (4.76 mm) left of a flat 1.75u Caps Lock's centre, and a flat 1.75u cap no
+  longer fits. Kailh-pattern hot-swap sockets (HanElectricity
   CPG151101S11-2, C49352235) on every key, a 1N4148W per key, COL2ROW.
 - **79 SK6812MINI-E** reverse-mount LEDs (LED1-LED79), one under each key at the switch's LED window
   (key centre + 5.08 mm), through a 3.4 mm light cutout, each with a 100 nF cap. The chain is serpentine:

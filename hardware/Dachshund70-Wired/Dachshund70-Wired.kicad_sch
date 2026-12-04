@@ -22587,7 +22587,7 @@
 				)
 			)
 		)
-		(property "Value" "MX Caps Lock (1.75u)"
+		(property "Value" "MX Caps Lock (1.75u stepped)"
 			(at 40.64 120.65 0)
 			(effects
 				(font
@@ -22595,7 +22595,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_1.75u"
+		(property "Footprint" "Keyswitch:SW_Hotswap_Kailh_MX_1.25u"
 			(at 40.64 127.00 0)
 			(hide yes)
 			(effects
