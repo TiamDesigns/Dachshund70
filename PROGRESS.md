@@ -22,7 +22,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 - PEC09 stand-in model: 12 mm D-flat (was 7), encoder STEP v03.
 - Fusion (Tiam's desktop, unsaved until Tiam saves): hub rev 1.1 (R5 corners) and encoder rev 2.0 boards placed,
   mainboard v06, plate v03 and the split keycap set swapped in.
-- Fab bundle: `/mnt/project-files/fab/wired-build-v02/` (order notes v02).
+- Fab bundle: `/mnt/project-files/fab/wired-build-v04/` (order notes v04); layout picture
+  `/mnt/project-files/layouts/Dachshund70-Wired-rev1.7-layouts-v02.png`.
+- Stepped Caps Lock was tried (rev 1.8, PR #94, closed): with hot-swap, the stepped and normal Caps Lock positions
+  can't share the board (4.76 mm apart, the centre post and peg holes overlap), and Tiam chose normal Caps Lock if
+  only one fits.
 - Not tested on hardware.
 
 ### Encoder module rev 2.0: Bourns PEC09, for a machined aluminium encoder dome (2026-12-04)
