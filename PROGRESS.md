@@ -6,6 +6,13 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder board rev 4.1: L-shaped board for the small EC10E cover (2026-12-05)
+
+- Rev 4.0 didn't fit under the EC10E cover, so the board is redrawn to the cover's stand-in: an 8.0 × 22.0 block under
+  the encoder plus a 6.6 mm arm along the back that carries J1 under the knob. EC10E, M2 holes and J1 moved; the
+  pinout is unchanged. DRC 0, parity clean. STEP `Dachshund70-Encoder-v07.step`, fab `Dachshund70-Encoder-rev4.1-v01-*`.
+  Not tested on hardware.
+
 ### Encoder board rev 4.0: Alps EC10E mouse wheel (2026-12-05)
 
 - Tiam wanted the knob at least as wide as its cover, so SW1 is the Alps EC10E1220501 (C160889): 24 detents, 12 pulses,
