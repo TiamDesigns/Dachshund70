@@ -6,6 +6,21 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder board rev 4.0: Alps EC10E mouse wheel (2026-12-05)
+
+- Tiam wanted the knob at least as wide as its cover, so SW1 is the Alps EC10E1220501 (C160889): 24 detents, 12 pulses,
+  4.4 mm thick, the knob's hex axle plugs into it. No push switch. ERC 0, DRC 0, parity clean. STEP
+  `Dachshund70-Encoder-v06.step`, fab `Dachshund70-Encoder-rev4.0-v01-*`. Not tested on hardware.
+
+### Wired mainboard rev 2.0: WeAct 2.13" e-paper module (2026-12-05)
+
+- Tiam chose WeAct Studio's 2.13" e-paper module (250 × 122, portrait, screwed to the top case) instead of the
+  GDEY027T91-FT11 and its adapter board. J4 is now a Molex 53261-0871 8P 1.25 mm wafer (C293349) in the module's pin
+  order; the touch and front-light lines and R12/R13 are gone, C2 moved to R13's spot.
+- Screen SPI re-assigned so the six lines route without crossing: BUSY 33, RST 34, DC 35, CS 36 (GPIO chip select),
+  SCK 38, MOSI 39. ERC 0, DRC 0 violations, 0 unconnected, parity clean (kicad-cli 10.0, Docker).
+  STEP `Dachshund70-Wired-v09.step`, fab `Dachshund70-Wired-rev2.0-v01-*`. Not tested on hardware.
+
 ### Encoder board rev 3.0: JLC-stocked PEC09 with push switch (2026-12-04)
 
 - Tiam: only parts JLC stocks. No switchless PEC09 is stocked at JLC, so SW1 is now Bourns PEC09-2320F-S0015

@@ -1,13 +1,13 @@
 # Dachshund70 wired mainboard
 
-Rev 1.9 (2026-12-04). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 2.0 (2026-12-05). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 same outline as mainboard rev 1.4 (x 19 to 326, y 39 to 160.1, the MCU column on the right), every part on the back,
 so it drops into the same plate, case and flex.
 
 Status: schematic ERC 0; board DRC clean (0 violations, 0 unconnected, schematic parity clean; rev 1.5 checked with
-kicad-cli 10.0 in Docker, zones refilled there). 3D model: `hardware/step/Dachshund70-Wired-v08.step`. Order files: `python hardware/export_fab.py`
-(`Dachshund70-Wired-rev1.9-v01-*`).
+kicad-cli 10.0 in Docker, zones refilled there; rev 2.0 too). 3D model: `hardware/step/Dachshund70-Wired-v09.step`. Order files: `python hardware/export_fab.py`
+(`Dachshund70-Wired-rev2.0-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
@@ -20,7 +20,9 @@ column between the knob and the arrows (the 3.7" made the keyboard too wide, the
 corner 35 to 45 mm away to the chip itself and gives its exposed pad more ground vias (layout notes below). Rev 1.6 moves the BOOT resistor R4 next to the flash
 and tents and plugs the exposed-pad vias on the front. Rev 1.7 splits the spacebar, keeping hot-swap on
 every key; rev 1.9 brings the 6.25u spacebar back beside a 2.25u + 1.75u + 2.25u split (below). Rev 1.8, a
-stepped Caps Lock, was dropped: next to the normal Caps Lock its switch holes collide.
+stepped Caps Lock, was dropped: next to the normal Caps Lock its switch holes collide. Rev 2.0 swaps the screen for
+WeAct Studio's 2.13" e-paper module (250 × 122, its own driver board, no touch or front light), so J4 becomes an
+8-pin 1.25 mm wafer for the module's cable and the touch and front-light lines and their pull-ups (R12, R13) go.
 
 ## What's on it
 
@@ -46,13 +48,13 @@ stepped Caps Lock, was dropped: next to the normal Caps Lock its switch holes co
 - **Connectors**, all at the edge with their mouths out, in rev 1.4's places:
   - J1 (JST-SH 6P) to the hub board or the old USB-C board: 1 VBUS, 2 D−, 3 D+, 4 GND, 5-6 not connected.
     The old daughterboard (`hardware/Dachshund70-USB`) still fits for a Lite build; its slide switch does nothing.
-  - J4 (FH12-16S FFC, LCSC C596731) to the screen: 1-2 +3V3, 3 GND, 4 TP_RST, 5 GND, 6 TP_INT, 7 TP_SCL,
-    8 TP_SDA, 9 FL_PWM (front light), 10 TP_EN, 11 EPD_BUSY, 12 EPD_RST, 13 EPD_DC, 14 EPD_MOSI, 15 EPD_SCK, 16 EPD_CS.
-    The e-paper's SPI is on the RP2350's SPI0 pins (CS GPIO33, SCK 34, MOSI 35) and its touch controller (I2C,
-    an FT6336U) on I2C1 (GPIO42/43) with 4.7k pull-ups on the board (R12, R13). The twelve lines run as one bus
-    with no crossings (J4's order is the chip's, reversed). J4 sits 1.5 mm lower than rev 1.1's 12-pin one (centre
-    y 119.4). The panel comes bare on its own FPCs (e-paper, touch, front light), so a small adapter board goes between:
-    see Open checks.
+  - J4 (Molex PicoBlade 53261-0871, 8P 1.25 mm right-angle, LCSC C293349) to the WeAct 2.13" e-paper module,
+    in the module's own pin order: 1 EPD_BUSY, 2 EPD_RST, 3 EPD_DC, 4 EPD_CS, 5 EPD_SCK, 6 EPD_MOSI, 7 GND, 8 +3V3.
+    Centre (323.2, 120.05), mouth +x at the board's right edge, pin 1 at the top (smallest y). The cable is a
+    pre-made 8P 1.25 mm (Molex PicoBlade-compatible) lead with pin 1 to pin 1 ("same direction"); it runs from the
+    module's wafer (on the module's back, above the board) round the board's right edge to J4. Check its direction
+    against both housings before plugging in. SPI0: SCK GPIO38, MOSI (TX) GPIO39; CS GPIO36 is a plain GPIO
+    (software chip select), since SPI0's hardware CSn pins sit on the wrong side of SCK for an uncrossed route.
   - J5 (JST-SH 5P) encoder, unchanged: 1 COL14, 2 ENC_A, 3 GND, 4 ENC_B, 5 ENC_SW (push switch at row 0, col 14
     through D114).
 
@@ -60,17 +62,14 @@ stepped Caps Lock, was dropped: next to the normal Caps Lock its switch holes co
 
 | GPIO | Net | | GPIO | Net |
 |---|---|---|---|---|
-| 0 | LED data (PIO, through U4) | | 33 | EPD_CS (SPI0 CSn) |
-| 1 | LED_EN | | 34 | EPD_SCK (SPI0) |
-| 2-3 | not connected | | 35 | EPD_MOSI (SPI0 TX) |
-| 4-14 | COL4-COL14 | | 36 | EPD_DC |
-| 15-20 | ROW0-ROW5 | | 37 | EPD_RST |
-| 21-24 | COL0-COL3 | | 38 | EPD_BUSY |
-| 25-26 | ENC_A, ENC_B | | 39 | TP_EN (touch power, optional) |
-| 27-32 | not connected | | 40 | FL_PWM (front light dimming, on J4 pin 9) |
-| | | | 42, 43 | TP_SDA, TP_SCL (I2C1) |
-| | | | 44, 45 | TP_INT, TP_RST |
-| | | | 41, 46, 47 | not connected (ADC pins free) |
+| 0 | LED data (PIO, through U4) | | 33 | EPD_BUSY |
+| 1 | LED_EN | | 34 | EPD_RST |
+| 2-3 | not connected | | 35 | EPD_DC |
+| 4-14 | COL4-COL14 | | 36 | EPD_CS (GPIO chip select) |
+| 15-20 | ROW0-ROW5 | | 37 | not connected |
+| 21-24 | COL0-COL3 | | 38 | EPD_SCK (SPI0 SCK) |
+| 25-26 | ENC_A, ENC_B | | 39 | EPD_MOSI (SPI0 TX) |
+| 27-32 | not connected | | 40-47 | not connected (ADC pins free) |
 
 The schematic is the reference: the left side of the chip carries the matrix (COL4-COL14, ROW0-ROW5) and the right
 side the screen and touch, so neither crosses the other. Scan the matrix with pull-ups (drive rows low, read columns): the
@@ -101,8 +100,8 @@ and turn LED_EN off in USB suspend. There's no battery, so the old battery-life 
   fan-out leaves free, each on a short track to the nearest +3V3 or +1V1 copper (ring, arch or via): C3 (pin 41, next
   to C11), C1 (pin 5), C5 (pin 76), C4 and C25 (pins 64 to 69, on the +3V3 run down to the regulator), C6 and C26
   (pins 59/60, on the VREG_AVDD feed), and C8 on +1V1 (pin 32, top edge). C7 stays at the regulator output next to
-  L1/C10. C2, C12 and C24 found no room within 7 mm of the chip and stay by the touch pull-ups R12/R13, on +3V3 near
-  J4. Rev 1.4 had all ten 3.3 V caps parked in that corner, 35 to 45 mm from the chip, which doesn't filter fast
+  L1/C10. C2, C12 and C24 found no room within 7 mm of the chip and sit on +3V3 near J4 (rev 2.0 moves C2 to (325.0,
+  133.6), where R13 was). Rev 1.4 had all ten 3.3 V caps parked in that corner, 35 to 45 mm from the chip, which doesn't filter fast
   switching noise.
 - Exposed pad (rev 1.5): six vias in the pad (rev 1.4 had one), plus three ground vias beside the chip that tie the
   pad's back-layer island straight to the front pour, so the chip's return current and the regulator's PGND no
@@ -111,8 +110,9 @@ and turn LED_EN off in USB suspend. There's no battery, so the old battery-life 
 - BOOT (rev 1.6): R4 (1k) sits next to the flash and its QSPI_SS pull-up R10 (314.2, 105.6), so the flash
   chip-select is 14 mm with 3 vias (rev 1.5: 66 mm, 9 vias, a long stub past the crystal). Only the 1k-isolated
   BOOT_SW net runs to SW1, along the column's right edge and at least 2.9 mm from the crystal and its tracks.
-- The screen and touch lines (e-paper SPI, touch I2C) leave the chip's right side and J4's pins in a staircase to via columns and run
-  between them as a fixed twelve-line bus on the front, nested so no two cross. The crystal is turned so XIN and
+- The six screen lines (rev 2.0) leave the chip's right side (pins 42-48) in a staircase on the back to six vias,
+  run down the column on the front in 0.4 mm lanes (x 319.9 to 321.9), and drop to J4 through vias at x 322.35 beside
+  its pads, nested so no two cross. The crystal is turned so XIN and
   XOUT are short, with a ground guard under it between them.
 - Ground: a pour on both layers, with one via per cut-off pour area (no via grid), placed by `tools/stitch.py`,
   plus short ground links where a pad sat in a cut-off island. Ground pads too boxed in for two thermal spokes join
@@ -134,9 +134,10 @@ It needs rev 1.0's board geometry as `geom_old.json` and the scratch folder in `
 
 ## Open checks
 
-- **Screen:** Good Display GDEY027T91-FT11: 2.7" e-paper, 264 × 176, 70.42 × 45.8 × 2.1 mm outline, 57.29 × 38.19 mm
-  picture, FT6336U capacitive touch, 4-LED front light (in series, driven by a boost on the adapter). The adapter
-  board is `hardware/Dachshund70-EPD/` (its README lists the checks before ordering).
+- **Screen:** WeAct Studio 2.13" e-paper module (panel YRD0213BBS800F41, SSD1680-class, 250 × 122, picture
+  23.70 × 48.55 mm, PCB 72 × 30 mm, holes 66.4 × 24.4). Buy the module and an 8P 1.25 mm cable separately;
+  `hardware/Dachshund70-EPD/` (the old adapter) is no longer needed. Its 8-pin wafer isn't in WeAct's STEP, so its
+  opening direction is unchecked: confirm the cable reaches J4 once the module is in hand.
 - **L1:** rev 1.7 fits a cjiang FTC201610S3R3MBCA (LCSC C5832345: 3.3 µH, 2.0 × 1.6 mm, Isat 2.3 A, 140 mΩ) on the
   Murata DFE201610P land pattern. Raspberry Pi's reference part, the Abracon AOTA-B201610S3R3-101-T, was out of stock
   at LCSC on 2026-12-04 (19 weeks from the factory). Raspberry Pi only characterised the regulator with the Abracon
