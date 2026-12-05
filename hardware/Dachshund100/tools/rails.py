@@ -1,0 +1,46 @@
+"""LED_5V rails and trunks for the 2-layer board (fixed copper the router builds on).
+
+A rail per key row on the front copper, 11 mm below the row's key centres (row 4: 7.675 mm, above the MCU's
+fan-out), between the stabiliser holes and the next row's socket holes, plus a trunk down each short edge.
+Wherever a rail would come too close to a hole, cutout or other copper it is cut, and the router joins the pieces.
+usage: rails.py geom.json pre.json
+"""
+import json, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from layout import Y0, U, BOARD
+
+RAIL_W, TRUNK_W = 0.8, 1.0
+CLR, HOLE_CLR, CUT_CLR, EDGE_CLR = 0.2, 0.3, 0.35, 0.55   # a little over the router's own, for margin
+g = json.load(open(sys.argv[1]))
+NET = 'LED_5V'
+obs = []
+for p in g['pads']:
+    if p.get('npth') or (p['drill'] and not p['layers']):
+        obs.append(Point(p['x'], p['y']).buffer(p['drill'] / 2 + HOLE_CLR)); continue
+    if p['net'] == NET: continue
+    if 0 in p['layers'] or '0' in p['poly']:
+        for poly in p['poly'].get('0', p['poly'].get(0, [])):
+            if len(poly) > 2: obs.append(Polygon(poly).buffer(CLR))
+for h in g['holes']:
+    obs.append(Polygon(h).buffer(CUT_CLR))
+board = Polygon(g['outline'][0]).buffer(-EDGE_CLR)
+OB = unary_union(obs)
+
+rows = [Y0 + (r + 0.5) * U + 11.0 for r in range(4)] + [Y0 + 4.5 * U + 7.675]
+xL, xR = BOARD[0] + 1.6, BOARD[2] - 1.2
+tracks = []
+def lay(line, w):
+    keep = line.difference(OB.buffer(w / 2)).intersection(board.buffer(-w / 2))
+    parts = [keep] if keep.geom_type == 'LineString' else list(getattr(keep, 'geoms', []))
+    for s in parts:
+        if s.length < 1.0: continue
+        (x1, y1), (x2, y2) = s.coords[0], s.coords[-1]
+        tracks.append([round(x1, 3), round(y1, 3), round(x2, 3), round(y2, 3), w, 0, NET])
+for y in rows:
+    lay(LineString([(xL, y), (xR, y)]), RAIL_W)
+lay(LineString([(xL, rows[0]), (xL, rows[4])]), TRUNK_W)
+lay(LineString([(xR, rows[0]), (xR, rows[4])]), TRUNK_W)
+json.dump({'tracks': tracks, 'vias': []}, open(sys.argv[2], 'w'))
+print(len(tracks), 'rail pieces', round(sum(((t[2]-t[0])**2+(t[3]-t[1])**2)**.5 for t in tracks)), 'mm')
