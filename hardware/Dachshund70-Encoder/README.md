@@ -3,7 +3,16 @@
 The roller encoder on its own small board, cabled to the mainboard. Introduced with mainboard Rev 1.1,
 which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 
-**Rev 4.0 (2026-12-05):** Tiam wanted the knob at least as wide as its cover, so SW1 becomes the **Alps EC10E1220501**
+**Rev 4.1 (2026-12-05):** rev 4.0 didn't fit under the smaller EC10E encoder cover, so the board is redrawn to the
+cover's stand-in board. It is now an L: an 8.0 × 22.0 mm block under the encoder (KiCad x 99.485 to 107.475,
+y 80 to 102) and a 6.6 mm arm along the back edge out to x 124.395 that carries J1 on its underside, under the knob.
+R1.5 outer corners. SW1 at (103.175, 91.0) rotated −90 (pins C, B, A at y 88.5, 91.0, 93.5; bore face at x 106.175).
+M2 holes at (103.975, 82.695) and (103.975, 99.295). J1 at (119.395, 83.3), same orientation and pinout. A GND via at
+(102.5, 86.4) ties the pour pocket between ENC_B and SW1. Case position: x_case = x_KiCad + 31.605,
+y_case = 141.725 − y_KiCad. The knob's lowest point clears the arm's top face by about 0.6 mm at the arm's inner edge.
+STEP `Dachshund70-Encoder-v07.step`, fab `Dachshund70-Encoder-rev4.1-v01-*`. DRC 0, parity clean.
+
+**Rev 4.0 (2026-12-05, superseded by rev 4.1):** Tiam wanted the knob at least as wide as its cover, so SW1 becomes the **Alps EC10E1220501**
 mouse-wheel encoder (JLC/LCSC C160889, 2,610 in stock on 2026-12-05): 24 detents, 12 pulses (2 steps per detent),
 mounted upright with its axis 9 mm above the board, only 4.4 mm thick along the axis. It has no shaft: the knob's
 own hex axle (2.98 across corners, 1.7 deep) plugs into its bore, and the axle's other end needs a bearing in the case.
@@ -48,7 +57,7 @@ machined from aluminium as part of the top shell (the PEC12R's square body came 
 | 4 | ENC_A | A |
 | 5 | COL14 | S1 (switch) |
 
-## Geometry
+## Geometry (rev 3.0; rev 4.1 values are above)
 
 Module coordinates: u runs along the shaft, toward the knob; v runs across it; (0, 0) is the board's
 front-left corner. Z is measured up from the PCB's top face. In the KiCad file the board spans x 100.0 to
@@ -74,6 +83,6 @@ front-left corner. Z is measured up from the PCB's top face. In the KiCad file t
 ## Status
 
 ERC 0, DRC 0 (kicad-cli 10, with schematic parity; run as a user with KiCad's library tables, or root shows
-two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v05.step`.
+two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v07.step`.
 Not ordered, made or fitted. Rev 1.x (PEC12R-2230F-S0024, 22.5 × 22.0, push switch) is in git history and
 `hardware/step/Dachshund70-Encoder-v01.step`.

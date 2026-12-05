@@ -834,7 +834,7 @@
 		)
 		(uuid "6ce5d31e-917d-4e13-9f3b-ccc23c0d9b76")
 	)
-	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 4.0: Alps EC10E1220501 (LCSC C160889) mouse-wheel encoder with a hollow hex bore, no push switch, so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
+	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 4.1: Alps EC10E1220501 (LCSC C160889) mouse-wheel encoder with a hollow hex bore, no push switch, so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
 		(exclude_from_sim no)
 		(at 76.2 55.88 0)
 		(effects
