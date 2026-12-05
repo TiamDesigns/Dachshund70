@@ -38,16 +38,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KICAD_CLI = os.environ.get("KICAD_CLI", r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe")
 BOARDS = ["Dachshund70", "Dachshund70-USB", "Dachshund70-Dongle", "Dachshund70-Plate", "Dachshund70-Encoder",
           "Dachshund70-Screen", "Dachshund70-Wired", "Dachshund70-Hub", "Dachshund70-Wired-Plate",
-          "Dachshund70-EPD"]
+          "Dachshund70-EPD", "Dachshund100", "Dachshund100-USB"]
 ASSEMBLED = ["Dachshund70", "Dachshund70-USB", "Dachshund70-Dongle", "Dachshund70-Encoder", "Dachshund70-Screen",
-             "Dachshund70-Wired", "Dachshund70-Hub", "Dachshund70-EPD"]
+             "Dachshund70-Wired", "Dachshund70-Hub", "Dachshund70-EPD", "Dachshund100", "Dachshund100-USB"]
 # Kailh socket centre relative to the switch footprint's origin (midpoint of its two pads), KiCad axes.
 SOCKET_FOOTPRINT = "SW_Hotswap_Kailh_MX"
 SOCKET_OFFSET = (-0.6215, -3.81)
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
 TAGS = {"Dachshund70-Wired": "rev2.0-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
-        "Dachshund70-Encoder": "rev4.1-v01", "Dachshund70-Wired-Plate": "v05"}
+        "Dachshund70-Encoder": "rev4.1-v01", "Dachshund70-Wired-Plate": "v05",
+        "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}
 
 
 def stem(name):

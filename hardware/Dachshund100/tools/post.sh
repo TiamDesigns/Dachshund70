@@ -1,9 +1,9 @@
 #!/bin/sh
 # Puts router output on the board: merge with the fixed LED_5V rails, prune dead ends, add tracks and vias,
 # pour GND on both layers, one via per cut-off pour island, refill, DRC, drop dangling vias, DRC again.
-# usage: tools/post.sh <routes.json>   (geom.json and pre.json in $W, default /tmp/work)
+# usage: tools/post.sh <routes.json>   (geom.json and pre.json in $W, default /tmp/work; board $B, default the mainboard)
 set -e
-W=${W:-/tmp/work}; T="$(cd "$(dirname "$0")" && pwd)"; B="$T/../Dachshund100.kicad_pcb"
+W=${W:-/tmp/work}; T="$(cd "$(dirname "$0")" && pwd)"; B=${B:-"$T/../Dachshund100.kicad_pcb"}
 q(){ grep -v -e handler -e leak || true; }
 python3 -c "
 import json,sys;a=json.load(open('$W/pre.json'));b=json.load(open(sys.argv[1]))

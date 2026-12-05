@@ -13,6 +13,7 @@ def shrunk(ps, d):
     return c
 
 total = []
+FORB = {}
 
 def forbidden(L, gap):
     # every non-GND copper item on layer L, and every hole, grown by gap: a via centre must stay outside it
@@ -43,12 +44,11 @@ def bridge(members, main, fill, find, safe):
     # last resort: a via in the island and a short straight 0.25 mm track on the other layer to that layer's
     # main pour, clear of other nets
     import math
-    fv = {L: forbidden(L, 0.52) for L in LAYERS}
-    ft = {L: forbidden(L, 0.33) for L in LAYERS}
+    fv, ft = FORB['v'], FORB['t']
     for (L, i) in members:
         other = pcbnew.B_Cu if L == pcbnew.F_Cu else pcbnew.F_Cu
         mainpoly = [fill[other].Outline(j) for j in range(fill[other].OutlineCount()) if find((other, j)) == main]
-        ol = fill[L].Outline(i); bb = ol.BBox(); step = F(0.1)
+        ol = fill[L].Outline(i); bb = ol.BBox(); step = F(0.2)
         best = None
         x = bb.GetLeft()
         while x < bb.GetRight():
@@ -56,9 +56,9 @@ def bridge(members, main, fill, find, safe):
             while y < bb.GetBottom():
                 q = pcbnew.VECTOR2I(x, y)
                 if ol.PointInside(q) and safe[L].Contains(q) and not fv[other].Contains(q):
-                    for k in range(48):
+                    for k in range(24):
                         a = 2 * math.pi * k / 48
-                        for rr in [0.4 + 0.1 * n for n in range(40)]:
+                        for rr in [0.4 + 0.2 * n for n in range(15)]:
                             r = pcbnew.VECTOR2I(int(q.x + F(rr) * math.cos(a)), int(q.y + F(rr) * math.sin(a)))
                             ok = all(not ft[other].Contains(pcbnew.VECTOR2I(int(q.x + (r.x - q.x) * t / 20), int(q.y + (r.y - q.y) * t / 20))) for t in range(21))
                             if not ok: break
@@ -79,7 +79,8 @@ def fallback(groups, main, fill, find, safe):
     # an island with no spot over the other layer's pour: put the via in the island where the other layer has
     # room for its pad (0.3 radius + 0.2 clearance) and the other layer's main pour reaches within 0.25 of it
     added = 0
-    forb = {L: forbidden(L, 0.52) for L in LAYERS}
+    FORB['v'] = forb = {L: forbidden(L, 0.52) for L in LAYERS}
+    FORB['t'] = {L: forbidden(L, 0.33) for L in LAYERS}
     for g, members in groups.items():
         if g == main: continue
         done = False

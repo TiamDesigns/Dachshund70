@@ -6,6 +6,23 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Dachshund100: 100-key mainboard, USB-C daughterboard and PC plate (2026-12-05)
+
+- Tiam dropped the knob, the screen and the hub and asked for a Flow100-style 100-key board: 1 kHz wired, per-key
+  RGB with the LED power checked, a polycarbonate plate on 20 gasket socks with 12 mm branches that don't snap, a
+  plain USB-C daughterboard, and the mainboard kept to 2 layers. Only the 6.25u spacebar.
+- `hardware/Dachshund100/`: generated from `tools/` (layout, circuit, schematic, placement, LED_5V rails, grid
+  router, pours). RP2350B block from the wired board, 6 × 19 matrix, 100 SK6812MINI-E, hot-swap on every key,
+  8-pin JST-SH J1 (VBUS ×2, D−, D+, CC1, CC2, GND ×2) with the CC lines on ADC2/3 so the firmware can size the LED
+  budget to the port (about 390 mA, 1.35 A or 1.9 A). ERC 0; DRC 0 unconnected, 0 clearance, parity 0. LED_5V drop at 1.9 A:
+  0.37 V worst, 0.27 V median (`tools/vdrop.py`). Fab `Dachshund100-rev1.0-v01-*`.
+- `hardware/Dachshund100-USB/`: 18 × 19 mm, UDB-C port and M2 hole positions, 2 A PTC, USBLC6-2SC6, 5.1k Rd.
+  ERC 0, parity 0, 0 unconnected. Fab `Dachshund100-USB-rev1.0-v01-*`.
+- `hardware/Dachshund100-Plate/`: 1.5 mm PC, 10 T-nubs (4 back, 4 front, 1 each end), 20 socks, 12 mm branches;
+  every key within 1.9× of the stiffest's deflection, about 6 MPa at a hard key press (PC fatigue limit about
+  10 MPa). `Dachshund100-Plate-v01.dxf`, `hardware/step/Dachshund100-Plate-v01.step`.
+- Not ordered, not tested. No firmware yet (scheduled).
+
 ### Encoder board rev 4.1: L-shaped board for the small EC10E cover (2026-12-05)
 
 - Rev 4.0 didn't fit under the EC10E cover, so the board is redrawn to the cover's stand-in: an 8.0 × 22.0 block under

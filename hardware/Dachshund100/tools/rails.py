@@ -42,5 +42,12 @@ for y in rows:
     lay(LineString([(xL, y), (xR, y)]), RAIL_W)
 lay(LineString([(xL, rows[0]), (xL, rows[4])]), TRUNK_W)
 lay(LineString([(xR, rows[0]), (xR, rows[4])]), TRUNK_W)
+# The row-4 rail meets the left Shift's stabiliser holes: two U-shaped detours under them keep the rail whole,
+# so the left trunk is fed straight from Q1 instead of the long way round through the other rows.
+BRIDGES = [[(26.0, 133.4), (26.0, 136.9), (33.0, 136.9), (33.0, 133.4)],
+           [(50.2, 133.4), (50.2, 136.9), (56.6, 136.9), (56.6, 133.4)]]
+for b_ in BRIDGES:
+    for (x1, y1), (x2, y2) in zip(b_, b_[1:]):
+        tracks.append([x1, y1, x2, y2, RAIL_W, 0, NET])
 json.dump({'tracks': tracks, 'vias': []}, open(sys.argv[2], 'w'))
 print(len(tracks), 'rail pieces', round(sum(((t[2]-t[0])**2+(t[3]-t[1])**2)**.5 for t in tracks)), 'mm')

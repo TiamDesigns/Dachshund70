@@ -19,7 +19,7 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 HOLE_CLR = 0.25
 EDGE_CLR, CUT_CLR = 0.5, 0.3
 VIA_COST = 3.0              # mm-equivalent
-WIDTH = {'LED_5V': 0.6, 'VBUS': 0.5, 'GND': float(os.environ.get('GNDW', 0.2))}   # MCU rails stay 0.15 so they can leave the QFN's 0.4 mm-pitch pads
+WIDTH = {'LED_5V': 0.6, 'VBUS': 0.5, 'VBUS_IN': 0.5, 'GND': float(os.environ.get('GNDW', 0.2))}   # MCU rails stay 0.15 so they can leave the QFN's 0.4 mm-pitch pads
 
 geom = json.load(open(sys.argv[1]))
 order = json.load(open(sys.argv[2]))          # list of net names in routing order

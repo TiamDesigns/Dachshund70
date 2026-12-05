@@ -2,7 +2,13 @@
 
 Open work to pick up in later prompts. Each task is written so it can be pasted into a prompt. When a task is finished, delete it here in the same change, and record what was done in `PROGRESS.md`.
 
-Last updated: 2026-12-05 (wired mainboard rev 2.0 with the WeAct 2.13" e-paper module; encoder rev 4.0 with the Alps EC10E).
+Last updated: 2026-12-05 (Dachshund100: 100-key mainboard, USB-C daughterboard and PC plate).
+
+## Dachshund100 (100-key, wired, RP2350B)
+
+- **RP2350 firmware for the Dachshund100.** A board in `boards/` from `hardware/Dachshund100/tools/circuit.py`'s pin map (GPIO4-12 COL0-8, GPIO13-18 ROW0-5, GPIO19-28 COL9-18, 6 × 19 COL2ROW; GPIO40 LED data through PIO, GPIO41 LED_EN; CC1/CC2 on ADC2/ADC3), 8 MB flash, UF2 from the ROM. LED current limiter: read CC1/CC2 at plug-in (about 0.25-0.6 V default USB, 0.7-1.2 V 1.5 A, over 1.3 V 3 A, with the 5.1k Rd) and set the LED budget to about 390 mA, 1.35 A or 1.9 A; scale each frame so the estimated total (about 12 mA per channel at full, 0.8 mA idle per LED) stays under it, apply gamma, and turn LED_EN off in USB suspend. Doghouse needs the 100-key layout (LED1 = LCtrl, serpentine up to LED100 = Esc) and per-key RGB.
+- **Dachshund100 case (case thread).** New case for the 363.95 × 116.3 mm board and plate: 20 gasket socks on the plate's 10 nubs (`hardware/Dachshund100-Plate/README.md`), the USB-C daughterboard on the UDB-C hole pattern, an 8-pin JST-SH cable (pin 1 to pin 1) between them.
+- **Dachshund100 mainboard before ordering (review).** Check the generated board in KiCad: the LED_5V rails and the two detours round the left Shift's stabiliser holes, the ground stitching near the RP2350B, and JLC's rotation of the USB-C receptacle and the LEDs in the fab preview.
 
 ## Wired board (RP2350B) and hub
 
