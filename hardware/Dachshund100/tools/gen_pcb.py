@@ -70,6 +70,8 @@ for ref, c in sorted(comps.items()):
     b.Add(fp)
     fp.SetReference(ref); fp.SetValue(c['value'])
     fp.SetFPIDAsString(c['fp']) if hasattr(fp, 'SetFPIDAsString') else None
+    for m in fp.Models():      # the shared keyswitch models live beside the Dachshund70 mainboard
+        m.m_Filename = m.m_Filename.replace('${KIPRJMOD}/lib/', '${KIPRJMOD}/../Dachshund70/lib/')
     for k_, v_ in c['fields'].items():
         if k_ in ('LCSC', 'MPN') and v_:
             fp.SetField(k_, v_)

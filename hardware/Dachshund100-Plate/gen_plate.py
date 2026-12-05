@@ -9,7 +9,7 @@ Gasket mount: 20 silicone socks on 10 T-shaped nubs. Each nub leaves the plate e
 into two arms that run along the edge, a slot away from it; each arm ends in a prong the sock slides over.
 A branch (arm + prong) is 12 mm. Nub positions come from flex_model.py: four on the back edge, four on the
 front edge, evenly spaced with the outer socks about 20 mm from the corners, and one centred on each end.
-That layout keeps every key's deflection within 1.75x of the stiffest key (5 + 5 on the long edges only: 3.6x).
+That layout keeps every key within 1.9x of the stiffest key's deflection (5 + 5 on the long edges only: 3.6x).
 """
 import math, os, sys
 import pcbnew
