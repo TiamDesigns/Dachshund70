@@ -3,7 +3,17 @@
 The roller encoder on its own small board, cabled to the mainboard. Introduced with mainboard Rev 1.1,
 which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 
-**Rev 3.0 (2026-12-04):** Tiam asked for parts JLC stocks. The PEC09-2225F-N0012 isn't stocked anywhere at JLC (no
+**Rev 4.0 (2026-12-05):** Tiam wanted the knob at least as wide as its cover, so SW1 becomes the **Alps EC10E1220501**
+mouse-wheel encoder (JLC/LCSC C160889, 2,610 in stock on 2026-12-05): 24 detents, 12 pulses (2 steps per detent),
+mounted upright with its axis 9 mm above the board, only 4.4 mm thick along the axis. It has no shaft: the knob's
+own hex axle (2.98 across corners, 1.7 deep) plugs into its bore, and the axle's other end needs a bearing in the case.
+No push switch, so J1 pins 1 (ENC_SW) and 5 (COL14) are unused again. Footprint
+`Dachshund70:RotaryEncoder_Alps_EC10E_Horizontal_H9mm` (in the board), at (112.3, 92.5) rotated −90: the bore's face
+is at x 115.3, toward +x (the knob side). J1 and the two M2 holes stay where rev 3.0 had them. 3D model:
+`../3dmodels/Alps_EC10E1220501_standin.step` (dimensioned stand-in). STEP `Dachshund70-Encoder-v06.step`, fab
+`Dachshund70-Encoder-rev4.0-v01-*`. ERC 0, DRC 0, parity clean.
+
+**Rev 3.0 (2026-12-04, superseded by rev 4.0):** Tiam asked for parts JLC stocks. The PEC09-2225F-N0012 isn't stocked anywhere at JLC (no
 switchless PEC09 is), so SW1 is now the **Bourns PEC09-2320F-S0015** (JLC/LCSC C22402590, 132 in stock on
 2026-12-04, about $6): the same 9 mm PEC09 body and A/C/B pin row, with **30 detents and 15 pulses** (still half a
 quadrature cycle per click: 2 steps per detent), a **20 mm** flatted shaft (Ø6, D-flat 4.5) on a **7 mm** M7 bushing,

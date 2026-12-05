@@ -3855,6 +3855,377 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic_MountingPin:Conn_01x08_MountingPin"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x08_MountingPin"
+				(at 1.27 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connectable mounting pin connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x08_MountingPin_1_1"
+				(rectangle
+					(start -1.27 8.89)
+					(end 1.27 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.016 -12.192) (xy 1.016 -12.192)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "Mounting"
+					(at 0 -11.811 0)
+					(effects
+						(font
+							(size 0.381 0.381)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 3.048)
+					(name "MountPin"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "MP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Generic_MountingPin:Conn_01x16_MountingPin"
 		(pin_names
 			(offset 1.016)
@@ -11860,7 +12231,7 @@
 		)
 		(uuid "5af8fb90-21d6-4fc1-af46-8cef3a836635")
 	)
-	(label "EPD_CS"
+	(label "EPD_BUSY"
 		(at 647.7 195.58 0)
 		(effects
 			(font
@@ -11870,7 +12241,7 @@
 		)
 		(uuid "87e7dc7a-e72c-42f6-8ed8-d67f1b4f5e5f")
 	)
-	(label "EPD_SCK"
+	(label "EPD_RST"
 		(at 647.7 198.12 0)
 		(effects
 			(font
@@ -11880,7 +12251,7 @@
 		)
 		(uuid "39355d21-41fa-4331-8dbf-8c16baf5a56f")
 	)
-	(label "EPD_MOSI"
+	(label "EPD_DC"
 		(at 647.7 200.66 0)
 		(effects
 			(font
@@ -11890,7 +12261,7 @@
 		)
 		(uuid "283d041b-76f9-4fc2-88cf-08503640e8bd")
 	)
-	(label "EPD_DC"
+	(label "EPD_CS"
 		(at 647.7 203.2 0)
 		(effects
 			(font
@@ -11900,17 +12271,11 @@
 		)
 		(uuid "88989528-a76f-4b0f-8356-5a1dbfee1045")
 	)
-	(label "EPD_RST"
-		(at 647.7 205.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "89a7d2a6-dcf4-4181-8769-033048035271")
+	(no_connect
+		(at 647.7 205.74)
+		(uuid "c201a59c-76b4-40d7-87b5-229642262bc2")
 	)
-	(label "EPD_BUSY"
+	(label "EPD_SCK"
 		(at 647.7 208.28 0)
 		(effects
 			(font
@@ -11920,7 +12285,7 @@
 		)
 		(uuid "f16d21fd-e548-48d5-b333-f720273200e1")
 	)
-	(label "TP_EN"
+	(label "EPD_MOSI"
 		(at 647.7 210.82 0)
 		(effects
 			(font
@@ -11928,17 +12293,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "01c10133-7575-43c5-b0db-4c6ecc699374")
+		(uuid "6c948a7d-2262-48d0-8a2b-8122c6ef449e")
 	)
-	(label "FL_PWM"
-		(at 596.9 193.04 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "835dda01-5ea8-4da5-ab23-3f3694cb97a5")
+	(no_connect
+		(at 596.9 193.04)
+		(uuid "aa36e54c-1a17-4def-8241-04275cfc2de0")
 	)
 	(label "VREG_LX"
 		(at 680.72 72.39 90)
@@ -11970,7 +12329,7 @@
 		)
 		(uuid "6361ff97-3c3b-4918-8e33-4c7921ef390e")
 	)
-	(label "TP_RST"
+	(label "EPD_CS"
 		(at 756.92 134.62 180)
 		(effects
 			(font
@@ -11978,9 +12337,9 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b1bf2286-5576-4d9e-95c2-418d5f6a70bd")
+		(uuid "bb38b52f-1dcd-4fa1-b145-87a58cb9b5dc")
 	)
-	(label "TP_INT"
+	(label "EPD_MOSI"
 		(at 756.92 139.7 180)
 		(effects
 			(font
@@ -11988,67 +12347,47 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d61dec72-a6a7-400e-8801-2917db55c404")
-	)
-	(label "TP_SCL"
-		(at 756.92 142.24 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ddaf81d3-fc62-40da-b0eb-b9d4fc50b3ec")
-	)
-	(label "TP_SDA"
-		(at 756.92 144.78 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b5ff926d-3a30-4666-a987-85d29762a057")
-	)
-	(label "FL_PWM"
-		(at 756.92 147.32 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "00d45d07-9823-4335-acc2-02457e060d5a")
-	)
-	(label "TP_EN"
-		(at 756.92 149.86 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "743f06d3-bb66-487a-8221-7b1ff6ebb9eb")
+		(uuid "902218a3-0fa8-47fd-b30c-f049fc225a8b")
 	)
 	(label "EPD_BUSY"
-		(at 756.92 152.4 180)
+		(at 756.92 127 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "3e57e4e3-16aa-4e89-a6f7-846a46eaa264")
+		(uuid "a78572b2-6306-4482-804c-36cbc332a538")
 	)
 	(label "EPD_RST"
-		(at 756.92 154.94 180)
+		(at 756.92 129.54 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "3f08e953-08e5-4ab0-ba52-378f1069f1eb")
+		(uuid "71d816ac-2b58-486b-aa40-648dd8bb321c")
+	)
+	(label "EPD_DC"
+		(at 756.92 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9fe5dc22-1322-47af-afae-8b99143cca00")
+	)
+	(label "EPD_SCK"
+		(at 756.92 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d2cacb12-a1ea-4215-ab47-db1e12be2a4a")
 	)
 	(global_label "LED_5V"
 		(shape passive)
@@ -15627,7 +15966,7 @@
 	)
 	(global_label "+3V3"
 		(shape passive)
-		(at 756.92 127 180)
+		(at 756.92 144.78 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15636,20 +15975,9 @@
 		)
 		(uuid "26f85b41-8220-49b9-ae35-3d737519f6ad")
 	)
-	(global_label "+3V3"
-		(shape passive)
-		(at 756.92 129.54 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7c73c5f0-4d85-47b1-ad20-cadad31fa152")
-	)
 	(global_label "GND"
 		(shape passive)
-		(at 756.92 132.08 180)
+		(at 756.92 142.24 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -15660,7 +15988,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 762 170.18 270)
+		(at 762 149.86 270)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16581,17 +16909,6 @@
 			(justify right)
 		)
 		(uuid "67d85d0a-9d33-435a-b08e-05c76aa3c0c0")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 756.92 137.16 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f216e5b6-8a48-4de0-a186-0e707ad96c79")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
@@ -38509,8 +38826,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic_MountingPin:Conn_01x16_MountingPin")
-		(at 762 144.78 0)
+		(lib_id "Connector_Generic_MountingPin:Conn_01x08_MountingPin")
+		(at 762 134.62 0)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
@@ -38524,8 +38841,8 @@
 				)
 			)
 		)
-		(property "Value" "Display (FFC 16P 0.5 mm, e-paper SPI, touch, front light)"
-			(at 763.27 172.72 0)
+		(property "Value" "Display (WeAct 2.13 in e-paper, 8P 1.25 mm)"
+			(at 763.27 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -38533,8 +38850,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:Hirose_FH12-16S-0.5SH_1x16-1MP_P0.50mm_Horizontal"
-			(at 762 144.78 0)
+		(property "Footprint" "Connector_Molex:Molex_PicoBlade_53261-0871_1x08-1MP_P1.25mm_Horizontal"
+			(at 762 134.62 0)
 			(hide yes)
 			(effects
 				(font
@@ -38543,7 +38860,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 762 144.78 0)
+			(at 762 134.62 0)
 			(hide yes)
 			(effects
 				(font
@@ -38551,8 +38868,8 @@
 				)
 			)
 		)
-		(property "Description" "Generic connectable mounting pin connector, single row, 01x16, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 762 144.78 0)
+		(property "Description" "Generic connectable mounting pin connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 762 134.62 0)
 			(hide yes)
 			(effects
 				(font
@@ -38560,8 +38877,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C596731"
-			(at 762 144.78 0)
+		(property "LCSC" "C293349"
+			(at 762 134.62 0)
 			(hide yes)
 			(effects
 				(font
@@ -38569,8 +38886,8 @@
 				)
 			)
 		)
-		(property "MPN" "Hirose FH12-16S-0.5SH(55)"
-			(at 762 144.78 0)
+		(property "MPN" "Molex 53261-0871"
+			(at 762 134.62 0)
 			(hide yes)
 			(effects
 				(font
@@ -43004,283 +43321,21 @@
 		)
 		(uuid "6d3b16b1-dabc-427b-9e24-108269c580b5")
 	)
-	(label "TP_SDA"
-		(at 596.9 198.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f436a0a7-f891-4105-985c-ff4e1de449c1")
+	(no_connect
+		(at 596.9 198.12)
+		(uuid "aa085ab9-2c3a-476d-aa41-78872f49762c")
 	)
-	(label "TP_SCL"
-		(at 596.9 200.66 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3bf56cd2-c141-4894-9c02-4152e3a8450c")
+	(no_connect
+		(at 596.9 200.66)
+		(uuid "4b4b2883-c89a-4e46-884d-4fcb7e4870c9")
 	)
-	(label "TP_INT"
-		(at 596.9 203.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "36fb142d-1a3d-4935-824a-4c7b4117a07b")
+	(no_connect
+		(at 596.9 203.2)
+		(uuid "79d63b29-1704-4760-a3c2-046a3f923f60")
 	)
-	(label "TP_RST"
-		(at 596.9 205.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1b609cb4-db73-4587-9955-c927cdd03279")
-	)
-	(label "EPD_DC"
-		(at 756.92 157.48 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3057846d-8e30-4d87-956a-3eb4901e8080")
-	)
-	(label "EPD_MOSI"
-		(at 756.92 160.02 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "61faacbf-3ed0-4ca0-8354-0366f4adf437")
-	)
-	(label "EPD_SCK"
-		(at 756.92 162.56 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c439defa-6ab4-412d-9b23-e0d511f62d22")
-	)
-	(label "EPD_CS"
-		(at 756.92 165.1 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c9d690e9-8eee-4987-8b6f-aa7741c91477")
-	)
-	(symbol
-		(lib_id "Device:R_Small")
-		(at 742.95 152.4 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "109b86c0-9221-4272-9802-440b6386a371")
-		(property "Reference" "R12"
-			(at 742.95 152.4 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "4.7k"
-			(at 744.728 152.4 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 742.95 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 742.95 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 742.95 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25900"
-			(at 742.95 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "UNI-ROYAL 0402WGF4701TCE"
-			(at 742.95 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "Dachshund70-Wired"
-				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
-					(reference "R12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(global_label "+3V3"
-		(shape passive)
-		(at 742.95 149.86 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "801bdb1b-9bdd-4bfe-b795-20c3ab5bdc03")
-	)
-	(label "TP_SDA"
-		(at 742.95 154.94 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4288877c-3018-40c4-97be-7483b5cc3729")
-	)
-	(symbol
-		(lib_id "Device:R_Small")
-		(at 736.6 152.4 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "91608eeb-72ea-4064-9897-91d459119e6d")
-		(property "Reference" "R13"
-			(at 736.6 152.4 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "4.7k"
-			(at 738.378 152.4 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 736.6 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 736.6 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 736.6 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25900"
-			(at 736.6 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "UNI-ROYAL 0402WGF4701TCE"
-			(at 736.6 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "Dachshund70-Wired"
-				(path "/3f0b99aa-e67a-4dbe-9ed7-d5144e85eda8"
-					(reference "R13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(global_label "+3V3"
-		(shape passive)
-		(at 736.6 149.86 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "4137f682-e06a-457b-959c-d24dac4906b7")
-	)
-	(label "TP_SCL"
-		(at 736.6 154.94 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "51244f99-6ff9-4f53-8eb2-a5971fe152fd")
+	(no_connect
+		(at 596.9 205.74)
+		(uuid "a50df346-cedf-4202-8b4a-5c89df29f3b3")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
