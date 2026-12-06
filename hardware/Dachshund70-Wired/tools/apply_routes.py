@@ -1,9 +1,9 @@
 # Adds router output (tracks, vias) to a board. usage: apply_routes.py board routes.json [--clear]
 import pcbnew, sys, json
 b = pcbnew.LoadBoard(sys.argv[1]); r = json.load(open(sys.argv[2]))
+nets = {str(k): v for k, v in b.GetNetsByName().items()}   # before any Remove(): SWIG objects go stale after it
 if '--clear' in sys.argv:
     for t in list(b.GetTracks()): b.Remove(t)
-nets = b.GetNetsByName()
 F = pcbnew.FromMM
 for x1, y1, x2, y2, w, L, n in r['tracks']:
     t = pcbnew.PCB_TRACK(b)
