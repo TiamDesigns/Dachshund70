@@ -3,7 +3,33 @@
 The roller encoder on its own small board, cabled to the mainboard. Introduced with mainboard Rev 1.1,
 which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 
-**Rev 4.1 (2026-12-05):** rev 4.0 didn't fit under the smaller EC10E encoder cover, so the board is redrawn to the
+**Rev 5.0 (2026-12-06):** Tiam dropped the EC10E (its knob needs a bearing at the far end) for the simplest
+knob: held on the encoder's own shaft only. The JLC-stocked PEC09 with a push switch (rev 3.0) is 13.3 mm deep, so
+its cover would take 15.2 of the 28.5 mm opening and leave a 12.7 mm knob gripping 5.7 mm of shaft. Tiam chose the
+**switchless Bourns PEC09-2220F-N0012**: 24 detents, 12 pulses (2 steps per detent), 20 mm D shaft (Ø6, 4.5 flat,
+12 mm long), M7 × 0.75 bushing 7 mm long, body 7.05 deep. JLC doesn't stock it (no LCSC number), so it is
+**hand-soldered**: leave SW1 out of the JLC order (its BOM row has no LCSC number) and order it from Digi-Key or
+Mouser. Cut the shaft to 19.0 mm from the mounting face; the knob grips 10.7 mm of the flat. No push switch, so J1
+pins 1 and 5 stay unused.
+
+- Outline 9.45 (x) × 19.0 (y): KiCad x 99.475 to 108.925, y 82.845 to 101.845. Back corners R1.5, front corners R0.8
+  (J1's mounting pads need the room). Front = larger KiCad y.
+- SW1 at (103.375, 94.845), rotation 0 (pads A, C, B at y 94.845, 92.345, 89.845; shaft axis over C, 6.5 above
+  the board; mounting face at x 108.425, shaft toward +x). Model `../3dmodels/Bourns_PEC09-2x20F-N_standin.step`.
+- M2 holes (Ø2.2, for 2 × M2 × 5 up into the cover) at (102.195, 85.595) and (106.995, 85.595), on the back side.
+- J1 on the bottom at (104.375, 98.495), rotation 180, mouth facing the front edge; pin 4 (ENC_A) sits right under
+  SW1's pad A. Pins 2 (ENC_B) and 3 (GND) are routed on B.Cu; a GND via ties the top pour in.
+- In the case (Fusion "Dachshund70 case rev2", 2026-12-06): board x 131.08 to 140.53 (x_case = x_KiCad + 31.605),
+  shaft axis y 48.947 z 27.198, mounting face x 140.03, screw holes at case x 133.8 / 138.6, y 56.13. Cover v8 is
+  8.90 wide (x 132.08 to 140.98) and the knob 19.00 (x 141.28 to 160.28), with 0.30 gaps; nothing collides. J1's
+  plug drops about 5 mm to the mainboard's J5 in front of and below it.
+- DRC: 0 unconnected, parity clean. Remaining reports are accepted: the M2 holes' courtyards overlap each other
+  and SW1's (the screw heads are under the board, 1 mm apart), SW1's pad A is inside J1's courtyard (same net; the
+  lead is 0.8 mm from J1's housing, trim it flush), and clipped silkscreen. Library-table warnings only appear
+  when kicad-cli runs without KiCad's user config.
+- STEP `Dachshund70-Encoder-v08.step`, fab `Dachshund70-Encoder-rev5.0-v01-*`. Not ordered, made or fitted.
+
+**Rev 4.1 (2026-12-05, superseded by rev 5.0):** rev 4.0 didn't fit under the smaller EC10E encoder cover, so the board is redrawn to the
 cover's stand-in board. It is now an L: an 8.0 × 22.0 mm block under the encoder (KiCad x 99.485 to 107.475,
 y 80 to 102) and a 6.6 mm arm along the back edge out to x 124.395 that carries J1 on its underside, under the knob.
 R1.5 outer corners. SW1 at (103.175, 91.0) rotated −90 (pins C, B, A at y 88.5, 91.0, 93.5; bore face at x 106.175).
@@ -82,7 +108,6 @@ front-left corner. Z is measured up from the PCB's top face. In the KiCad file t
 
 ## Status
 
-ERC 0, DRC 0 (kicad-cli 10, with schematic parity; run as a user with KiCad's library tables, or root shows
-two "library not in configuration" warnings). STEP: `hardware/step/Dachshund70-Encoder-v07.step`.
+Rev 5.0: see above. STEP: `hardware/step/Dachshund70-Encoder-v08.step`.
 Not ordered, made or fitted. Rev 1.x (PEC12R-2230F-S0024, 22.5 × 22.0, push switch) is in git history and
 `hardware/step/Dachshund70-Encoder-v01.step`.

@@ -10,6 +10,9 @@ Footprints reference them as `${KIPRJMOD}/../3dmodels/<file>`. Colours are in th
   slots, reaching 1.0 mm below the board's top face, and the 12 SMD tails over their pads. The legs'
   length and the tongue's recess (0.85 mm) are estimates. The footprints place it with no offset or
   rotation. On both boards the shell's front overhangs the board edge by 1.3 mm.
+- `Bourns_PEC09-2x20F-N_standin.step`: the encoder module's SW1 since rev 5.0, Bourns PEC09-2220F-N0012 (no switch,
+  20 mm shaft). The 2x25F-N stand-in's body and pins with a 7 mm M7 bushing and a Ø6 shaft to 20 mm from the body's
+  front face, D-flat (4.5) over the last 12 mm. Built with CadQuery.
 - `Bourns_PEC09-2x20F-S_standin.step`: the encoder module's SW1 since rev 3.0, Bourns PEC09-2320F-S0015 (shaft
   parallel to the board, push switch, 20 mm shaft), CadQuery, same frame and numbers as the N stand-in below except:
   body 13.3 deep (rear face 8.3 behind pad A), M7 bushing 7 mm long, Ø6 shaft to 20 mm from the body's front face
