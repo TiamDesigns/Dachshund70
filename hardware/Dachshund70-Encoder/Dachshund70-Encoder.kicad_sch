@@ -570,7 +570,7 @@
 				)
 			)
 		)
-		(property "Value" "EC10E1220501 (horizontal hollow hex shaft, 24 detents, no switch)"
+		(property "Value" "PEC09-2220F-N0012 (shaft parallel to the board, 20 mm, no switch)"
 			(at 100.33 90.17 0)
 			(effects
 				(font
@@ -578,16 +578,7 @@
 				)
 			)
 		)
-		(property "MPN" "Alps EC10E1220501"
-			(at 100.33 90.17 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C160889"
+		(property "MPN" "Bourns PEC09-2220F-N0012"
 			(at 100.33 90.17 0)
 			(hide yes)
 			(effects
@@ -596,7 +587,16 @@
 				)
 			)
 		)
-		(property "Footprint" "Dachshund70:RotaryEncoder_Alps_EC10E_Horizontal_H9mm"
+		(property "LCSC" ""
+			(at 100.33 90.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Rotary_Encoder:RotaryEncoder_Bourns_Horizontal_PEC09-2xxxF-Nxxxx"
 			(at 100.33 80.01 0)
 			(hide yes)
 			(effects
@@ -605,7 +605,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://tech.alpsalpine.com/e/products/detail/EC10E1220501/"
+		(property "Datasheet" "https://www.bourns.com/docs/product-datasheets/pec09.pdf"
 			(at 100.33 80.01 0)
 			(hide yes)
 			(effects
@@ -834,7 +834,7 @@
 		)
 		(uuid "6ce5d31e-917d-4e13-9f3b-ccc23c0d9b76")
 	)
-	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 4.1: Alps EC10E1220501 (LCSC C160889) mouse-wheel encoder with a hollow hex bore, no push switch, so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
+	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 5.0: Bourns PEC09-2220F-N0012 (24 detents, 12 pulses, 20 mm D shaft, no push switch; not stocked by JLC, hand-soldered), so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
 		(exclude_from_sim no)
 		(at 76.2 55.88 0)
 		(effects

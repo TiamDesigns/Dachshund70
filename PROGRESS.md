@@ -6,6 +6,18 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Encoder board rev 5.0: switchless PEC09 on its own shaft (2026-12-06)
+
+- Back to the 70% wired design (Dachshund100 parked). Tiam dropped the EC10E (its knob needs a far-end bearing) and
+  asked for the simplest knob: held by the encoder shaft alone. The JLC-stocked PEC09 with a push switch is too deep
+  for the 28.5 mm knob + cover opening, so SW1 is the switchless Bourns PEC09-2220F-N0012 (hand-soldered, not at
+  JLC; 24 detents, 12 pulses, 20 mm shaft cut to 19). Board 9.45 × 19.0, J1 under the encoder facing the front,
+  holes for cover v8. DRC 0 unconnected, parity clean. STEP `Dachshund70-Encoder-v08.step`, fab
+  `Dachshund70-Encoder-rev5.0-v01-*`. New stand-in model `Bourns_PEC09-2x20F-N_standin.step`.
+- Fusion (Tiam's desktop, unsaved until Tiam saves): cover v8 8.90 wide, knob v8 19.00 wide, 0.30 gaps, 10.7 mm of
+  flat engaged, no collisions; EC10E parts hidden.
+- Not ordered, not tested.
+
 ### Dachshund100: 100-key mainboard, USB-C daughterboard and PC plate (2026-12-05)
 
 - Tiam dropped the knob, the screen and the hub and asked for a Flow100-style 100-key board: 1 kHz wired, per-key
