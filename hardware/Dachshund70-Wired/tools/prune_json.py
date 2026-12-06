@@ -1,5 +1,5 @@
 # Removes dead-end copper from router output before it goes on the board: track ends that touch nothing of
-# their net (track, via or pad), and vias joined on one layer only. usage: prune_json.py geom.json routes.json out.json
+# their net (track, via or pad), and vias joined on one layer only. usage: prune_json.py geom.json routes.json out.json [fixed.json]
 import json, sys
 from matplotlib.path import Path
 g = json.load(open(sys.argv[1])); r = json.load(open(sys.argv[2]))
@@ -18,6 +18,8 @@ def on_seg(t, x, y):
     u = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / L2))
     return ((x1 + u * dx - x) ** 2 + (y1 + u * dy - y) ** 2) < 0.08 ** 2
 tracks, vias = list(r['tracks']), list(r['vias'])
+# Fixed copper (argv[4], e.g. the LED_5V rails) is never pruned, even where its ends touch nothing.
+FIXED = {tuple(t) for t in json.load(open(sys.argv[4]))['tracks']} if len(sys.argv) > 4 else set()
 removed = 0
 while True:
     ends = {}
@@ -31,7 +33,8 @@ while True:
             k = (t[6], t[5]) + key(x, y)
             if len(ends[k]) > 1 or any(v[2] == t[6] and (v[0] - x) ** 2 + (v[1] - y) ** 2 < 0.3 ** 2 for v in vias) or on_pad(t[6], t[5], x, y): continue
             if any(o is not t and o[6] == t[6] and o[5] == t[5] and on_seg(o, x, y) for o in tracks): continue
-            dead_t.append(t); break
+            if tuple(t) not in FIXED: dead_t.append(t)
+            break
     dead_v = []
     for v in vias:
         n = v[2]; layers = 0

@@ -1,5 +1,5 @@
 import os
-"""Grid maze router for the Dachshund70 wired mainboard (2 layers).
+"""Grid maze router for the generated keyboard mainboards (2 layers).
 
 geom.json (from export_geom.py) -> routes.json (tracks and vias). Nets are routed one connection at a time
 with a multi-source Dijkstra over a 0.1 mm grid, both copper layers, vias between them. Clearances are
@@ -19,7 +19,7 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 HOLE_CLR = 0.25
 EDGE_CLR, CUT_CLR = 0.5, 0.3
 VIA_COST = 3.0              # mm-equivalent
-WIDTH = {'LED_5V': 0.5, 'VBUS': 0.5, '+3V3': 0.2, 'GND': 0.3, '+1V1': 0.2, '/VREG_AVDD': 0.2, '/VREG_LX': 0.25}
+WIDTH = {'LED_5V': 0.6, 'VBUS': 0.5, 'VBUS_IN': 0.5, 'GND': float(os.environ.get('GNDW', 0.2))}   # MCU rails stay 0.15 so they can leave the QFN's 0.4 mm-pitch pads
 
 geom = json.load(open(sys.argv[1]))
 order = json.load(open(sys.argv[2]))          # list of net names in routing order
@@ -138,7 +138,7 @@ for p in geom['pads']:
         pins.setdefault(p['net'], []).append({'cells': term, 'ref': p['ref'] + '.' + p['num'], 'x': p['x'], 'y': p['y']})
 
 fails = {}
-FINE = {p['net'] for p in geom['pads'] if p['ref'] in ('U1', 'J4') and p['net']}
+
 disk2 = ndimage.generate_binary_structure(2, 1)
 
 def disk(r):
@@ -158,17 +158,17 @@ def mark(L, win, m, n):
     t2[m & (t1 != 0) & (t1 != n)] = n
     t1[m & (t1 == 0)] = n
 from collections import deque, Counter
+MARGS = tuple(int(m) for m in os.environ.get("MARGS", "40,120,400").split(","))   # GND link search windows (local fixes)
 QUEUE = deque(); RIPS = Counter(); PEN = 20.0; MAXRIP = int(os.environ.get("MAXRIP", 400)); total = [0]
 INV = {}
-GND_REFS = ['U1', 'C9', 'C10', 'C27', 'L1']
 PRE = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {'tracks': [], 'vias': []}
 PRE_TREE, PRE_DONE = {}, {}
 def seg_cells(L, x1, y1, x2, y2):
     n = max(1, int(math.hypot(x2 - x1, y2 - y1) / (G / 2)))
     return {(L, int(round((y1 + (y2 - y1) * t / n - Y0) / G - 0.5)), int(round((x1 + (x2 - x1) * t / n - X0) / G - 0.5))) for t in range(n + 1)}
 def stamp_pre():
-    for x1, y1, x2, y2, w, L, name in PRE['tracks']: stamp_track(L, x1, y1, x2, y2, w, nets[name])
-    for x, y, name in PRE['vias']: stamp_via(x, y, nets[name])
+    for x1, y1, x2, y2, w, L, name in PRE['tracks']: stamp_track(L, x1, y1, x2, y2, w, nid(name))
+    for x, y, name in PRE['vias']: stamp_via(x, y, nid(name))
 
 def region_pin(x0, y0, x1, y1, L):
     i0, i1 = int((x0 - X0) / G), int((x1 - X0) / G); j0, j1 = int((y0 - Y0) / G), int((y1 - Y0) / G)
@@ -208,7 +208,7 @@ def route_net(name, refs=None, region=None):
     plist = [q for q in plist if q['ref'] not in DONE.setdefault(name, set())]
     plist.sort(key=lambda q: (q['x'], q['y']))
     if region: plist.append(region_pin(*region))
-    if name not in TREES and name in PRE_TREE:
+    if name not in TREES and name in PRE_TREE and not os.environ.get("NOPRETREE"):
         TREES[name] = set(PRE_TREE[name]); DONE[name] = set(PRE_DONE[name])
         plist = [q for q in plist if q['ref'] not in DONE[name]]
     if name in TREES:
@@ -224,7 +224,7 @@ def route_net(name, refs=None, region=None):
             return np.min(np.abs(tx - qi) + np.abs(ty - qj))
         todo.sort(key=dist); tgt = todo.pop(0)
         res = None
-        for marg in (40, 120, 400):
+        for marg in (MARGS if name == "GND" else (40, 120, 400)):
             res = connect(n, name, w, extra, tree, tgt, marg)
             if res: break
         if not res and total[0] < MAXRIP:
@@ -233,12 +233,12 @@ def route_net(name, refs=None, region=None):
             if soft and not isinstance(soft[0], str):
                 res = soft; soft = None
             if soft:
-                victims = [v for v in soft if RIPS[v] < 16]
+                victims = [v for v in soft if RIPS[v] < 16 and v != "GND" and (v in ROUTES or not os.environ.get("RIPEX"))]   # never rip GND: re-routing it routes the whole net
                 if victims and len(victims) == len(soft):
                     for v in victims:
                         rip(v); RIPS[v] += 1; total[0] += 1; QUEUE.append([v, None, None])
                     rebuild()
-                    for marg in (40, 120, 400):
+                    for marg in (MARGS if name == "GND" else (40, 120, 400)):
                         res = connect(n, name, w, extra, tree, tgt, marg)
                         if res: break
         if not res:
@@ -402,7 +402,12 @@ for name, els in _els.items():
     newp = []
     for g_ in groups.values():
         ps = [plist[a - len(els)] for a in g_ if a >= len(els)]
-        if not ps: continue
+        if not ps:      # fixed copper touching no pad (the LED_5V rails): a target of its own
+            cells = set()
+            for a in g_: cells |= items[a]
+            cl = sorted(cells); c0 = cl[len(cl) // 2]
+            newp.append({'cells': cl, 'ref': 'pre%d' % len(newp), 'x': X0 + (c0[2] + 0.5) * G, 'y': Y0 + (c0[1] + 0.5) * G})
+            continue
         cells = set()
         vi = [a for a in g_ if a < len(els) and isvia[name][a]]
         for a in (vi or g_): cells |= items[a]
