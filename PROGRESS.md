@@ -6,6 +6,20 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Wired mainboard rev 3.0: 6.25u only, MCU under the spacebar, plate v06 (2026-12-06)
+
+- Tiam asked to drop the split spacebar, move the microcontroller under the spacebar to save board space, and find
+  spots for the encoder and screen connectors. Regenerated with the Dachshund100's generator and router: 77 keys
+  (6.25u only, same matrix), 77 LEDs (LED1 = Left Ctrl, serpentine up to LED77 = Esc), the RP2350B block (with its
+  copper) under the spacebar, outline cut back to the keys (x 19-306.2, tab to x 326 under the bottom row). New pin
+  map (SPI1 for the e-paper, COL14 on GPIO43, LED data/enable on GPIO40/41) in the README.
+- Connectors on the back at the right edge, mouths +x: J5 encoder JST SH 5P (y 60.8), J1 hub JST SH 6P (y 92.6),
+  J4 WeAct e-paper Molex PicoBlade 8P (y 112.0). All JLC-stocked.
+- ERC 0, DRC 0 unconnected / 0 clearance, parity clean. STEP `Dachshund70-Wired-v10.step`, fab
+  `Dachshund70-Wired-rev3.0-v01-*`. Plate v06 (6.25u only, outline unchanged): STEP/DXF v06. Fab bundle
+  `/mnt/project-files/fab/wired-build-v10/` replaces v09.
+- Not ordered, not tested. The case must follow the smaller board and the new connector spots.
+
 ### Encoder board rev 5.0: switchless PEC09 on its own shaft (2026-12-06)
 
 - Back to the 70% wired design (Dachshund100 parked). Tiam dropped the EC10E (its knob needs a far-end bearing) and
