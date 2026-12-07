@@ -207,24 +207,30 @@ def tiam_mark(x0, y0, size):
 
 
 def doghouse_mark(x0, y0, size):
-    """The Doghouse Boards mark, drawn as the Tiam Designs tile's partner (same tile, same 96-unit grid):
-    (tile, house, door). On the plate (Tiam, 2026-12-07): the tile is silkscreen, the doghouse is negative
-    space and its arched door is a gold trace, the same way round as the T and // of the Tiam mark."""
+    """The Doghouse Boards mark, on the Tiam tile's 96-unit grid so the two weigh the same, but its own shape
+    (Tiam, 2026-12-07): the doghouse itself is the badge. Returns (silk, gold): the roof and walls in silkscreen
+    with a thin negative-space line between them and an arched negative-space door, and a gold bone nameplate
+    on the gable."""
     k = size / 88.0
 
     def P(pts):
         return poly([(x0 + (x - 4) * k, y0 + (y - 4) * k) for x, y in pts])
 
-    tile, _, _ = tiam_mark(x0, y0, size)
-    # Roof: a chevron with eaves; under it, the gabled walls, with a thin line of tile between the two.
-    roof = P([(48, 13), (83, 45.5), (76.5, 52.5), (48, 26.5), (19.5, 52.5), (13, 45.5)])
-    body = P([(48, 32), (70, 52.5), (70, 79), (26, 79), (26, 52.5)])
-    # Arched door, open at the bottom of the walls.
-    r, cx, cy = 9.5, 48, 65
-    pts = [(cx - r, 79), (cx - r, cy)]
+    roof = P([(48, 5), (92, 44), (84.5, 52), (48, 19.5), (11.5, 52), (4, 44)])
+    body = P([(48, 24.5), (76, 49), (76, 91), (20, 91), (20, 49)])
+    r, cx, cy = 10.5, 48, 67
+    pts = [(cx - r, 92), (cx - r, cy)]
     pts += [(cx - r * math.cos(math.pi * i / 24), cy - r * math.sin(math.pi * i / 24)) for i in range(1, 24)]
-    pts += [(cx + r, cy), (cx + r, 79)]
-    return tile, union(roof, body), P(pts)
+    pts += [(cx + r, cy), (cx + r, 92)]
+    door = P(pts)
+    silk = minus(union(roof, body), door)
+    silk = grown(grown(silk, -0.12), 0.12)   # soften the points
+    # Bone: a bar with two round knobs at each end.
+    bl, bt, br, by = 7.5, 2.6, 3.4, 40.0
+    bone = union(P([(48 - bl, by - bt), (48 + bl, by - bt), (48 + bl, by + bt), (48 - bl, by + bt)]),
+                 *[circle(x0 + (48 + sx * bl - 4) * k, y0 + (by + sy * 2.6 - 4) * k, br * k)
+                   for sx in (-1, 1) for sy in (-1, 1)])
+    return silk, bone
 
 
 def build(board):
@@ -263,8 +269,19 @@ def build(board):
         if nb.GetWidth() < mm(40):
             continue  # a sliver, not a branch
         branch_count += 1
-        cx = (nb.GetLeft() + nb.GetRight()) / 2e6
         top = nb.GetBottom() <= mm(PLATE_TOP) + 10
+        # Centre the art on the neck (where the branch leaves the plate), not on the arms:
+        # outer arms are shorter than inner ones, so the bbox centre sits off the neck.
+        band = poly([(nb.GetLeft() / 1e6 - 1, PLATE_TOP - 0.6 if top else PLATE_BOTTOM + 0.1),
+                     (nb.GetRight() / 1e6 + 1, PLATE_TOP - 0.6 if top else PLATE_BOTTOM + 0.1),
+                     (nb.GetRight() / 1e6 + 1, PLATE_TOP - 0.1 if top else PLATE_BOTTOM + 0.6),
+                     (nb.GetLeft() / 1e6 - 1, PLATE_TOP - 0.1 if top else PLATE_BOTTOM + 0.6)])
+        neck = pcbnew.SHAPE_POLY_SET(nubs.Outline(i))
+        neck.BooleanIntersection(band)
+        neck_bb = neck.BBox()
+        cx = (neck_bb.GetLeft() + neck_bb.GetRight()) / 2e6
+        print(f"branch {'top' if top else 'bottom'}: neck centre x {cx:.2f}, bbox centre "
+              f"{(nb.GetLeft() + nb.GetRight()) / 2e6:.2f}")
         sgn = -1 if top else 1
         tip = nb.GetTop() / 1e6 if top else nb.GetBottom() / 1e6
         arm_mid = tip - sgn * ARM_WIDTH / 2
@@ -293,9 +310,9 @@ def build(board):
     total = ms + gap + max(width_of(words), width_of(sub))
     lx = (x0 + x1) / 2 - total / 2
     cy = (y0 + y1) / 2
-    tile, house, door = doghouse_mark(lx, cy - ms / 2, ms)
-    white.BooleanAdd(minus(tile, house))
-    gold.BooleanAdd(door)   # the silkscreen is cut back round it below
+    house, bone = doghouse_mark(lx, cy - ms / 2, ms)
+    white.BooleanAdd(house)
+    gold.BooleanAdd(bone)   # the silkscreen is cut back round it below
     iw = ms
     tx = lx + iw + gap
     white.BooleanAdd(text_poly(board, "DOGHOUSE", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.32 * k))
