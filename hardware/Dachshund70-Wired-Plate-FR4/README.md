@@ -10,8 +10,9 @@ On top of v06's gold accent ring round every switch and stabiliser cutout, the t
 - **Pinstripe:** a 0.4 mm gold line 0.41 mm inside the whole outline, round every gasket branch and slot.
 - **Branches:** a paw print where each branch's neck meets the plate, and a trail of gold dots along both arms,
   shrinking from 0.62 to 0.36 mm, that stops 1 mm short of the sock.
-- **Doghouse Boards logo**, left of the spacebar's switch: a gold doghouse (roof band, arched door, bone over the
-  door in black) and "DOGHOUSE / BOARDS" in white Inter with a gold rule between the words.
+- **Doghouse Boards logo**, left of the spacebar's switch: the partner of the Tiam Designs tile (same tile shape and
+  size), white silkscreen with the doghouse as negative space and its arched door as a gold trace, and
+  "DOGHOUSE / BOARDS" in white Inter with a gold rule between the words.
 - **Tiam Designs logo**, right of the spacebar's switch: the tile mark (`tiamdesigns-mark-on-light.svg`) redone for
   FR4: the tile in white silkscreen, the T as negative space (black mask) and the two slashes as gold traces, and "TIAM / DESIGNS" set the
   same way as the Doghouse wordmark.
@@ -35,13 +36,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v03-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v04-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **black** (matte black looks closest to the references), silkscreen white, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, under the
 number row, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v03.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v04.step`.
 
 ## Versions
 
@@ -51,3 +52,4 @@ v02 (2026-12-07, Tiam): both logos 80 % of v01's size (small line now SemiBold t
 for JLC's silkscreen), and the label on the back is gone; only JLC's order-number marker is left there.
 
 v03 (2026-12-07, Tiam): Tiam Designs mark inverted: white silkscreen tile, negative-space T, gold slashes.
+v04 (2026-12-07, Tiam): Doghouse Boards mark redrawn to match the Tiam tile: silkscreen tile, negative-space doghouse, gold door.

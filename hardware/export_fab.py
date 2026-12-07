@@ -48,7 +48,7 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 # Revision and export version in the output names. Boards not listed get no tag.
 TAGS = {"Dachshund70-Wired": "rev3.0-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
         "Dachshund70-Encoder": "rev5.0-v01", "Dachshund70-Wired-Plate": "v06",
-        "Dachshund70-Wired-Plate-FR4": "v03",
+        "Dachshund70-Wired-Plate-FR4": "v04",
         "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}
 
 

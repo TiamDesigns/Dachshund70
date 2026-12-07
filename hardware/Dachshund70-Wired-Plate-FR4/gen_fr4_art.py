@@ -201,34 +201,25 @@ def tiam_mark(x0, y0, size):
     return P(tile), P(t), union(P(s1), P(s2))
 
 
-def doghouse(x0, y0, h):
-    """A doghouse h mm tall, top-left at x0, y0, as (gold, cut): a gold house with a roof band
-    and an arched door, a bone over the door cut back to the black mask."""
-    s = h / 14.0
-    X = lambda v: x0 + v * s  # noqa: E731
-    Y = lambda v: y0 + v * s  # noqa: E731
-    w = 15.0
-    # Roof: a thick chevron with eaves overhanging the walls.
-    roof = poly([(X(w / 2), Y(0)), (X(w), Y(6.2)), (X(w - 1.35), Y(7.3)), (X(w / 2), Y(2.35)),
-                 (X(1.35), Y(7.3)), (X(0), Y(6.2))])
-    # Walls: a gabled body under the roof with a 0.5-unit black gap to it.
-    body = poly([(X(w / 2), Y(3.45)), (X(w - 2.1), Y(8.15)), (X(w - 2.1), Y(14)), (X(2.1), Y(14)),
-                 (X(2.1), Y(8.15))])
-    # Arched door.
-    dw, dtop = 5.0, 8.3
-    door_pts = [(X(w / 2 - dw / 2), Y(14.5)), (X(w / 2 - dw / 2), Y(dtop + dw / 2))]
-    for i in range(1, 24):
-        a = math.pi - math.pi * i / 24
-        door_pts.append((X(w / 2 + dw / 2 * math.cos(a)), Y(dtop + dw / 2 - dw / 2 * math.sin(a))))
-    door_pts += [(X(w / 2 + dw / 2), Y(dtop + dw / 2)), (X(w / 2 + dw / 2), Y(14.5))]
-    door = poly(door_pts)
-    # Bone nameplate between the roof and the door.
-    by, bl, bt, br = 6.2, 2.0, 0.42, 0.5
-    bone = union(poly([(X(w / 2 - bl), Y(by - bt)), (X(w / 2 + bl), Y(by - bt)),
-                       (X(w / 2 + bl), Y(by + bt)), (X(w / 2 - bl), Y(by + bt))]),
-                 *[circle(X(w / 2 + sx * bl), Y(by + sy * 0.42), br * s) for sx in (-1, 1) for sy in (-1, 1)])
-    gold = union(roof, body)
-    return gold, union(door, bone), (X(0), Y(0), X(w), Y(14))
+def doghouse_mark(x0, y0, size):
+    """The Doghouse Boards mark, drawn as the Tiam Designs tile's partner (same tile, same 96-unit grid):
+    (tile, house, door). On the plate (Tiam, 2026-12-07): the tile is silkscreen, the doghouse is negative
+    space and its arched door is a gold trace, the same way round as the T and // of the Tiam mark."""
+    k = size / 88.0
+
+    def P(pts):
+        return poly([(x0 + (x - 4) * k, y0 + (y - 4) * k) for x, y in pts])
+
+    tile, _, _ = tiam_mark(x0, y0, size)
+    # Roof: a chevron with eaves; under it, the gabled walls, with a thin line of tile between the two.
+    roof = P([(48, 13), (83, 45.5), (76.5, 52.5), (48, 26.5), (19.5, 52.5), (13, 45.5)])
+    body = P([(48, 32), (70, 52.5), (70, 79), (26, 79), (26, 52.5)])
+    # Arched door, open at the bottom of the walls.
+    r, cx, cy = 9.5, 48, 65
+    pts = [(cx - r, 79), (cx - r, cy)]
+    pts += [(cx - r * math.cos(math.pi * i / 24), cy - r * math.sin(math.pi * i / 24)) for i in range(1, 24)]
+    pts += [(cx + r, cy), (cx + r, 79)]
+    return tile, union(roof, body), P(pts)
 
 
 def build(board):
@@ -284,15 +275,15 @@ def build(board):
     x0, y0, x1, y1 = DOGHOUSE_FIELD
     words = text_poly(board, "DOGHOUSE", 0, 0, 2.5 * k, FONT, spacing=0.32 * k)
     sub = text_poly(board, "BOARDS", 0, 0, 1.6 * k, FONT_LIGHT, spacing=0.62 * k)
-    ih = 12.6 * k
-    iw = ih * 15 / 14
+    ms = 12.6 * k
     gap = 2.4 * k
-    total = iw + gap + max(width_of(words), width_of(sub))
+    total = ms + gap + max(width_of(words), width_of(sub))
     lx = (x0 + x1) / 2 - total / 2
     cy = (y0 + y1) / 2
-    hg, hc, _ = doghouse(lx, cy - ih / 2, ih)
-    gold.BooleanAdd(hg)
-    black.BooleanAdd(hc)
+    tile, house, door = doghouse_mark(lx, cy - ms / 2, ms)
+    white.BooleanAdd(minus(tile, house))
+    gold.BooleanAdd(door)   # the silkscreen is cut back round it below
+    iw = ms
     tx = lx + iw + gap
     white.BooleanAdd(text_poly(board, "DOGHOUSE", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.32 * k))
     white.BooleanAdd(text_poly(board, "BOARDS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
