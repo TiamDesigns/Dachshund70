@@ -116,6 +116,10 @@ PLATE_CORNER_RADIUS = 1.5
 #   "slots": [x0, y, x1] centrelines of SLOT_WIDTH-wide slots with round ends (flex cuts).
 BRANCHES = json.load(open(os.environ["PLATE_BRANCHES"])) if os.environ.get("PLATE_BRANCHES") else None
 SLOT_WIDTH = 1.0
+if BRANCHES:
+    # The FR4 art plate brings its gold rings closer to the cutouts (Tiam: no visible gap); JLC's minimum is 0.2.
+    ACCENT_GAP = BRANCHES.get("accent_gap", ACCENT_GAP)
+    COPPER_EDGE_CLEARANCE = BRANCHES.get("copper_edge_clearance", COPPER_EDGE_CLEARANCE)
 SLOT_MIN_WEB = 2.0   # slot to plate edge
 
 # Every inside corner of the outline gets at least this radius (tab roots).

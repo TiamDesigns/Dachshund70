@@ -9,7 +9,7 @@ mainboard) and adds, on the top side only:
 - the Doghouse Boards logo (left of the spacebar switch) and the Tiam Designs logo (right of it).
 
 "Gold" is exposed copper with ENIG: copper on F.Cu with a solder mask opening 0.05 mm inside it, the
-same way the plate's switch accent rings are made. White text is silkscreen on the black mask. The
+same way the plate's switch accent rings are made. Text is black silkscreen on the white mask. The
 outline, every cutout, the switch rings, the gasket nubs and the sock marks are the plain plate's,
 untouched, so the FR4 art plate and the plain plate (or a polycarbonate plate cut from its DXF) are
 interchangeable.
@@ -43,7 +43,7 @@ PLATE_TOP = 39.0
 PLATE_BOTTOM = 160.1
 ARM_WIDTH = 2.8
 
-COPPER_EDGE_CLEARANCE = 0.4  # copper to any routed edge (same as the switch rings)
+COPPER_EDGE_CLEARANCE = 0.25  # copper to any routed edge, as the switch rings (branches.json); JLC's minimum is 0.2
 MASK_INSET = 0.05            # mask opening inside the copper, so the mask edge draws the gold
 SILK_INSET = 0.1             # silkscreen stays this far inside a masked area
 
@@ -192,7 +192,7 @@ def paw(cx, cy, h):
 def tiam_mark(x0, y0, size):
     """The Tiam Designs tile mark (tiamdesigns-mark-on-light.svg, 96-unit grid, tile 4..92)
     as (tile, T, slashes). On the plate (Tiam, 2026-12-07): the tile is silkscreen, the T is negative space
-    (black mask showing through the silkscreen) and the slashes are gold traces."""
+    (white mask showing through the silkscreen) and the slashes are gold traces."""
     k = size / 88.0
 
     def P(pts):
@@ -281,6 +281,7 @@ def build(board):
                 d = DOT_MAX + (DOT_MIN - DOT_MAX) * f
                 gold.BooleanAdd(circle(cx + side * (DOT_FROM + j * DOT_PITCH), arm_mid, d / 2, 24))
     gold.Simplify()
+    pattern = pcbnew.SHAPE_POLY_SET(gold)   # pinstripe and branch art: on both sides (the logos are front only)
 
     k = LOGO_SCALE
     # Doghouse Boards, left of the spacebar switch.
@@ -328,6 +329,8 @@ def build(board):
     gold.BooleanIntersection(keep)
     gold = minus(gold, grown(holes, STRIPE_GAP))
     gold.Simplify()
+    pattern.BooleanIntersection(keep)
+    pattern = minus(pattern, grown(holes, STRIPE_GAP))
     clash = pcbnew.SHAPE_POLY_SET(gold)
     clash.BooleanIntersection(grown(existing, 0.25))
     if clash.OutlineCount():
@@ -338,7 +341,7 @@ def build(board):
     white = minus(white, grown(gold, SILK_INSET), grown(holes, 0.3))
     white.BooleanIntersection(grown(outline, -0.3))
     white.Simplify()
-    return gold, mask, white, branch_count
+    return gold, mask, white, branch_count, pattern, grown(pattern, -MASK_INSET)
 
 
 def rot180(p, cx, cy):
@@ -363,15 +366,15 @@ def add_fill(board, p, layer):
 
 
 STACKUP = """\t\t(stackup
-\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
+\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "Black"))
 \t\t\t(layer "F.Paste" (type "Top Solder Paste"))
-\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "White") (thickness 0.01))
 \t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
 \t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
 \t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "White") (thickness 0.01))
 \t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
-\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "Black"))
 \t\t\t(copper_finish "ENIG")
 \t\t\t(dielectric_constraints no)
 \t\t)
@@ -379,7 +382,7 @@ STACKUP = """\t\t(stackup
 
 
 def set_stackup(path):
-    """Black matte mask, white silkscreen, ENIG: what the plate is ordered with (and what the
+    """White mask, black silkscreen, ENIG: what the plate is ordered with (and what the
     3D render shows). pcbnew's Python can't build a stackup, so it goes into the saved file."""
     with open(path, encoding="utf-8") as f:
         s = f.read()
@@ -402,10 +405,18 @@ def plain_plate():
 
 def main():
     board = pcbnew.LoadBoard(SRC or plain_plate())
-    gold, mask, white, branches = build(board)
+    # The plain plate's switch rings go on the back as well (Tiam: the pattern on both sides, logos front only).
+    for d in list(board.GetDrawings()):
+        if d.GetLayer() in (pcbnew.F_Cu, pcbnew.F_Mask):
+            twin = d.Duplicate()
+            twin.SetLayer(pcbnew.B_Cu if d.GetLayer() == pcbnew.F_Cu else pcbnew.B_Mask)
+            board.Add(twin)
+    gold, mask, silk, branches, pattern, pattern_mask = build(board)
     add_fill(board, gold, pcbnew.F_Cu)
     add_fill(board, mask, pcbnew.F_Mask)
-    add_fill(board, white, pcbnew.F_SilkS)
+    add_fill(board, silk, pcbnew.F_SilkS)
+    add_fill(board, pattern, pcbnew.B_Cu)
+    add_fill(board, pattern_mask, pcbnew.B_Mask)
     for d in list(board.GetDrawings()):
         # Tiam, 2026-12-07: no label on the back; keep only JLC's order-number marker.
         if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "plate rev" in d.GetText():

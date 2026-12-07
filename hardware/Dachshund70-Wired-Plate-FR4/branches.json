@@ -1,5 +1,7 @@
 {
   "_comment": "FR4 art plate gasket branches and flex cuts, from the plate FEA of 2026-12-07 (README, 'Flex and gaskets').",
+  "accent_gap": 0.25,
+  "copper_edge_clearance": 0.25,
   "back_x": [54.0, 163.25, 270.25],
   "back_arms": [[12, 24], [24, 24], [24, 15]],
   "front_x": [54.0, 178.25, 302.25],
