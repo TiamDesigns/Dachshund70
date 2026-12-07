@@ -10,6 +10,7 @@ The output overwrites Dachshund70-Plate.kicad_pcb; edit the parameters below,
 not the generated board.
 """
 
+import json
 import math
 import os
 
@@ -107,6 +108,19 @@ POST_RELIEF_D = 3.9
 # from above (Tiam, 2026-11-19: R5.5 showed a gap; the top shell's corners were cut back
 # to clear R1.5 instead). The mainboard keeps its R5 corners.
 PLATE_CORNER_RADIUS = 1.5
+
+# PLATE_BRANCHES names a JSON file that overrides the gasket branches and adds flex-cut slots (the FR4 art
+# plate's simulated layout, hardware/Dachshund70-Wired-Plate-FR4/branches.json):
+#   "back_x" / "front_x": nub centres (mainboard mm) on the top / bottom edge, replacing BACK_NUBS / FRONT_NUBS;
+#   "back_arms" / "front_arms": [left, right] arm length (neck side face to the prong) for each nub;
+#   "slots": [x0, y, x1] centrelines of SLOT_WIDTH-wide slots with round ends (flex cuts).
+BRANCHES = json.load(open(os.environ["PLATE_BRANCHES"])) if os.environ.get("PLATE_BRANCHES") else None
+SLOT_WIDTH = 1.0
+if BRANCHES:
+    # The FR4 art plate brings its gold rings closer to the cutouts (Tiam: no visible gap); JLC's minimum is 0.2.
+    ACCENT_GAP = BRANCHES.get("accent_gap", ACCENT_GAP)
+    COPPER_EDGE_CLEARANCE = BRANCHES.get("copper_edge_clearance", COPPER_EDGE_CLEARANCE)
+SLOT_MIN_WEB = 2.0   # slot to plate edge
 
 # Every inside corner of the outline gets at least this radius (tab roots).
 OUTLINE_INSIDE_RADIUS = 0.5
@@ -279,6 +293,12 @@ def build(mb):
     round_outside_corners(key_holes, CUTOUT_RADIUS)
 
     holes = [key_holes]
+    slots = []
+    for sx0, sy, sx1 in (BRANCHES or {}).get("slots", []):
+        slot = rect(sx0, sy - 0.001, sx1, sy + 0.001)
+        slot.Inflate(mm(SLOT_WIDTH / 2), ROUND, MAX_ERROR)
+        holes.append(slot)
+        slots.append(((sx0, sy, sx1), slot))
 
     def in_switch_cutout(x, y):
         return any(abs(x - sx) < half and abs(y - sy) < half for _, sx, sy in mb["switches"])
@@ -304,20 +324,27 @@ def build(mb):
 
     cx = (x0 + x1) / 2
     # Nubs: the top edge is y0 (the keyboard's back), the bottom edge y1 (its front).
-    top_nubs = [cx + f for f in BACK_NUBS]
-    bottom_nubs = [cx + f for f in FRONT_NUBS]
-    top_prongs = [n + s * (PRONG_START + TAB_LENGTH / 2) for n in top_nubs for s in (-1, 1)]       # prong centres
-    bottom_prongs = [n + s * (PRONG_START + TAB_LENGTH / 2) for n in bottom_nubs for s in (-1, 1)]
+    top_nubs = BRANCHES["back_x"] if BRANCHES else [cx + f for f in BACK_NUBS]
+    bottom_nubs = BRANCHES["front_x"] if BRANCHES else [cx + f for f in FRONT_NUBS]
+    top_arms = BRANCHES["back_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(top_nubs)
+    bottom_arms = BRANCHES["front_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(bottom_nubs)
+
+    def prong_start(arms, i, s):   # nub centre to the arm's end, where the prong and the sock start
+        return NECK_WIDTH / 2 + arms[i][0 if s < 0 else 1]
+
+    top_prongs = [n + s * (prong_start(top_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(top_nubs) for s in (-1, 1)]
+    bottom_prongs = [n + s * (prong_start(bottom_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(bottom_nubs)
+                     for s in (-1, 1)]
     reach = PRONG_START
     arm_mid = SLOT + ARM_WIDTH / 2                  # the arm's (and the prong's) centre line, past the plate edge
     tabs = []
     # Overlaps of 0.5-1 mm between the pieces keep the union free of seams.
-    for n in top_nubs:
+    for i, n in enumerate(top_nubs):
         tabs.append(rect(n - NECK_WIDTH / 2, y0 - ARM_OUTER, n + NECK_WIDTH / 2, y0 + 1))              # neck
-        tabs.append(rect(n - reach, y0 - ARM_OUTER, n + reach, y0 - SLOT))                              # both arms
-    for n in bottom_nubs:
+        tabs.append(rect(n - prong_start(top_arms, i, -1), y0 - ARM_OUTER, n + prong_start(top_arms, i, 1), y0 - SLOT))  # arms
+    for i, n in enumerate(bottom_nubs):
         tabs.append(rect(n - NECK_WIDTH / 2, y1 - 1, n + NECK_WIDTH / 2, y1 + ARM_OUTER))
-        tabs.append(rect(n - reach, y1 + SLOT, n + reach, y1 + ARM_OUTER))
+        tabs.append(rect(n - prong_start(bottom_arms, i, -1), y1 + SLOT, n + prong_start(bottom_arms, i, 1), y1 + ARM_OUTER))
     for tx in top_prongs:
         tabs.append(rect(tx - TAB_LENGTH / 2 - 0.5, y0 - arm_mid - TAB_WIDTH / 2, tx + TAB_LENGTH / 2 + 0.5, y0 - arm_mid + TAB_WIDTH / 2))
     for tx in bottom_prongs:
@@ -377,6 +404,13 @@ def build(mb):
 
     round_inside_corners(outline, OUTLINE_INSIDE_RADIUS)
     round_outside_corners(outline, OUTLINE_OUTSIDE_RADIUS)
+    # A flex-cut slot must leave a web of at least SLOT_MIN_WEB to the plate's edge (thinner breaks in routing).
+    for xyx, slot in slots:
+        reach = pcbnew.SHAPE_POLY_SET(slot)
+        reach.Inflate(mm(SLOT_MIN_WEB), ROUND, MAX_ERROR)
+        reach.BooleanSubtract(outline)
+        if reach.OutlineCount():
+            raise SystemExit(f"flex-cut slot {xyx} is closer than {SLOT_MIN_WEB} mm to the plate edge")
 
     plate = pcbnew.SHAPE_POLY_SET(outline)
     plate.BooleanSubtract(holes)
@@ -414,12 +448,14 @@ def build(mb):
 
     socks = []
     # (x start, x end, y centre): the sock's open end at the arm's end, lying along the edge
-    for n in top_nubs:
+    for i, n in enumerate(top_nubs):
         for s in (-1, 1):
-            socks.append((n + s * PRONG_START, n + s * (PRONG_START + SOCK_LENGTH), y0 - arm_mid))
-    for n in bottom_nubs:
+            ps = prong_start(top_arms, i, s)
+            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y0 - arm_mid))
+    for i, n in enumerate(bottom_nubs):
         for s in (-1, 1):
-            socks.append((n + s * PRONG_START, n + s * (PRONG_START + SOCK_LENGTH), y1 + arm_mid))
+            ps = prong_start(bottom_arms, i, s)
+            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y1 + arm_mid))
     # (y start, y end, x centre) for the socks on the end edges
     end_socks = []
     for n in left_nubs:
