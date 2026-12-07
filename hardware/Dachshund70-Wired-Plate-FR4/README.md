@@ -20,7 +20,7 @@ The logos sit under the spacebar, so they show with the keycaps off, like most p
 
 "Gold" is exposed copper: F.Cu with the solder mask opened 0.05 mm inside it, as for the switch rings. All copper
 stays 0.41 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear of any gold. Text is Inter
-(SemiBold 2.5 mm caps, Medium 1.6 mm caps), baked into polygons, so the board files don't need the font.
+(SemiBold, 2.0 mm and 1.28 mm caps; each logo's mark is 10 mm tall), baked into polygons, so the board files don't need the font.
 DRC clean (KiCad 10.0.8).
 
 ## Regenerating
@@ -35,13 +35,17 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v01-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v02-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **black** (matte black looks closest to the references), silkscreen white, surface finish **ENIG** (HASL would
-leave the art lumpy and silver), no assembly. The board is 314 × 131 mm with no holes but the cutouts.
+leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, under the
+number row, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v01.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v02.step`.
 
 ## Versions
 
 v01 (2026-12-07): first FR4 art plate, from plain plate v06 (mainboard rev 3.0).
+
+v02 (2026-12-07, Tiam): both logos 80 % of v01's size (small line now SemiBold to keep its strokes thick enough
+for JLC's silkscreen), and the label on the back is gone; only JLC's order-number marker is left there.
