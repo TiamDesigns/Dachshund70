@@ -1,6 +1,6 @@
 # Dachshund70 wired mainboard
 
-Rev 3.0 (2026-12-06). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 3.1 (2026-12-07). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 every part on the back. Rev 3.0 has a 6.25u spacebar only (77 keys), the RP2350B and its parts under the spacebar,
 and an outline that stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab under the bottom row out to x 326
@@ -9,8 +9,8 @@ encoder sit there in the case, cabled to three connectors on the board's right e
 
 Status: schematic ERC 0; board DRC 0 unconnected, 0 clearance errors, schematic parity clean (kicad-cli 10.0 in
 Docker; the remaining warnings are library-footprint mismatches, silkscreen, dangling LED_5V rail ends and starved
-thermals). 3D model: `hardware/step/Dachshund70-Wired-v10.step` (the RP2350B and the two buttons have no model in
-KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.0-v01-*`).
+thermals). 3D model: `hardware/step/Dachshund70-Wired-v11.step` (the RP2350B and the two buttons have no model in
+KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.1-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
@@ -26,7 +26,9 @@ every key; rev 1.9 brings the 6.25u spacebar back beside a 2.25u + 1.75u + 2.25u
 stepped Caps Lock, was dropped: next to the normal Caps Lock its switch holes collide. Rev 2.0 swaps the screen for
 WeAct Studio's 2.13" e-paper module (250 × 122, its own driver board, no touch or front light), so J4 becomes an
 8-pin 1.25 mm wafer for the module's cable and the touch and front-light lines and their pull-ups (R12, R13) go. Rev 3.0 (2026-12-06) drops the split spacebar, moves the RP2350B
-block under the spacebar and cuts the board back to the keys (below).
+block under the spacebar and cuts the board back to the keys (below). Rev 3.1 (2026-12-07) swaps the screen for
+Waveshare's 2.8" Capacitive Touch LCD (240 × 320 IPS, ST7789T3, CST328 touch, 13-pin GH1.25 cable): J4 becomes a
+13-pin GH1.25 socket with the touch controller's I2C added (below); the rest of the board is unchanged.
 
 ## What's on it
 
@@ -53,24 +55,28 @@ block under the spacebar and cuts the board back to the keys (below).
     only flips the direction in firmware.
   - J1 (JST SH 6P, SM06B-SRSS-TB, C160405) at y 92.6: to the hub board's J2 (or the old USB-C board): 1 VBUS,
     2 D−, 3 D+, 4 GND, 5-6 not connected.
-  - J4 (Molex PicoBlade 53261-0871, 8P 1.25 mm, C293349) at y 112.0: the WeAct 2.13" e-paper module, in its own
-    pin order: 1 EPD_BUSY, 2 EPD_RST, 3 EPD_DC, 4 EPD_CS, 5 EPD_SCK, 6 EPD_MOSI, 7 GND, 8 +3V3. Cable 8P 1.25 mm,
-    pin 1 to pin 1.
+  - J4 (13P GH1.25, JST SM13B-GHS-TB footprint; Lingqiang LQ-GH1.25-13PWT, C54618752) at (302.7, 112.0): the
+    Waveshare 2.8" Capacitive Touch LCD, in its own pin order: 1 +3V3, 2 GND, 3 not connected (MISO, unused),
+    4 LCD_MOSI, 5 LCD_SCK, 6 LCD_CS, 7 LCD_DC, 8 LCD_RST, 9 LCD_BL, 10 TP_SDA, 11 TP_SCL, 12 not connected (TP_INT),
+    13 LCD_RST (TP_RST). Cable: GH1.25 13P double-ended, same direction (pin 1 to pin 1); the cable in the box
+    ends in jumper sockets. The module has its own level shifters and 4.7k I2C pull-ups.
 
 ## Pin map (RP2350B)
 
 | GPIO | Net | | GPIO | Net |
 |---|---|---|---|---|
-| 0-3 | not connected | | 26 | EPD_SCK (SPI1 SCK) |
-| 4-10 | COL0-COL6 | | 27 | EPD_MOSI (SPI1 TX) |
-| 11-16 | ROW0-ROW5 | | 28 | EPD_CS (GPIO chip select) |
+| 0-3 | not connected | | 26 | LCD_SCK (SPI1 SCK) |
+| 4-10 | COL0-COL6 | | 27 | LCD_MOSI (SPI1 TX) |
+| 11-16 | ROW0-ROW5 | | 28 | LCD_CS (GPIO chip select) |
 | 17-23 | COL7-COL13 | | 29, 31 | not connected (pads boxed in by the fan-out) |
-| 24 | ENC_A | | 30 | EPD_DC |
-| 25 | ENC_B | | 32 | EPD_RST |
-| 40 | LED data (PIO, through U4) | | 42 | EPD_BUSY |
+| 24 | ENC_A | | 30 | LCD_DC |
+| 25 | ENC_B | | 32 | LCD_RST (the LCD and the touch controller) |
+| 40 | LED data (PIO, through U4) | | 42 | LCD_BL (backlight PWM) |
 | 41 | LED_EN | | 43 | COL14 (encoder column) |
+| | | | 46, 47 | TP_SDA, TP_SCL (I2C1) |
 
-The rest (33-39, 44-47) are free. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
+The rest (33-39, 44, 45) are free. The touch controller's interrupt isn't wired (the channel between the key rows
+to J4 has room for no more lines, and GPIO33-39 are boxed in), so the firmware polls it over I2C. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
 rows low, read columns): the RP2350's erratum E9 makes its internal pull-downs unreliable.
 
 ## Power budget
@@ -107,9 +113,10 @@ the island's pads, re-routing only those nets; `replace_nets.py` writes the resu
 
 ## Open checks
 
-- **Screen:** WeAct Studio 2.13" e-paper module, bought separately with an 8P 1.25 mm cable. Confirm the cable
-  reaches J4 once the module is in hand.
+- **Screen:** Waveshare 2.8" Capacitive Touch LCD (SKU 27579), bought separately, plus a GH1.25 13P double-ended
+  cable. With the module in hand, confirm its connector's pin order against J4 and that the cable reaches J4.
+  Rev 3.1's J4 routing was added to the rev 3.0 board (the J4 nets, COL13/COL14 by J4 and the 3V3 feed only).
 - **L1:** the cjiang FTC201610S3R3MBCA stands in for Raspberry Pi's Abracon part (out of stock); check the 1.1 V
   rail's ripple at bring-up.
 - The case: the board no longer reaches under the screen column, so the case's mainboard pockets and the
-  connector cut-outs need re-checking against `Dachshund70-Wired-v10.step` (`SCHEDULED_TASKS.md`).
+  connector cut-outs need re-checking against `Dachshund70-Wired-v11.step` (`SCHEDULED_TASKS.md`).

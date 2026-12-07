@@ -22,7 +22,7 @@ V = lambda x, y: pcbnew.VECTOR2I(F(x), F(y))
 b = pcbnew.LoadBoard(tpl)
 _all = list(b.GetFootprints()) + list(b.GetTracks()) + list(b.Zones()) + list(b.GetDrawings())
 for it in _all: b.Remove(it)
-tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.0'); tb.SetDate('2026-12-06')
+tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.1'); tb.SetDate('2026-12-07')
 tb.SetCompany('Doghouse Boards')
 
 # --- netlist ---
