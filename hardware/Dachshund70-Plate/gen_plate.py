@@ -116,6 +116,7 @@ PLATE_CORNER_RADIUS = 1.5
 #   "slots": [x0, y, x1] centrelines of SLOT_WIDTH-wide slots with round ends (flex cuts).
 BRANCHES = json.load(open(os.environ["PLATE_BRANCHES"])) if os.environ.get("PLATE_BRANCHES") else None
 SLOT_WIDTH = 1.0
+SLOT_MIN_WEB = 2.0   # slot to plate edge
 
 # Every inside corner of the outline gets at least this radius (tab roots).
 OUTLINE_INSIDE_RADIUS = 0.5
@@ -288,10 +289,12 @@ def build(mb):
     round_outside_corners(key_holes, CUTOUT_RADIUS)
 
     holes = [key_holes]
+    slots = []
     for sx0, sy, sx1 in (BRANCHES or {}).get("slots", []):
         slot = rect(sx0, sy - 0.001, sx1, sy + 0.001)
         slot.Inflate(mm(SLOT_WIDTH / 2), ROUND, MAX_ERROR)
         holes.append(slot)
+        slots.append(((sx0, sy, sx1), slot))
 
     def in_switch_cutout(x, y):
         return any(abs(x - sx) < half and abs(y - sy) < half for _, sx, sy in mb["switches"])
@@ -397,6 +400,13 @@ def build(mb):
 
     round_inside_corners(outline, OUTLINE_INSIDE_RADIUS)
     round_outside_corners(outline, OUTLINE_OUTSIDE_RADIUS)
+    # A flex-cut slot must leave a web of at least SLOT_MIN_WEB to the plate's edge (thinner breaks in routing).
+    for xyx, slot in slots:
+        reach = pcbnew.SHAPE_POLY_SET(slot)
+        reach.Inflate(mm(SLOT_MIN_WEB), ROUND, MAX_ERROR)
+        reach.BooleanSubtract(outline)
+        if reach.OutlineCount():
+            raise SystemExit(f"flex-cut slot {xyx} is closer than {SLOT_MIN_WEB} mm to the plate edge")
 
     plate = pcbnew.SHAPE_POLY_SET(outline)
     plate.BooleanSubtract(holes)
