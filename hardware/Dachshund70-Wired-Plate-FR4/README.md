@@ -1,26 +1,27 @@
 # Dachshund70 wired plate, FR4 art edition
 
 A dressed-up version of the wired switch plate (`hardware/Dachshund70-Wired-Plate/`, v06), ordered from JLC as a
-plain 2-layer 1.6 mm FR4 PCB with **black solder mask, white silkscreen and ENIG**. The switch and stabiliser
+plain 2-layer 1.6 mm FR4 PCB with **white solder mask, black silkscreen and ENIG**. The switch and stabiliser
 cutouts and the outline are the v06 plate's. Since v05 the **gasket branches differ** (tuned for FR4, see "Flex and
 gaskets") and there are flex-cut slots, so the case's sock pockets for this plate are not the polycarbonate plate's.
 
-On top of v06's gold accent ring round every switch and stabiliser cutout, the top side gets:
+Both sides get a gold accent ring round every switch and stabiliser cutout (0.25 mm from the cut; JLC's minimum
+copper-to-routed-edge is 0.2 mm), the pinstripe and the branch art. The logos are on the top only:
 
-- **Pinstripe:** a 0.4 mm gold line 0.41 mm inside the whole outline, round every gasket branch and slot.
+- **Pinstripe:** a 0.4 mm gold line 0.26 mm inside the whole outline, round every gasket branch and slot.
 - **Branches:** a paw print where each branch's neck meets the plate, and a trail of gold dots along both arms,
   shrinking from 0.62 to 0.36 mm, that stops 1 mm short of the sock.
 - **Doghouse Boards logo**, left of the spacebar's switch: the partner of the Tiam Designs tile (same tile shape and
-  size), white silkscreen with the doghouse as negative space and its arched door as a gold trace, and
-  "DOGHOUSE / BOARDS" in white Inter with a gold rule between the words.
+  size), black silkscreen with the doghouse as negative space and its arched door as a gold trace, and
+  "DOGHOUSE / BOARDS" in black Inter with a gold rule between the words.
 - **Tiam Designs logo**, right of the spacebar's switch: the tile mark (`tiamdesigns-mark-on-light.svg`) redone for
-  FR4: the tile in white silkscreen, the T as negative space (black mask) and the two slashes as gold traces, and "TIAM / DESIGNS" set the
+  FR4: the tile in black silkscreen, the T as negative space (white mask) and the two slashes as gold traces, and "TIAM / DESIGNS" set the
   same way as the Doghouse wordmark.
 
 The logos sit under the spacebar, so they show with the keycaps off, like most plate art.
 
 "Gold" is exposed copper: F.Cu with the solder mask opened 0.05 mm inside it, as for the switch rings. All copper
-stays 0.41 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear of any gold. Text is Inter
+stays 0.25 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear of any gold. Text is Inter
 (SemiBold, 2.0 mm and 1.28 mm caps; each logo's mark is 10 mm tall), baked into polygons, so the board files don't need the font.
 DRC clean (KiCad 10.0.8).
 
@@ -65,13 +66,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v06-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v07-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
-**black** (matte black looks closest to the references), silkscreen white, surface finish **ENIG** (HASL would
+**white**, silkscreen black, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, in the
 F-row gap, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v06.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v07.step`.
 
 ## Versions
 
@@ -85,3 +86,5 @@ v04 (2026-12-07, Tiam): Doghouse Boards mark redrawn to match the Tiam tile: sil
 v05 (2026-12-07, Tiam): gasket branches tuned by FEA (left nubs out 10 mm, 24 mm arms), relief slots by each neck; JLC marker moved to x 108.6. Outline DXF `Dachshund70-Wired-Plate-FR4-outline-v05.dxf`.
 v06 (2026-12-07, Tiam): the front-right relief slot ran 0.5 mm under the plate's step beside the arrows (too thin to
 route); it now spans x 265.25-303.25, 3.7 mm from the edge. Same simulated feel (122 µm/N, 9.9 % spread).
+v07 (2026-12-07, Tiam): white mask with black silkscreen; gold rings 0.25 mm from the cutouts (was 0.45); rings,
+pinstripe and branch art repeated on the back (logos front only).
