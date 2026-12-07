@@ -45,7 +45,8 @@ branch arms, necks and prongs meshed with the plate). The measure is how far a k
 - **Flex cuts:** short 1 mm relief slots (about 38 mm) in the row gap next to each gasket neck, F-row gap at the
   back and the bottom-row gap at the front (Tiam chose these). A search over 220 candidate slot positions found no
   cut that evens the feel out further, and long row cuts from the edges (the common style) make the ends up to 3×
-  softer than the middle. Slots stay 1.6 mm from every cutout, so the gold rings keep their clearance.
+  softer than the middle. Slots stay 1.6 mm from every cutout, so the gold rings keep their clearance, and at least 2 mm from the
+  plate's edge (`SLOT_MIN_WEB`; `gen_plate.py` refuses a slot that comes closer).
 - The polycarbonate plate keeps v06's branches: PC is about 9× softer than FR4, so 24 mm arms would be far too
   floppy there.
 
@@ -64,13 +65,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v05-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v06-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **black** (matte black looks closest to the references), silkscreen white, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, in the
 F-row gap, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v05.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v06.step`.
 
 ## Versions
 
@@ -82,3 +83,5 @@ for JLC's silkscreen), and the label on the back is gone; only JLC's order-numbe
 v03 (2026-12-07, Tiam): Tiam Designs mark inverted: white silkscreen tile, negative-space T, gold slashes.
 v04 (2026-12-07, Tiam): Doghouse Boards mark redrawn to match the Tiam tile: silkscreen tile, negative-space doghouse, gold door.
 v05 (2026-12-07, Tiam): gasket branches tuned by FEA (left nubs out 10 mm, 24 mm arms), relief slots by each neck; JLC marker moved to x 108.6. Outline DXF `Dachshund70-Wired-Plate-FR4-outline-v05.dxf`.
+v06 (2026-12-07, Tiam): the front-right relief slot ran 0.5 mm under the plate's step beside the arrows (too thin to
+route); it now spans x 265.25-303.25, 3.7 mm from the edge. Same simulated feel (122 µm/N, 9.9 % spread).
