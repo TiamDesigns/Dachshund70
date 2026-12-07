@@ -59,7 +59,9 @@ DOT_SOCK_CLEAR = 1.0         # last dot ends this far before the sock
 DOGHOUSE_FIELD = (106.6, 139.6, 141.9, 159.2)
 TIAM_FIELD = (159.3, 139.6, 196.3, 159.2)
 FONT = "Inter SemiBold"
-FONT_LIGHT = "Inter Medium"
+FONT_LIGHT = "Inter SemiBold"  # the small line too: at 1.3 mm caps Medium strokes get close to JLC's 0.15 mm silk minimum
+# v02 (Tiam, 2026-12-07): logos a little smaller.
+LOGO_SCALE = 0.8
 
 MAX_ERROR = pcbnew.FromMM(0.003)
 ROUND = pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS
@@ -276,13 +278,14 @@ def build(board):
                 gold.BooleanAdd(circle(cx + side * (DOT_FROM + j * DOT_PITCH), arm_mid, d / 2, 24))
     gold.Simplify()
 
+    k = LOGO_SCALE
     # Doghouse Boards, left of the spacebar switch.
     x0, y0, x1, y1 = DOGHOUSE_FIELD
-    words = text_poly(board, "DOGHOUSE", 0, 0, 2.5, FONT, spacing=0.32)
-    sub = text_poly(board, "BOARDS", 0, 0, 1.6, FONT_LIGHT, spacing=0.62)
-    ih = 12.6
+    words = text_poly(board, "DOGHOUSE", 0, 0, 2.5 * k, FONT, spacing=0.32 * k)
+    sub = text_poly(board, "BOARDS", 0, 0, 1.6 * k, FONT_LIGHT, spacing=0.62 * k)
+    ih = 12.6 * k
     iw = ih * 15 / 14
-    gap = 2.4
+    gap = 2.4 * k
     total = iw + gap + max(width_of(words), width_of(sub))
     lx = (x0 + x1) / 2 - total / 2
     cy = (y0 + y1) / 2
@@ -290,17 +293,17 @@ def build(board):
     gold.BooleanAdd(hg)
     black.BooleanAdd(hc)
     tx = lx + iw + gap
-    white.BooleanAdd(text_poly(board, "DOGHOUSE", tx, cy - 0.25, 2.5, FONT, spacing=0.32))
-    white.BooleanAdd(text_poly(board, "BOARDS", tx + 0.05, cy + 3.0, 1.6, FONT_LIGHT, spacing=0.62))
+    white.BooleanAdd(text_poly(board, "DOGHOUSE", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.32 * k))
+    white.BooleanAdd(text_poly(board, "BOARDS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
     # Thin gold rule between the two words.
     rule_w = width_of(words)
-    gold.BooleanAdd(poly([(tx, cy + 0.55), (tx + rule_w, cy + 0.55), (tx + rule_w, cy + 0.85), (tx, cy + 0.85)]))
+    gold.BooleanAdd(poly([(tx, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k + 0.3), (tx, cy + 0.55 * k + 0.3)]))
 
     # Tiam Designs, right of the spacebar switch.
     x0, y0, x1, y1 = TIAM_FIELD
-    ms = 12.6
-    words = text_poly(board, "TIAM", 0, 0, 2.5, FONT, spacing=0.5)
-    sub = text_poly(board, "DESIGNS", 0, 0, 1.6, FONT_LIGHT, spacing=0.62)
+    ms = 12.6 * k
+    words = text_poly(board, "TIAM", 0, 0, 2.5 * k, FONT, spacing=0.5 * k)
+    sub = text_poly(board, "DESIGNS", 0, 0, 1.6 * k, FONT_LIGHT, spacing=0.62 * k)
     total = ms + gap + max(width_of(words), width_of(sub))
     lx = (x0 + x1) / 2 - total / 2
     cy = (y0 + y1) / 2
@@ -309,11 +312,11 @@ def build(board):
     black.BooleanAdd(union(tee, slashes))
     white.BooleanAdd(grown(tee, -SILK_INSET))
     tx = lx + ms + gap
-    white.BooleanAdd(text_poly(board, "TIAM", tx, cy - 0.25, 2.5, FONT, spacing=0.5))
-    white.BooleanAdd(text_poly(board, "DESIGNS", tx + 0.05, cy + 3.0, 1.6, FONT_LIGHT, spacing=0.62))
+    white.BooleanAdd(text_poly(board, "TIAM", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.5 * k))
+    white.BooleanAdd(text_poly(board, "DESIGNS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
     rule_w = max(width_of(words), width_of(sub))
     # Two short terracotta-style slashes become a gold rule here too, matching the Doghouse side.
-    gold.BooleanAdd(poly([(tx, cy + 0.55), (tx + rule_w, cy + 0.55), (tx + rule_w, cy + 0.85), (tx, cy + 0.85)]))
+    gold.BooleanAdd(poly([(tx, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k + 0.3), (tx, cy + 0.55 * k + 0.3)]))
 
     # Cut the black details back out of the gold, keep all copper clear of every edge and away
     # from the existing rings (they're separate islands, 0.3 mm apart at least).
@@ -390,8 +393,9 @@ def main():
     add_fill(board, mask, pcbnew.F_Mask)
     add_fill(board, white, pcbnew.F_SilkS)
     for d in list(board.GetDrawings()):
+        # Tiam, 2026-12-07: no label on the back; keep only JLC's order-number marker.
         if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "plate rev" in d.GetText():
-            d.SetText("Dachshund70 FR4 art plate  1.6 mm  ENIG, black mask")
+            board.Remove(d)
     board.Save(OUT)
     set_stackup(OUT)
     print("branches dressed:", branches, "->", OUT)
