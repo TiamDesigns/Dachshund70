@@ -6,6 +6,21 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Wired mainboard rev 3.1: Waveshare 2.8" capacitive touch LCD (2026-12-07)
+
+- Tiam picked Waveshare's 2.8" Capacitive Touch LCD (240 × 320 IPS, ST7789T3, CST328 5-point touch, module
+  50.54 × 73.06 mm with a 13-pin GH1.25 cable) over the WeAct 2.13" e-paper: bigger (picture 43.20 × 57.60), touch,
+  about US$20. Case layout spec for the even "crossroad" gaps (2.5u × 3.25u window on the key grid, knob as wide):
+  `/mnt/project-files/screen/Waveshare28-layout-spec-v01.md`; the case thread applies it in Fusion.
+- J4 is now a 13P GH1.25 (Lingqiang LQ-GH1.25-13PWT, C54618752, SM13B-GHS-TB footprint) at (302.7, 112.0), in the
+  module's pin order. LCD on SPI1 as before (BUSY's line is now the backlight PWM, GPIO42); touch on I2C1 GPIO46/47.
+  The touch reset shares LCD_RST and its interrupt isn't wired: the row channel to J4 has no room for a twelfth
+  line (GPIO33-39 are boxed in), so the firmware will poll it.
+- Routed incrementally on the rev 3.0 board (the J4 nets, COL13/COL14 next to J4, the 3V3 feed), not regenerated:
+  new helpers `tools/addcu.py`, `prune.py`, `dedupe.py`. ERC 0; DRC 0 unconnected, 0 clearance, parity clean
+  (remaining: library-footprint, silkscreen, starved thermals, a few 0.1-0.3 mm stubs as in rev 3.0). STEP
+  `Dachshund70-Wired-v11.step`; fab tag `rev3.1-v01` (files not regenerated yet). Not tested on hardware.
+
 ### FR4 art plate v08 for the wired build (2026-12-07)
 
 - Tiam wants the plate in FR4 (cheaper than CNC polycarbonate, which stays an option). New

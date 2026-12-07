@@ -2,7 +2,7 @@
 
 gen_sch.py draws this as the schematic (labels on every pin); the board takes its nets from the schematic.
 The MCU block is the same RP2350B circuit as rev 2.0 and the Dachshund100, under the spacebar, with the
-GPIOs assigned for this 6 x 15 matrix, the encoder (J5) and the WeAct 2.13" e-paper module (J4).
+GPIOs assigned for this 6 x 15 matrix, the encoder (J5) and the Waveshare 2.8" capacitive touch LCD (J4).
 USB: J1 is set by USB_CABLE below.
 """
 from layout import keys
@@ -29,11 +29,16 @@ _order = ['COL%d' % c for c in range(7)] + ['ROW%d' % r for r in range(6)] + ['C
 assert len(_order) == len(_matrix)
 for g, n in zip(_matrix, _order):
     PINMAP[g] = n
-# Encoder and e-paper on the right side, plus two of the front side's pads. The e-paper uses SPI1 (SCK GPIO26,
-# TX GPIO27); CS is a plain GPIO (software chip select). GPIO29 and GPIO31 stay free: their pads sit between
-# the crystal's and SWD's lines with no way out on two layers.
-PINMAP.update({24: 'ENC_A', 25: 'ENC_B', 26: 'EPD_SCK', 27: 'EPD_MOSI', 28: 'EPD_CS', 30: 'EPD_DC',
-               32: 'EPD_RST', 42: 'EPD_BUSY', 43: 'COL14', 40: 'LED_DATA_3V3', 41: 'LED_EN'})
+# Encoder and screen on the right side, plus the front side's pads. The LCD (ST7789T3) uses SPI1 (SCK GPIO26,
+# TX GPIO27); CS is a plain GPIO (software chip select); its backlight is PWM on GPIO42. The touch controller
+# (CST328) is on I2C1 (SDA GPIO46, SCL GPIO47); the module has its own I2C pull-ups (4.7k, behind its level
+# shifter). Its reset shares LCD_RST at J4, and its interrupt line isn't wired: the channel between the key rows
+# to J4 has no room for a twelfth line, so the firmware polls the touch controller. GPIO29 and GPIO31 stay free:
+# their pads sit between the crystal's and SWD's lines with no way out on two layers; GPIO33-39 (the chip's
+# bottom pads) are boxed in by the rows' fan-out.
+PINMAP.update({24: 'ENC_A', 25: 'ENC_B', 26: 'LCD_SCK', 27: 'LCD_MOSI', 28: 'LCD_CS', 30: 'LCD_DC',
+               32: 'LCD_RST', 42: 'LCD_BL', 46: 'TP_SDA', 47: 'TP_SCL',
+               43: 'COL14', 40: 'LED_DATA_3V3', 41: 'LED_EN'})
 if USB_CABLE == 'cc':
     PINMAP[42] = 'CC1'      # ADC2
     PINMAP[43] = 'CC2'      # ADC3
@@ -154,12 +159,14 @@ def mcu_parts():
           part('C31', 'Device:C_Small', {'1': 'ENC_B', '2': 'GND'}, **C10N)]
     P.append(part('D114', 'Device:D', {'1': 'ROW0', '2': 'ENC_SW'}, '1N4148W', 'Diode_SMD:D_SOD-123',
                   LCSC='C81598', MPN='1N4148W'))
-    # WeAct Studio 2.13" e-paper module, in its 8-pin 1.25 mm wafer's order (pin 1 to pin 1 cable).
-    P.append(part('J4', 'Connector_Generic_MountingPin:Conn_01x08_MountingPin',
-                  {'1': 'EPD_BUSY', '2': 'EPD_RST', '3': 'EPD_DC', '4': 'EPD_CS', '5': 'EPD_SCK', '6': 'EPD_MOSI',
-                   '7': 'GND', '8': '+3V3', 'MP': 'GND'}, 'Display (WeAct 2.13 in e-paper, 8P 1.25 mm)',
-                  'Connector_Molex:Molex_PicoBlade_53261-0871_1x08-1MP_P1.25mm_Horizontal', LCSC='C293349',
-                  MPN='Molex 53261-0871'))
+    # Waveshare 2.8" Capacitive Touch LCD (240 x 320, ST7789T3 + CST328), in its 13-pin GH1.25 connector's order
+    # (a pin 1 to pin 1 GH1.25 cable). MISO isn't used by the module; TP_RST shares LCD_RST; TP_INT isn't wired.
+    P.append(part('J4', 'Connector_Generic_MountingPin:Conn_01x13_MountingPin',
+                  {'1': '+3V3', '2': 'GND', '3': None, '4': 'LCD_MOSI', '5': 'LCD_SCK', '6': 'LCD_CS', '7': 'LCD_DC',
+                   '8': 'LCD_RST', '9': 'LCD_BL', '10': 'TP_SDA', '11': 'TP_SCL', '12': None, '13': 'LCD_RST',
+                   'MP': 'GND'}, 'Display (Waveshare 2.8 in touch LCD, 13P GH1.25)',
+                  'Connector_JST:JST_GH_SM13B-GHS-TB_1x13-1MP_P1.25mm_Horizontal', LCSC='C54618752',
+                  MPN='Lingqiang LQ-GH1.25-13PWT (JST GH compatible, SM13B-GHS-TB footprint)'))
     return P
 
 def key_parts():
