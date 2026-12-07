@@ -28,7 +28,13 @@ import os
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.environ.get("FR4_SRC", os.path.join(HERE, "..", "Dachshund70-Wired-Plate", "Dachshund70-Wired-Plate.kicad_pcb"))
+# The plain plate this dresses. By default it is regenerated first by gen_plate.py from the wired mainboard, with
+# this plate's own gasket branches and flex cuts (branches.json); FR4_SRC dresses an existing board instead.
+SRC = os.environ.get("FR4_SRC")
+REPO = os.path.join(HERE, "..", "..")
+MAINBOARD = os.path.join(REPO, "hardware", "Dachshund70-Wired", "Dachshund70-Wired.kicad_pcb")
+GEN_PLATE = os.path.join(REPO, "hardware", "Dachshund70-Plate", "gen_plate.py")
+BRANCHES = os.path.join(HERE, "branches.json")
 OUT = os.environ.get("FR4_OUT", os.path.join(HERE, "Dachshund70-Wired-Plate-FR4.kicad_pcb"))
 
 # Plain plate geometry this relies on (mainboard mm): the plate's top and bottom edges, so the
@@ -36,7 +42,6 @@ OUT = os.environ.get("FR4_OUT", os.path.join(HERE, "Dachshund70-Wired-Plate-FR4.
 PLATE_TOP = 39.0
 PLATE_BOTTOM = 160.1
 ARM_WIDTH = 2.8
-PRONG_START = 24.0          # nub centre to the arm's end, where the sock starts
 
 COPPER_EDGE_CLEARANCE = 0.4  # copper to any routed edge (same as the switch rings)
 MASK_INSET = 0.05            # mask opening inside the copper, so the mask edge draws the gold
@@ -232,6 +237,9 @@ def build(board):
             holes.BooleanAdd(pcbnew.SHAPE_POLY_SET(d.GetPolyShape()))
     bb = outline.BBox()
 
+    socks = [(d.GetBoundingBox().GetLeft() / 1e6, d.GetBoundingBox().GetTop() / 1e6,
+              d.GetBoundingBox().GetRight() / 1e6, d.GetBoundingBox().GetBottom() / 1e6)
+             for d in board.GetDrawings() if d.GetLayer() == pcbnew.Cmts_User]
     existing = pcbnew.SHAPE_POLY_SET()  # the plain plate's switch rings
     for d in board.GetDrawings():
         if d.GetLayer() == pcbnew.F_Cu:
@@ -262,8 +270,12 @@ def build(board):
         arm_mid = tip - sgn * ARM_WIDTH / 2
         paw_cy = tip - sgn * (STRIPE_GAP + STRIPE_WIDTH + 0.35 + PAW_HEIGHT / 2)
         gold.BooleanAdd(paw(cx, paw_cy, PAW_HEIGHT) if top else rot180(paw(0, 0, PAW_HEIGHT), cx, paw_cy))
-        n = int((PRONG_START - DOT_SOCK_CLEAR - DOT_MAX / 2 - DOT_FROM) / DOT_PITCH) + 1
         for side in (-1, 1):
+            # The dots stop DOT_SOCK_CLEAR short of this arm's sock (its outline is on Cmts.User).
+            ins = [abs((sx0 if side > 0 else sx1) - cx) for sx0, sy0, sx1, sy1 in socks
+                   if (sy1 < PLATE_TOP) == top and (sx0 - cx) * side > 0]
+            reach = min(ins)
+            n = int((reach - DOT_SOCK_CLEAR - DOT_MAX / 2 - DOT_FROM) / DOT_PITCH) + 1
             for j in range(n):
                 f = j / max(1, n - 1)
                 d = DOT_MAX + (DOT_MIN - DOT_MAX) * f
@@ -377,8 +389,19 @@ def set_stackup(path):
         f.write(s)
 
 
+def plain_plate():
+    """Regenerate the plain plate with this plate's branches and flex cuts, into a temporary file."""
+    import subprocess
+    import sys
+    import tempfile
+    out = os.path.join(tempfile.mkdtemp(), "plain.kicad_pcb")
+    env = dict(os.environ, PLATE_MAINBOARD=MAINBOARD, PLATE_OUT=out, PLATE_LED_REFS="", PLATE_BRANCHES=BRANCHES)
+    subprocess.run([sys.executable, GEN_PLATE], env=env, check=True)
+    return out
+
+
 def main():
-    board = pcbnew.LoadBoard(SRC)
+    board = pcbnew.LoadBoard(SRC or plain_plate())
     gold, mask, white, branches = build(board)
     add_fill(board, gold, pcbnew.F_Cu)
     add_fill(board, mask, pcbnew.F_Mask)
@@ -387,7 +410,15 @@ def main():
         # Tiam, 2026-12-07: no label on the back; keep only JLC's order-number marker.
         if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "plate rev" in d.GetText():
             board.Remove(d)
+        # JLC's order-number marker: in the F-row gap, clear of the flex-cut slots there.
+        elif d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "JLC" in d.GetText():
+            d.SetPosition(pcbnew.VECTOR2I(mm(108.6), mm(61.4)))
+    pro = os.path.splitext(OUT)[0] + ".kicad_pro"
+    rules = open(pro, encoding="utf-8").read() if os.path.exists(pro) else None
     board.Save(OUT)
+    if rules is not None:   # Save rewrites the project file with default rules; keep ours
+        with open(pro, "w", encoding="utf-8") as f:
+            f.write(rules)
     set_stackup(OUT)
     print("branches dressed:", branches, "->", OUT)
 
