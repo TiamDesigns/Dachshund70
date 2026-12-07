@@ -186,7 +186,8 @@ def paw(cx, cy, h):
 
 def tiam_mark(x0, y0, size):
     """The Tiam Designs tile mark (tiamdesigns-mark-on-light.svg, 96-unit grid, tile 4..92)
-    as (gold, white, black): the tile is ENIG, the T is silkscreen on mask, the slashes are mask."""
+    as (tile, T, slashes). On the plate (Tiam, 2026-12-07): the tile is silkscreen, the T is negative space
+    (black mask showing through the silkscreen) and the slashes are gold traces."""
     k = size / 88.0
 
     def P(pts):
@@ -308,9 +309,8 @@ def build(board):
     lx = (x0 + x1) / 2 - total / 2
     cy = (y0 + y1) / 2
     tile, tee, slashes = tiam_mark(lx, cy - ms / 2, ms)
-    gold.BooleanAdd(tile)
-    black.BooleanAdd(union(tee, slashes))
-    white.BooleanAdd(grown(tee, -SILK_INSET))
+    gold.BooleanAdd(slashes)
+    white.BooleanAdd(minus(tile, tee))   # the gold slashes are cut out of it below, with SILK_INSET round them
     tx = lx + ms + gap
     white.BooleanAdd(text_poly(board, "TIAM", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.5 * k))
     white.BooleanAdd(text_poly(board, "DESIGNS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
