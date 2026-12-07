@@ -26,31 +26,41 @@ stays 0.25 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear
 (SemiBold, 2.0 mm and 1.28 mm caps; each logo's mark is 10 mm tall), baked into polygons, so the board files don't need the font.
 DRC clean (KiCad 10.0.8).
 
-## Flex and gaskets (v05)
+## Flex and gaskets (v09)
 
 Chosen from a plate FEA (Kirchhoff plate, Morley triangles; FR4 E 20 GPa, 1.6 mm; the mainboard under the keys
-counted as a second 1.6 mm layer coupled through the switches; each silicone sock a 70 N/mm spring on its prong;
-branch arms, necks and prongs meshed with the plate). The measure is how far a key moves under 1 N on it.
+counted as a second 1.6 mm layer moving with the plate through the switches, not bonded to it (hotswap sockets);
+each silicone sock a 70 N/mm spring on its prong, at the prong positions `gen_plate.py` writes; branch arms, necks
+and prongs meshed with the plate). Each key's 1 N load is spread round its cutout's edge, where the switch clips
+grip the plate. The measure is how far a key moves under 1 N.
 
-| | v06 branches (12 mm arms) | v05 branches | v05 branches + relief slots |
+| | v08 (24 mm arms + relief slots) | 20 mm arms, v08 spots | **v09: 20 mm arms, tuned spots** |
 | --- | --- | --- | --- |
-| mean deflection | 84 µm/N | 121 µm/N | 124 µm/N |
-| spread (coefficient of variation) | 30 % | 10 % | 10 % |
-| softest / stiffest key | 199 / 48 | 162 / 86 | 169 / 87 |
-| first modes | 94, 109, 143 Hz | 69, 96, 131 Hz | 69, 95, 129 Hz |
+| mean deflection | 117 µm/N | 101 µm/N | **99 µm/N** |
+| softest / stiffest key | 154 / 81 (1.91×) | 144 / 70 (2.07×) | **129 / 69 (1.86×)** |
+| arm root stress, 10 N on the worst key | 112 MPa | 106 MPa | **93 MPa** |
+| first mode | 69 Hz | 76 Hz | 77 Hz |
 
-- **Branches** (`branches.json`): the left nubs move 10 mm out (x 64.25 → 54) so their outer socks prop the free
-  left end; arms are 24 mm except the outer-left (12), back-right outer (15, the encoder notch) and front-right
-  outer (12). Longer arms are what makes it bouncy and even: the stiff keys used to be the ones next to a neck.
-- **Arm strength:** a 10 N press on the worst key bends an arm to about 118 MPa at its root; FR4's flexural
-  strength is about 400 MPa (safety factor about 3.5). Arms stay 2.8 mm wide (the sock's pocket).
-- **Flex cuts:** short 1 mm relief slots (about 38 mm) in the row gap next to each gasket neck, F-row gap at the
-  back and the bottom-row gap at the front (Tiam chose these). A search over 220 candidate slot positions found no
-  cut that evens the feel out further, and long row cuts from the edges (the common style) make the ends up to 3×
-  softer than the middle. Slots stay 1.6 mm from every cutout, so the gold rings keep their clearance, and at least 2 mm from the
-  plate's edge (`SLOT_MIN_WEB`; `gen_plate.py` refuses a slot that comes closer).
-- The polycarbonate plate keeps v06's branches: PC is about 9× softer than FR4, so 24 mm arms would be far too
-  floppy there.
+- **Branches** (`branches.json`, Tiam, 2026-12-07: v08 had too much flex, arms no longer than needed): arms at most
+  20 mm. Back nubs x 49, 170.75, 275.25 (the middle one 7.5 mm right of the old spot, the right one 5 mm), front nubs
+  x 49, 178.25, 302.25. Arms (outer, inner): back left 11/20, middle 20/20, right 20 inner, 12 outer; front left
+  11/20, middle 20/20, right 16 inner, 11 outer. Positions and per-arm lengths were tuned together (coordinate
+  search) for the most even feel at about 100 µm/N.
+- **Flex cuts: none.** Tested: 27 slot layouts by the necks and edges, 13 patterns between the switch cutouts (slits
+  between every key, brick, alphas only, short slits, row slots bridged every key or two, middle rows, top and bottom
+  rows, centre block, end columns, full grid) at 16, 18 and 20 mm arms, and a search over 215 single slot spots.
+  None evened the feel out; cuts only add flex (short slits and brick slits 3-10 % without hurting evenness; long
+  bridged rows and centre cuts make the middle up to 2.7× softer than the edges).
+- **Also no help:** mixing sock firmness by position (under 1 %), 2.0 mm FR4 (stiffer arms, less even), a gasket on
+  the left end only (lopsided). Side gaskets on both ends would fix the remaining soft end columns (Caps, Enter)
+  but there's no room beside the screen.
+- **PCB coupling** is the model's biggest unknown: if the switches tie plate and PCB together harder, every
+  option is 20-45 % firmer and a little more even; the ranking doesn't change.
+- **Arm strength:** FR4's flexural strength is about 400 MPa (safety factor above 4 at a 10 N slam). Arms stay
+  2.8 mm wide (the sock's pocket).
+- The polycarbonate plate keeps v06's branches: PC is about 9× softer than FR4.
+- Study files (scripts, results, pressure maps): project files `fab/plate-fr4-flex-study-v01..v03/`; they need
+  scikit-fem, triangle and shapely, so they aren't in the repo.
 
 The plain plate is regenerated with these branches by `gen_plate.py` (`PLATE_BRANCHES`), then dressed.
 
@@ -67,13 +77,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v08-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v09-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **white**, silkscreen black, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, in the
 F-row gap, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v08.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v09.step`.
 
 ## Versions
 
@@ -91,3 +101,5 @@ v07 (2026-12-07, Tiam): white mask with black silkscreen; gold rings 0.25 mm fro
 pinstripe and branch art repeated on the back (logos front only).
 v08 (2026-12-07, Tiam): Doghouse mark gets its own identity (house-shaped badge with a gold bone instead of the Tiam
 tile); paws and dot trails centred on each branch's neck, not its arms (the outer branches have unequal arms).
+v09 (2026-12-07, Tiam): gasket branches re-tuned for less flex (20 mm arms max, tuned spots: 99 µm/N, 1.86×);
+relief slots removed (no flex cuts helped in the re-run study). The case's sock pockets must follow.
