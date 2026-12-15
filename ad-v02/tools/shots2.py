@@ -70,11 +70,11 @@ def energy(l, t, e):
 def light(name, loc, tgt, size, power, color='#FFF4E6', sx=None):
     return look.area(name, tuple(loc), tuple(tgt), size, power, color, sx=sx)
 
-def cyc(color='#CDBDA6', rough=0.8, r=2.4, h=2.6):
+def cyc(color='#CDBDA6', rough=0.8, r=1.5, h=1.8):
     """seamless studio bowl: a cylinder with a curved floor joint, so no horizon in any direction"""
     for o in list(bpy.data.objects):
         if o.name == 'floor': o.hide_render = True
-    m = scene.mat('cyc_' + color, color, rough=rough, spec=0.3)
+    m = scene.mat('cyc_' + color, color, rough=rough, spec=0.3, emit=color, estr=0.06)   # faint self-light evens the far wall
     bpy.ops.mesh.primitive_cylinder_add(vertices=160, radius=r, depth=h, location=(0, 0, h / 2 - 0.0012))
     o = bpy.context.active_object; o.name = 'cyc'
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
@@ -85,7 +85,7 @@ def cyc(color='#CDBDA6', rough=0.8, r=2.4, h=2.6):
         v = [o.data.vertices[i].co for i in e.vertices]
         e.select = all(abs(c.z + h / 2) < 1e-4 for c in v) and all(c.length > r * 0.9 for c in v)
     bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.bevel(offset=0.9, segments=16, affect='EDGES')
+    bpy.ops.mesh.bevel(offset=0.6, segments=16, affect='EDGES')
     bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=True)
     bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth()
     o.data.materials.append(m); return o
@@ -210,12 +210,13 @@ def setup(name):
 
     if name == 'tease':      # black void, light rakes across the knob's knurl, rack focus onto it
         look.rig_black_void(); screen(0.0)
-        sw = light('sweep', KNOB + Vector((-0.25, -0.05, 0.10)), KNOB, 0.04, 16.0, '#FFE6C8', sx=0.3)
+        sw = light('sweep', KNOB + Vector((-0.25, -0.05, 0.10)), KNOB, 0.04, 4.0, '#FFE6C8', sx=0.3)
+        light('kicker', KNOB + Vector((0.05, 0.20, 0.08)), KNOB, 0.15, 1.2, '#FFDDB8')
         key(sw, F(0.3), location=KNOB + Vector((-0.25, -0.06, 0.10))); key(sw, F(3.8), location=KNOB + Vector((0.25, -0.06, 0.10)))
         sw.constraints.new('TRACK_TO').target = g['wheel']
-        co, tgt = cam(lens=100, fstop=4.5)
-        path(co, tgt, [(0, KNOB + Vector((0.055, -0.085, 0.030)), KNOB + Vector((-0.02, 0.01, 0.004))),
-                       (4, KNOB + Vector((0.030, -0.070, 0.024)), KNOB + Vector((0.0, -0.002, 0.003)))])
+        co, tgt = cam(lens=85, fstop=5.6)
+        path(co, tgt, [(0, KNOB + Vector((0.075, -0.115, 0.045)), KNOB + Vector((-0.004, 0.0, 0.002))),
+                       (4, KNOB + Vector((0.050, -0.100, 0.036)), KNOB + Vector((0.002, 0.0, 0.002)))])
         key(g['wheel'], F(0), rotation_euler=(0, 0, 0)); key(g['wheel'], F(4), rotation_euler=(80 * DEG, 0, 0))
         expo(0, 1.2, -5.0, -1.0); handheld(co, 0.0004)
         ev(0.0, 'whoosh_in', dur=2.0)
@@ -232,7 +233,7 @@ def setup(name):
     elif name == 'build':    # everything floats exploded; parts land on the beat while the camera orbits
         R = rig_studio(); s.view_settings.exposure = -1.0
         co, tgt = cam(lens=45, fstop=11)
-        orbit(co, tgt, 8, 22, -55, 30, 1.00, 0.62, 0.50, 0.30, tz=(0.10, 0.02), ease=False)
+        orbit(co, tgt, 8, 22, -55, 30, 1.20, 0.62, 0.55, 0.30, tz=(0.14, 0.02), ease=False)
         handheld(co, 0.0006)
         off = scene.explode_offsets()
         land = dict(bottom=8.5, hub=9.5, ring=10.5, main=11.5, leds=11.5, switches=12.5, plate=13.5,
@@ -247,7 +248,7 @@ def setup(name):
         for o, c in pairs:
             u = ((c.x + 0.16) / 0.31) * 0.75 + ((0.05 - c.y) / 0.10) * 0.25
             L = 17.0 + round(u * 3.5 * 8) / 8
-            z = o.location.z; hi = o.location.copy(); hi.z = z + 120 + random.uniform(-10, 10)
+            z = o.location.z; hi = o.location.copy(); hi.z = z + 330 + random.uniform(-15, 15)   # above the whole stack
             rest = o.location.copy(); bump = o.location.copy(); bump.z = z + 0.8
             key(o, F(8), location=hi); key(o, F(L) - k(9), location=hi); key(o, F(L), location=rest)
             key(o, F(L) + k(2), location=bump); key(o, F(L) + k(4), location=rest)
@@ -271,7 +272,7 @@ def setup(name):
                        (28, (0.04, -0.40, 0.26), (-0.01, 0.0, 0.015))])
         seg(co, F(24), 'EXPO', 'EASE_OUT'); seg(tgt, F(24), 'EXPO', 'EASE_OUT')
         leds_key(F(24) - k(1), strength=0.0, mode=0.0, t=0.0); leds_key(F(24) + k(1), strength=50.0); leds_key(F(28), t=-2.0)
-        expo(24, 24.15, 0.6, -0.4)
+        expo(24, 24.15, 0.1, -0.4)
         ev(24.0, 'impact'); ev(24.0, 'whoosh', dur=1.5); ev(24.0, 'led_on')
     elif name == 'ripple':   # waves of keycaps pop up across the board, on the beat
         look.rig_dark(); leds(22.0, 0.0, 0.0); leds_key(F(28), t=0.0); leds_key(F(32), t=-1.2)
@@ -295,9 +296,9 @@ def setup(name):
             interp(o, 'SINE', 'EASE_IN_OUT')
     elif name == 'spin':     # knob macro: detent steps on the 8ths, 16ths in the last bar
         look.rig_dark()
-        sw = light('streak', KNOB + Vector((-0.1, -0.06, 0.05)), KNOB, 0.02, 5.0, '#FFE2C4', sx=0.25)
+        sw = light('streak', KNOB + Vector((-0.1, -0.06, 0.05)), KNOB, 0.02, 1.5, '#FFE2C4', sx=0.25)
         key(sw, F(32), location=KNOB + Vector((-0.12, -0.05, 0.06))); key(sw, F(36), location=KNOB + Vector((0.12, -0.05, 0.06)))
-        co, tgt = cam(lens=90, fstop=4)
+        co, tgt = cam(lens=90, fstop=6.3)
         orbit(co, tgt, 32, 36, 30, 75, 0.16, 0.12, 0.05, 0.035, centre=KNOB, step=0.25)
         ts = [32 + 0.25 * i for i in range(8)] + [34 + 0.125 * i for i in range(16)]
         detents(ts, [1] * len(ts))
@@ -399,8 +400,8 @@ def setup(name):
         handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(74.0, 'led_on')
     elif name == 'macro':    # low macro slide over the caps, shallow focus, colour drifting under them
         look.rig_dark(); leds(30.0, 0.0, 0.0); leds_key(F(76), t=0.3); leds_key(F(80), t=-1.0)
-        co, tgt = cam(lens=85, fstop=2.2)
-        path(co, tgt, [(76, (-0.17, -0.14, 0.045), (-0.09, 0.0, 0.030)), (80, (0.04, -0.15, 0.05), (0.08, 0.0, 0.030))], kind='LINEAR')
+        co, tgt = cam(lens=85, fstop=8)
+        path(co, tgt, [(76, (-0.17, -0.12, 0.05), (-0.10, -0.012, 0.027)), (80, (0.04, -0.13, 0.055), (0.07, -0.012, 0.027))], kind='LINEAR')
         handheld(co, 0.0004)
     elif name == 'reveal':   # big pull back in the cream studio
         R = rig_studio(); s.view_settings.exposure = -1.0; leds(5.0, 1.0, 0.0); leds_key(F(80), t=0.0); leds_key(F(84), t=-0.5)
