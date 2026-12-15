@@ -24,7 +24,8 @@ firmware/core/build/ui_sim --still 22000 firmware/core/sim/scripts/doghouse-demo
 The script commands are listed at the top of `ui_sim.c`. `tap`, `drag`, `knob`
 and `key` play the user's input; `card` uploads an AI card as the computer
 would (`id`, `src`, `kind`, `title`, `detail`, `body`, `opts`, `timeout`,
-`flags`, `sel`); `poll` collects an answer. Fingertips are drawn over the UI
+`flags`, `sel`, and `info` for the details behind a tap, lines split by
+`\n`); `swipe` drags with a set duration; `poll` collects an answer. Fingertips are drawn over the UI
 so videos show where a touch lands.
 
 `firmware/core/tools/compose_demo.py` (Pillow and ffmpeg) turns a script into
@@ -34,8 +35,9 @@ at 1× and 3×, and a labelled mockup board. Its docstring has the commands.
 
 `scripts/doghouse-demo.txt` is the demo: home, lights, settings, and cards
 from Claude Code, Codex and Antigravity (allow, deny a risky command, pick
-from a question, a notification, Always allow, and a card that times out back
-to the computer).
+from a question, a notification, Always allow, a card that times out back
+to the computer, a tap into a card's details, and a card swiped up to the
+Inbox and answered from there).
 
 `scripts/ad-ai.txt` and `scripts/ad-set.txt` are the clips for the product
 ad, rendered with `UI_SIM_FROM` set to skip their warm-up (see their headers).

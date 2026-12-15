@@ -44,54 +44,67 @@
 32100 terminal "> run the tests before you push"
 32800 terminal "* Bash(npm test -- --watch=false)"
 32900 terminal "  Waiting for an answer on the keyboard..."
-32900 card id=1 src=claude kind=approve timeout=60 flags=mono title="Run this command?" detail="dachshund70 · Bash" body="npm test -- --watch=false" opts="Allow|Deny"
-35200 swipe 120 280 214 280 500
-36200 terminal "  Allowed on the keyboard"
-36700 terminal "  42 passing (1.9 s)"
-37400 poll 1
-38400 caption "Risky? Swipe and hold to allow, or swipe left to deny."
-38600 terminal "!clear"
-38600 terminal "$ codex"
-39000 terminal "> clean up and ship it"
-39600 terminal "* shell: rm -rf dist && git push --force"
-39700 card id=2 src=codex kind=approve timeout=60 flags=mono,danger sel=1 title="Run this command?" detail="website · shell" body="rm -rf dist && git push --force origin main" opts="Allow|Deny"
-41600 swipe 120 280 214 280 520 420
-43400 swipe 120 280 26 280 520
-45600 terminal "  Denied on the keyboard."
-46100 terminal "  OK, I'll open a pull request instead."
-46600 poll 2
-47400 caption "Questions: tap an answer"
-47600 terminal "!clear"
-47600 terminal "$ claude"
-48000 terminal "* AskUserQuestion: Which database?"
-48200 card id=3 src=claude kind=choice timeout=90 title="Which database?" detail="api · question" body="About 2 GB of orders a year, mostly reads." opts="Postgres|SQLite|DynamoDB"
-51600 tap 120 236
-53100 terminal "  Answer: SQLite"
-53700 poll 3
-54600 caption "Notifications when an agent is done"
-54600 terminal "!clear"
-54600 terminal "$ antigravity"
-55000 terminal "  Built the landing page (2 m 14 s)"
-55200 card id=4 src=antigravity kind=notify timeout=8 title="Antigravity finished" detail="landing-page" body="Built the landing page in 2 m 14 s."
-59600 caption "Always allow, and diffs in colour"
-59600 terminal "!clear"
-59600 terminal "$ claude"
-60000 terminal "* Edit(src/ui.c)"
-60200 card id=5 src=claude kind=approve timeout=60 flags=mono title="Edit ui.c?" detail="dachshund70 · Edit" body="firmware/core/src/ui.c\n- #define TOAST_MS 4000u\n+ #define TOAST_MS 4200u" opts="Allow|Always allow|Deny"
-63200 tap 120 223
-64500 terminal "  Always allowed: Edit in this project"
-65100 poll 5
-65800 caption "No answer? The computer asks instead"
-65800 terminal "!clear"
-65800 terminal "$ codex"
-66200 terminal "* apply_patch: 3 files"
-66400 card id=6 src=codex kind=approve timeout=7 flags=mono title="Apply this patch?" detail="website · apply_patch" body="*** Update File: src/index.html\n*** Update File: src/style.css\n*** Add File: src/hero.svg" opts="Allow|Deny"
-73400 terminal "  No answer on the keyboard: asking here."
-73400 terminal "  Allow apply_patch? [y/n]"
-74800 poll 6
-75600 caption "Everything lands in the Inbox"
-75800 tap 210 294
-77400 drag 120 220 120 120 600
-79400 caption "Doghouse Boards"
-79600 tap 30 294
-82000 end
+32900 card id=1 src=claude kind=approve timeout=60 flags=mono title="Run this command?" detail="dachshund70 · Bash" body="npm test -- --watch=false" opts="Allow|Deny" info="Why: Run the tests before pushing\nFolder: ~/code/dachshund70\nTool: Bash\nMode: default"
+34200 tap 120 120
+34200 caption "Tap a card for the details"
+36000 tap 50 30
+36800 caption "Swipe right to allow"
+37600 swipe 120 280 214 280 500
+38600 terminal "  Allowed on the keyboard"
+39100 terminal "  42 passing (1.9 s)"
+39800 poll 1
+40800 caption "Risky? Swipe and hold to allow, or swipe left to deny."
+41000 terminal "!clear"
+41000 terminal "$ codex"
+41400 terminal "> clean up and ship it"
+42000 terminal "* shell: rm -rf dist && git push --force"
+42100 card id=2 src=codex kind=approve timeout=60 flags=mono,danger sel=1 title="Run this command?" detail="website · shell" body="rm -rf dist && git push --force origin main" opts="Allow|Deny"
+44000 swipe 120 280 214 280 520 420
+45800 swipe 120 280 26 280 520
+48000 terminal "  Denied on the keyboard."
+48500 terminal "  OK, I'll open a pull request instead."
+49000 poll 2
+49800 caption "Questions: tap an answer"
+50000 terminal "!clear"
+50000 terminal "$ claude"
+50400 terminal "* AskUserQuestion: Which database?"
+50600 card id=3 src=claude kind=choice timeout=90 title="Which database?" detail="api · question" body="About 2 GB of orders a year, mostly reads." opts="Postgres|SQLite|DynamoDB"
+54000 tap 120 236
+55500 terminal "  Answer: SQLite"
+56100 poll 3
+57000 caption "Notifications when an agent is done"
+57000 terminal "!clear"
+57000 terminal "$ antigravity"
+57400 terminal "  Built the landing page (2 m 14 s)"
+57600 card id=4 src=antigravity kind=notify timeout=8 title="Antigravity finished" detail="landing-page" body="Built the landing page in 2 m 14 s."
+62000 caption "Always allow, and diffs in colour"
+62000 terminal "!clear"
+62000 terminal "$ claude"
+62400 terminal "* Edit(src/ui.c)"
+62600 card id=5 src=claude kind=approve timeout=60 flags=mono title="Edit ui.c?" detail="dachshund70 · Edit" body="firmware/core/src/ui.c\n- #define TOAST_MS 4000u\n+ #define TOAST_MS 4200u" opts="Allow|Always allow|Deny"
+65600 tap 120 223
+66900 terminal "  Always allowed: Edit in this project"
+67500 poll 5
+68200 caption "No answer? The computer asks instead"
+68200 terminal "!clear"
+68200 terminal "$ codex"
+68600 terminal "* apply_patch: 3 files"
+68800 card id=6 src=codex kind=approve timeout=7 flags=mono title="Apply this patch?" detail="website · apply_patch" body="*** Update File: src/index.html\n*** Update File: src/style.css\n*** Add File: src/hero.svg" opts="Allow|Deny"
+75800 terminal "  No answer on the keyboard: asking here."
+75800 terminal "  Allow apply_patch? [y/n]"
+77200 poll 6
+78000 caption "Not now? Swipe it up. It waits in the Inbox."
+78000 terminal "!clear"
+78000 terminal "$ claude"
+78100 terminal "* Write(README.md)"
+78200 card id=7 src=claude kind=approve timeout=120 flags=mono title="Write README.md?" detail="dachshund70 · Write" body="README.md\n\n# Dachshund70\nA 70% keyboard with a touch screen." opts="Allow|Deny" info="Why: Document how to build the board\nFolder: ~/code/dachshund70\nTool: Write"
+80400 swipe 120 200 120 40 450
+81600 caption "Everything lands in the Inbox. Tap to pick it up again."
+81800 tap 210 294
+83800 tap 120 90
+85600 swipe 120 280 214 280 500
+86200 terminal "  Allowed on the keyboard"
+86800 poll 7
+88000 caption "Doghouse Boards"
+88200 tap 30 294
+90600 end

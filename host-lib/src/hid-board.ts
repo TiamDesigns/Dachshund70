@@ -312,6 +312,10 @@ export class HidBoard implements Board {
       [2, toScreenText(c.body, AGENT_LIMITS.body, true)],
       ...c.options.map((o, i): [number, Uint8Array] => [3 + i, toScreenText(o, AGENT_LIMITS.option)]),
     ];
+    // The details behind a tap, on boards that know field 7.
+    if (c.info && (this.capabilities & Capability.agentDetails) !== 0) {
+      fields.push([7, toScreenText(c.info, AGENT_LIMITS.info, true)]);
+    }
     for (const [field, bytes] of fields) {
       for (let offset = 0; offset < bytes.length; offset += AGENT_TEXT_CHUNK) {
         const data = bytes.slice(offset, offset + AGENT_TEXT_CHUNK);

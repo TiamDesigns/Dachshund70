@@ -27,8 +27,13 @@ export interface AgentCard {
   title: string;
   /** One line under the source: the project, the tool. Up to 47 bytes. */
   detail?: string;
-  /** The command, file or question text. Up to 383 bytes; the user can scroll it. */
+  /** The command, file or question text. Up to 383 bytes; a tap shows all of it. */
   body?: string;
+  /**
+   * Details behind a tap on the card, as "Label: value" lines (Why, Folder,
+   * Tool). Up to 255 bytes. Boards without the agentDetails capability skip it.
+   */
+  info?: string;
   /** Approve: 1-4 (default ["Allow", "Deny"]); choice: 2-4; notify: none. Up to 23 bytes each. */
   options?: string[];
   /** The option highlighted first. Default 0 for a choice, and Allow (0) for an approval. */
@@ -65,7 +70,7 @@ export type AgentOutcome =
   | { answered: false; reason: "dismissed" | "expired" | "lost" | "aborted" | "unavailable" };
 
 /** Byte limits of the card fields on the board (agent.h). */
-export const AGENT_LIMITS = { title: 63, detail: 47, body: 383, option: 23, options: 4, timeoutS: 600 } as const;
+export const AGENT_LIMITS = { title: 63, detail: 47, body: 383, info: 255, option: 23, options: 4, timeoutS: 600 } as const;
 
 export const AGENT_SOURCES: readonly AgentSource[] = ["other", "claude", "codex", "antigravity"];
 export const AGENT_KINDS: readonly AgentCardKind[] = ["notify", "approve", "choice"];
@@ -127,9 +132,10 @@ export function toScreenText(text: string, maxBytes: number, keepNewlines = fals
 }
 
 /** A card with its defaults filled in, checked against the board's limits. Throws RangeError. */
-export function normalizeAgentCard(card: AgentCard): Required<Omit<AgentCard, "detail" | "body">> & {
+export function normalizeAgentCard(card: AgentCard): Required<Omit<AgentCard, "detail" | "body" | "info">> & {
   detail: string;
   body: string;
+  info: string;
 } {
   if (!AGENT_SOURCES.includes(card.source)) throw new RangeError(`unknown source ${card.source}`);
   if (!AGENT_KINDS.includes(card.kind)) throw new RangeError(`unknown kind ${card.kind}`);
@@ -155,6 +161,7 @@ export function normalizeAgentCard(card: AgentCard): Required<Omit<AgentCard, "d
     title: card.title,
     detail: card.detail ?? "",
     body: card.body ?? "",
+    info: card.info ?? "",
     options,
     selected: options.length > 0 ? selected : 0,
     danger: card.danger ?? false,

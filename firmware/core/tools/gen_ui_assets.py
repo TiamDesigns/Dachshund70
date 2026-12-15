@@ -11,6 +11,9 @@ JetBrains Mono, both SIL OFL 1.1), icons from firmware/core/assets/icons
 
 Glyphs and icon alpha are 4 bits per pixel, two pixels per byte (high nibble
 first), each row starting on a byte. Colour icons add an RGB565 pixel array.
+Paletted art (p_*.png, drawn at PAL_SCALE x with the key colours in PAL_KEYS)
+adds a 4-bit palette slot per pixel, so the firmware can recolour it (each
+agent's dachshund, from one drawing per pose).
 """
 
 import argparse
@@ -41,6 +44,25 @@ FONTS_SPEC = [
     ("display", "Fredoka-Variable.ttf", 40, 600),  # WPM, splash wordmark
     ("mono", "JetBrainsMono-Variable.ttf", 13, 500),
 ]
+
+
+# Paletted art: render_icons.mjs draws p_*.png at PAL_SCALE x the final size,
+# each palette slot in its key colour (keep in step with PAL_KEYS there).
+PAL_SCALE = 4
+PAL_KEYS = {
+    1: (255, 0, 0),      # coat
+    2: (0, 255, 0),      # coat shade: ear, far legs
+    3: (0, 0, 255),      # tan points: muzzle, brows, feet
+    4: (255, 255, 0),    # dark: eyes, nose, mouth
+    5: (255, 0, 255),    # light: eye shine, letter paper
+    6: (0, 255, 255),    # tongue
+    7: (128, 64, 0),     # letter lines
+    8: (128, 0, 255),    # bandana
+    9: (0, 128, 255),    # bandana dot
+    10: (0, 128, 64),    # glasses
+    11: (255, 128, 0),   # goggles strap
+    12: (128, 255, 128), # goggles lens
+}
 
 
 def nibbles(values, w, h):
@@ -90,7 +112,37 @@ def gen_font(name, file, size, weight):
     }
 
 
+def gen_paletted(path):
+    big = Image.open(path).convert("RGBA")
+    w, h = big.width // PAL_SCALE, big.height // PAL_SCALE
+    raw = big.tobytes()
+    bw = big.width
+    keys = list(PAL_KEYS.items())
+
+    def nearest(r, g, b):
+        return min(keys, key=lambda kv: (kv[1][0] - r) ** 2 + (kv[1][1] - g) ** 2 + (kv[1][2] - b) ** 2)[0]
+
+    alpha, idx = [], []
+    for y in range(h):
+        for x in range(w):
+            votes, total = {}, 0
+            for sy in range(PAL_SCALE):
+                for sx in range(PAL_SCALE):
+                    o = ((y * PAL_SCALE + sy) * bw + x * PAL_SCALE + sx) * 4
+                    r, g, b, a = raw[o : o + 4]
+                    total += a
+                    if a >= 128:
+                        k = nearest(r, g, b)
+                        votes[k] = votes.get(k, 0) + 1
+            alpha.append(total // (PAL_SCALE * PAL_SCALE))
+            idx.append(max(votes, key=votes.get) * 17 if votes else 0)
+    return {"name": path.stem[2:], "w": w, "h": h, "alpha": nibbles(alpha, w, h), "rgb": None,
+            "idx": nibbles(idx, w, h)}
+
+
 def gen_icon(path):
+    if path.name.startswith("p_"):
+        return gen_paletted(path)
     im = Image.open(path).convert("RGBA")
     w, h = im.size
     raw = im.tobytes()
@@ -101,7 +153,7 @@ def gen_icon(path):
         rgb = []
         for r, g, b, a in px:
             rgb.append(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3) if a else 0)
-    return {"name": path.stem[2:], "w": w, "h": h, "alpha": alpha, "rgb": rgb}
+    return {"name": path.stem[2:], "w": w, "h": h, "alpha": alpha, "rgb": rgb, "idx": None}
 
 
 def c_bytes(data, indent="    "):
@@ -132,7 +184,8 @@ def generate():
         h.append(f"extern const struct kb_font kb_font_{f['name']};")
     h.append("")
     for ic in icons:
-        h.append(f"extern const struct kb_image kb_icon_{ic['name']}; /* {ic['w']}x{ic['h']} {'colour' if ic['rgb'] else 'mask'} */")
+        kind = "colour" if ic["rgb"] else "paletted" if ic["idx"] else "mask"
+        h.append(f"extern const struct kb_image kb_icon_{ic['name']}; /* {ic['w']}x{ic['h']} {kind} */")
     h += ["", "#endif /* KB_UI_ASSETS_H */", ""]
 
     c = [f"/* {BANNER} */", '#include "kb/ui_assets.h"', ""]
@@ -160,8 +213,13 @@ def generate():
             c.append(f"static const uint16_t icon_{n}_rgb[{len(ic['rgb'])}] = {{")
             c.append(c_words(ic["rgb"]))
             c.append("};")
+        if ic["idx"]:
+            c.append(f"static const uint8_t icon_{n}_idx[{len(ic['idx'])}] = {{")
+            c.append(c_bytes(ic["idx"]))
+            c.append("};")
         rgb = f"icon_{n}_rgb" if ic["rgb"] else "0"
-        c.append(f"const struct kb_image kb_icon_{n} = {{{ic['w']}, {ic['h']}, icon_{n}_alpha, {rgb}}};")
+        idx = f"icon_{n}_idx" if ic["idx"] else "0"
+        c.append(f"const struct kb_image kb_icon_{n} = {{{ic['w']}, {ic['h']}, icon_{n}_alpha, {rgb}, {idx}}};")
         c.append("")
     return {OUT_H: "\n".join(h), OUT_C: "\n".join(c)}
 

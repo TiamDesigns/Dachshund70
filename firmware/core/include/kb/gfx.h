@@ -51,6 +51,7 @@ struct kb_image {
     uint16_t w, h;
     const uint8_t *alpha;
     const uint16_t *rgb; /* NULL: a mask, drawn in the colour given */
+    const uint8_t *idx;  /* paletted: a 4-bit palette slot per pixel (rgb is NULL) */
 };
 
 /* Set up g for the band starting at screen row y0, clip = the whole band. */
@@ -88,6 +89,12 @@ void kb_gfx_line(struct kb_gfx *g, int32_t x0, int32_t y0, int32_t x1, int32_t y
 
 void kb_gfx_image(struct kb_gfx *g, const struct kb_image *img, int16_t x, int16_t y,
                   uint32_t tint, uint8_t alpha);
+/*
+ * A paletted image, its 16 slots coloured from pal: 0xAARRGGBB, where AA
+ * scales the slot's alpha (0 hides it). flip mirrors it left to right.
+ */
+void kb_gfx_image_pal(struct kb_gfx *g, const struct kb_image *img, int16_t x, int16_t y,
+                      const uint32_t pal[16], bool flip, uint8_t alpha);
 
 /*
  * Text. y is the top of the line. Characters outside the font draw as '?'.

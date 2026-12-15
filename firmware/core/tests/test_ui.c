@@ -281,6 +281,66 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     KB_CHECK(!ui.card_open);
 }
 
+static void drag(uint32_t *now, int16_t x0, int16_t y0, int16_t x1, int16_t y1)
+{
+    kb_ui_touch(&ui, true, x0, y0, *now);
+    run(now, 20);
+    for (int i = 1; i <= 8; i++) {
+        kb_ui_touch(&ui, true, (int16_t)(x0 + (x1 - x0) * i / 8), (int16_t)(y0 + (y1 - y0) * i / 8),
+                    *now);
+        run(now, 20);
+    }
+    kb_ui_touch(&ui, false, x1, y1, *now);
+    run(now, 20);
+}
+
+static void test_details_and_later(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    card(40, KB_AGENT_APPROVE, 2, now, 60);
+    run(&now, 600);
+    /* A tap on the question opens the details; Back closes them. */
+    tap(&now, 120, 120);
+    KB_CHECK(ui.details);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 40, &choice), KB_AGENT_STATE_WAITING);
+    tap(&now, 50, 30);
+    KB_CHECK(!ui.details);
+    run(&now, 300);
+    /* A short swipe up springs back; a long one puts the card off for later. */
+    drag(&now, 120, 160, 120, 130);
+    run(&now, 400);
+    KB_CHECK(ui.card_open);
+    drag(&now, 120, 200, 120, 60);
+    run(&now, 400);
+    KB_CHECK(!ui.card_open);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 40, &choice), KB_AGENT_STATE_WAITING);
+    KB_CHECK_EQ(ui.history[0].id, 40);
+    KB_CHECK_EQ(ui.history[0].outcome, 0);
+    KB_CHECK(ui.unread > 0);
+    /* The Inbox row opens it again, and it can be answered. */
+    kb_ui_show_page(&ui, KB_UI_INBOX, now);
+    run(&now, 400);
+    tap(&now, 120, 90);
+    run(&now, 600);
+    KB_CHECK(ui.card_open);
+    KB_CHECK_EQ(ui.card.id, 40);
+    swipe(&now, 120, 214, 0);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 40, &choice), KB_AGENT_STATE_ANSWERED);
+    run(&now, 1800);
+    KB_CHECK_EQ(ui.history[0].outcome, 1);
+    KB_CHECK(!ui.history[1].used || ui.history[1].id != 40); /* no second row */
+
+    /* Put off and then timed out: the row says so. */
+    card(41, KB_AGENT_APPROVE, 2, now, 5);
+    run(&now, 600);
+    drag(&now, 120, 200, 120, 60);
+    run(&now, 6000);
+    KB_CHECK_EQ(ui.history[0].id, 41);
+    KB_CHECK_EQ(ui.history[0].outcome, 4);
+}
+
 static void test_swipe_left_denies(void)
 {
     uint32_t now;
@@ -450,6 +510,7 @@ int main(void)
     KB_RUN(test_text_measure_and_wrap);
     KB_RUN(test_approve_by_touch);
     KB_RUN(test_swipe_left_denies);
+    KB_RUN(test_details_and_later);
     KB_RUN(test_approve_by_knob_and_keys);
     KB_RUN(test_expiry_and_cancel_close_the_card);
     KB_RUN(test_risky_needs_a_hold_or_two_presses);

@@ -38,10 +38,6 @@ extern const struct kb_image kb_icon_dog_trot_b; /* 44x24 colour */
 extern const struct kb_image kb_icon_logo_28; /* 28x28 colour */
 extern const struct kb_image kb_icon_logo_64; /* 64x64 colour */
 extern const struct kb_image kb_icon_peek_40; /* 40x28 colour */
-extern const struct kb_image kb_icon_res_grumpy; /* 112x60 colour */
-extern const struct kb_image kb_icon_res_happy; /* 112x60 colour */
-extern const struct kb_image kb_icon_res_letter; /* 112x60 colour */
-extern const struct kb_image kb_icon_res_sleepy; /* 112x60 colour */
 extern const struct kb_image kb_icon_bell; /* 20x20 mask */
 extern const struct kb_image kb_icon_bolt; /* 20x20 mask */
 extern const struct kb_image kb_icon_check; /* 22x22 mask */
@@ -70,5 +66,13 @@ extern const struct kb_image kb_icon_terminal; /* 20x20 mask */
 extern const struct kb_image kb_icon_terminal_lg; /* 40x40 mask */
 extern const struct kb_image kb_icon_usb; /* 16x16 mask */
 extern const struct kb_image kb_icon_warn; /* 18x18 mask */
+extern const struct kb_image kb_icon_res_grumpy; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_grumpy_acc; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_happy; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_happy_acc; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_letter; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_letter_acc; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_sleepy; /* 112x60 paletted */
+extern const struct kb_image kb_icon_res_sleepy_acc; /* 112x60 paletted */
 
 #endif /* KB_UI_ASSETS_H */

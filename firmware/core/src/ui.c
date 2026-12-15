@@ -48,6 +48,9 @@
 #define SPRING_MS     320u  /* the paw springs back to the middle */
 #define NUDGE_MS      700u  /* a tap on the track wiggles the paw */
 #define DONE_MS       160u
+#define DETAILS_MS    240u  /* the details slide in over the card */
+#define LIFT_GO       70    /* swipe the card up this far to put it off */
+#define LIFT_MS       260u
 
 /* The swipe track on approvals */
 #define TRACK_H     56
@@ -76,6 +79,7 @@ enum {
     HIT_INBOX_ROW,
     HIT_HOME_LIGHTS,
     HIT_SWIPE,
+    HIT_DETAILS_BACK,
 };
 #define HIT(kind, i) ((int16_t)(((kind) << 8) | (i)))
 #define HIT_KIND(h)  ((h) >> 8)
@@ -440,6 +444,36 @@ static void send_back(struct kb_ui *ui)
     }
 }
 
+/* Swiped up: the card goes back to the Inbox, still waiting, for later. */
+static void ignore_card(struct kb_ui *ui)
+{
+    if (!ui->card_open || ui->result || ui->closing) {
+        return;
+    }
+    if (kb_agent_snooze(ui->agent, ui->card.id, true) != 0) {
+        return;
+    }
+    ui->ignoring = true;
+    ui->lifting = false;
+    ui->holding = false;
+    ui->swiping = false;
+    anim_start(&ui->lift_anim, ui->now, LIFT_MS);
+    if (ui->page != KB_UI_INBOX) {
+        ui->unread++;
+    }
+    ui->dirty = true;
+}
+
+static void set_details(struct kb_ui *ui, bool on)
+{
+    if (ui->details != on) {
+        ui->details = on;
+        ui->details_scroll = 0;
+        anim_start(&ui->details_anim, ui->now, DETAILS_MS);
+        ui->dirty = true;
+    }
+}
+
 static void select_option(struct kb_ui *ui, uint8_t sel)
 {
     if (sel != ui->card_sel) {
@@ -480,8 +514,35 @@ static void sync_agent(struct kb_ui *ui)
         }
     }
 
+    /* Cards put off for later: keep their Inbox rows up to date. */
+    for (int i = 0; i < KB_UI_HISTORY; i++) {
+        struct kb_ui_history *h = &ui->history[i];
+        if (!h->used || h->outcome != 0 || h->kind == KB_AGENT_NOTIFY ||
+            (ui->card_open && h->id == ui->card.id)) {
+            continue;
+        }
+        const struct kb_agent_card *c = kb_agent_find(a, h->id);
+        if (!c) {
+            h->outcome = 3; /* answered on the computer */
+            ui->dirty = true;
+        } else if (c->state == KB_AGENT_STATE_EXPIRED) {
+            h->outcome = 4;
+            ui->dirty = true;
+        }
+    }
+
     if (!ui->card_open) {
-        const struct kb_agent_card *front = kb_agent_front(a);
+        const struct kb_agent_card *front = NULL;
+        if (ui->reopen) {
+            const struct kb_agent_card *c = kb_agent_find(a, ui->reopen_id);
+            if (c && c->state == KB_AGENT_STATE_WAITING && !c->snoozed) {
+                front = c;
+            }
+            ui->reopen = false;
+        }
+        if (!front) {
+            front = kb_agent_front(a);
+        }
         if (front) {
             ui->card = *front;
             ui->card_open = true;
@@ -500,8 +561,16 @@ static void sync_agent(struct kb_ui *ui)
             ui->swipe_anim.start = ui->nudge_anim.start = ui->now;
             ui->swipe_anim.dur = ui->nudge_anim.dur = 1;
             ui->toast_open = false;
+            ui->details = false;
+            ui->details_scroll = 0;
+            ui->details_anim.start = ui->lift_anim.start = ui->now;
+            ui->details_anim.dur = ui->lift_anim.dur = 1;
+            ui->lifting = ui->ignoring = false;
+            ui->lift_dy = ui->lift_from = 0;
             anim_start(&ui->card_anim, ui->now, CARD_IN_MS + 5 * STAGGER_MS + 200);
-            history_add(ui, front);
+            if (!history_find(ui, front->id)) {
+                history_add(ui, front);
+            }
             ui->dirty = true;
         }
     }
@@ -721,6 +790,13 @@ bool kb_ui_tick(struct kb_ui *ui, uint32_t now_ms)
         ui->dirty = true;
         sync_agent(ui); /* the next card, if any */
     }
+    if (ui->ignoring && !anim_running(&ui->lift_anim, now_ms)) {
+        ui->card_open = false;
+        ui->ignoring = false;
+        ui->lift_from = 0;
+        ui->dirty = true;
+        sync_agent(ui); /* the next card, if any */
+    }
     if (ui->toast_open && !anim_running(&ui->toast_anim, now_ms)) {
         ui->toast_open = false;
         ui->dirty = true;
@@ -764,6 +840,7 @@ bool kb_ui_tick(struct kb_ui *ui, uint32_t now_ms)
     animating |= ui->toast_open;
     animating |= anim_running(&ui->press_anim, now_ms);
     animating |= anim_running(&ui->swipe_anim, now_ms) || anim_running(&ui->nudge_anim, now_ms);
+    animating |= anim_running(&ui->details_anim, now_ms) || anim_running(&ui->lift_anim, now_ms);
     if (ui->page == KB_UI_LIGHTS && ui->set.effect != 0 && ui->set.effect != 5) {
         animating = true; /* the live preview */
     }
@@ -1382,6 +1459,8 @@ static void draw_inbox(const struct kb_ui *ui, struct kb_gfx *g, const struct pa
         ago(when, sizeof(when), ui->now - h->at_ms);
         if (h->outcome == 1 && h->kind == KB_AGENT_CHOICE) {
             snprintf(sub, sizeof(sub), "%s %c %s", h->answer, (char)KB_CHAR_U2022, when);
+        } else if (h->outcome == 0 && h->kind != KB_AGENT_NOTIFY) {
+            snprintf(sub, sizeof(sub), "Tap to answer");
         } else {
             snprintf(sub, sizeof(sub), "%s %c %s", kb_agent_source_name(h->source),
                      (char)KB_CHAR_U2022, when);
@@ -1449,6 +1528,8 @@ struct card_layout {
     int16_t body_y, body_h, body_lines, line_h;
     int16_t hint_y;
     int16_t track_y; /* the swipe track's top, 0 if none */
+    int16_t opts_top; /* the top of the answers: the content ends above it */
+    bool more;        /* a tap shows more than the card does */
     int16_t cx;      /* the question shifts with the paw */
     int16_t opt_x[KB_AGENT_MAX_OPTIONS], opt_y[KB_AGENT_MAX_OPTIONS];
     int16_t opt_w[KB_AGENT_MAX_OPTIONS], opt_h[KB_AGENT_MAX_OPTIONS];
@@ -1509,8 +1590,9 @@ static void card_layout(const struct kb_ui *ui, struct card_layout *L, int16_t s
         }
         top_of_opts = row;
     }
-    /* Only risky approvals carry a hint line (how to allow). */
-    bool hint = danger && c->kind == KB_AGENT_APPROVE;
+    L->opts_top = top_of_opts;
+    /* Risky approvals say how to allow; a card with only details says to tap. */
+    bool hint = (danger && c->kind == KB_AGENT_APPROVE) || (!c->body[0] && c->info[0]);
     L->hint_y = (int16_t)(top_of_opts - (hint ? 24 : 4));
     if (L->track_y) {
         L->cx = (int16_t)(thumb_dx(ui) / 4);
@@ -1526,6 +1608,7 @@ static void card_layout(const struct kb_ui *ui, struct card_layout *L, int16_t s
         fit = MIN(fit, 2);
     }
     L->body_lines = (int16_t)MIN(need, fit);
+    L->more = c->info[0] || need > L->body_lines;
     L->body_h = (int16_t)(L->body_lines ? L->body_lines * L->line_h + 16 : 0);
     /* Balance the question and its body in the space above the buttons. */
     int16_t block = (int16_t)(L->body_y - L->title_y + L->body_h);
@@ -1537,6 +1620,19 @@ static void card_layout(const struct kb_ui *ui, struct card_layout *L, int16_t s
     }
 }
 
+/* How far the card is lifted by a swipe up (0 or less). */
+static int lift_now(const struct kb_ui *ui)
+{
+    if (ui->lifting) {
+        return ui->lift_dy;
+    }
+    int t = progress(&ui->lift_anim, ui->now);
+    if (ui->ignoring) {
+        return lerp(ui->lift_from, -KB_UI_H - 8, ease_in(t));
+    }
+    return lerp(ui->lift_from, 0, ease_back(t));
+}
+
 static int16_t sheet_y_now(const struct kb_ui *ui)
 {
     uint32_t el = ui->now - ui->card_anim.start;
@@ -1546,7 +1642,7 @@ static int16_t sheet_y_now(const struct kb_ui *ui)
         int c = ease_in(progress(&ui->close_anim, ui->now));
         y = lerp(0, KB_UI_H + 4, c);
     }
-    return (int16_t)y;
+    return (int16_t)(y + lift_now(ui));
 }
 
 /* Card contents rise in one after another as the card arrives. */
@@ -1724,7 +1820,7 @@ static void draw_body(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
             uint32_t bgc = mono ? TERM_BG : p->surface2;
             for (int i = 0; i < 14; i++) {
                 kb_gfx_fill(g, (int16_t)(bx + 10), (int16_t)(L->body_y + L->body_h - 20 + i),
-                            (int16_t)(bw - 20), 1, bgc, (uint8_t)(i * 255 / 14));
+                            (int16_t)(bw - 20), 1, bgc, (uint8_t)(i * a / 14));
             }
         }
         int16_t track = (int16_t)(L->body_h - 16);
@@ -1733,6 +1829,153 @@ static void draw_body(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
                                (track - th) * ui->card_scroll / MAX(1, total - L->body_lines));
         kb_gfx_round_rect(g, (int16_t)(bx + bw - 7), ty, 3, th, 1, mono ? TERM_DIM : p->faint, a);
     }
+}
+
+/* The details view's scrolling area, between the back button and the answers. */
+static void details_area(const struct card_layout *L, int16_t *top, int16_t *bottom)
+{
+    *top = (int16_t)(L->sy + 56);
+    *bottom = (int16_t)((L->track_y ? L->track_y : L->opts_top) - 8);
+}
+
+/* How far the details have slid in over the question: 0 to 256. */
+static int details_prog(const struct kb_ui *ui)
+{
+    int t = ease_out(progress(&ui->details_anim, ui->now));
+    return ui->details ? t : 256 - t;
+}
+
+/* One "Label" and its value, wrapped. Returns the height used. */
+static int detail_fact(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y,
+                       const char *label, size_t label_len, const char *value, size_t value_len,
+                       uint8_t a)
+{
+    char buf[KB_AGENT_INFO_MAX];
+    int h = 0;
+    if (label_len) {
+        snprintf(buf, sizeof(buf), "%.*s", (int)label_len, label);
+        if (g) {
+            kb_gfx_text(g, &kb_font_caption, x, y, buf, SIZE_MAX, p->muted, a);
+        }
+        h += 18;
+    }
+    snprintf(buf, sizeof(buf), "%.*s", (int)value_len, value);
+    int lines = kb_gfx_wrap_count(&kb_font_body, buf, CW);
+    if (g) {
+        kb_gfx_text_wrapped(g, &kb_font_body, x, (int16_t)(y + h), buf, CW, 0, lines,
+                            kb_font_body.line, p->text, a);
+    }
+    return h + lines * kb_font_body.line + 10;
+}
+
+static void ago(char *buf, size_t size, uint32_t ms);
+
+/*
+ * The details behind a tap: the whole question and request, the agent's
+ * "Label: value" lines (why, the folder, the tool), and when it was asked.
+ * g NULL measures. Returns the height.
+ */
+static int details_content(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
+                           int16_t x, int16_t y, uint8_t a)
+{
+    const struct kb_agent_card *c = &ui->card;
+    int16_t y0 = y;
+    int tl = kb_gfx_wrap_count(&kb_font_title, c->title, CW);
+    if (g) {
+        kb_gfx_text_wrapped(g, &kb_font_title, x, y, c->title, CW, 0, tl, kb_font_title.line, p->text,
+                            a);
+    }
+    y = (int16_t)(y + tl * kb_font_title.line + 10);
+    if (c->body[0]) {
+        struct card_layout Lb;
+        memset(&Lb, 0, sizeof(Lb));
+        Lb.line_h = (int16_t)((c->flags & KB_AGENT_FLAG_MONO) ? 17 : kb_font_body.line);
+        Lb.body_lines = (int16_t)kb_gfx_wrap_count(body_font(c), c->body, body_width(c));
+        Lb.body_h = (int16_t)(Lb.body_lines * Lb.line_h + 16);
+        Lb.body_y = y;
+        Lb.cx = (int16_t)(x - M);
+        if (g) {
+            draw_body(ui, g, p, &Lb, a);
+        }
+        y = (int16_t)(y + Lb.body_h + 14);
+    }
+    /* The agent's lines: "Why: run the tests first" */
+    for (const char *s = c->info; *s;) {
+        const char *end = strchr(s, '\n');
+        size_t n = end ? (size_t)(end - s) : strlen(s);
+        const char *colon = NULL;
+        for (size_t i = 0; i + 1 < n && i < 20; i++) {
+            if (s[i] == ':' && s[i + 1] == ' ') {
+                colon = s + i;
+                break;
+            }
+        }
+        if (n) {
+            if (colon) {
+                y = (int16_t)(y + detail_fact(g, p, x, y, s, (size_t)(colon - s), colon + 2,
+                                              n - (size_t)(colon - s) - 2, a));
+            } else {
+                y = (int16_t)(y + detail_fact(g, p, x, y, "", 0, s, n, a));
+            }
+        }
+        s += n + (end ? 1 : 0);
+    }
+    if (c->detail[0]) {
+        y = (int16_t)(y + detail_fact(g, p, x, y, "Where", 5, c->detail, strlen(c->detail), a));
+    }
+    char when[24];
+    ago(when, sizeof(when), ui->now - c->shown_ms);
+    y = (int16_t)(y + detail_fact(g, p, x, y, "Asked", 5, when, strlen(when), a));
+    return y - y0;
+}
+
+static int details_max_scroll(const struct kb_ui *ui, const struct card_layout *L)
+{
+    int16_t top, bottom;
+    details_area(L, &top, &bottom);
+    return MAX(0, details_content(ui, NULL, NULL, M, 0, 0) - (bottom - top));
+}
+
+static void draw_details(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
+                         const struct card_layout *L, int16_t dx, uint8_t a)
+{
+    int16_t top, bottom;
+    details_area(L, &top, &bottom);
+    /* Back, in the header where the agent's name was */
+    int16_t by = (int16_t)(L->sy + 14);
+    bool pressed = ui->touching && ui->press_target == HIT(HIT_DETAILS_BACK, 0);
+    kb_gfx_round_rect(g, (int16_t)(M + dx), by, 96, 34, 17, pressed ? p->surface3 : p->surface2, a);
+    kb_gfx_image(g, &kb_icon_chev_l, (int16_t)(M + dx + 8), (int16_t)(by + 7), p->text, a);
+    kb_gfx_text(g, &kb_font_label, (int16_t)(M + dx + 32), text_mid(&kb_font_label, by, 34), "Back",
+                SIZE_MAX, p->text, a);
+
+    struct kb_rect old = g->clip;
+    int16_t cy0 = (int16_t)MAX(old.y, top), cy1 = (int16_t)MIN(old.y + old.h, bottom);
+    if (cy1 <= cy0) {
+        return;
+    }
+    kb_gfx_set_clip(g, old.x, cy0, old.w, (int16_t)(cy1 - cy0));
+    int h = details_content(ui, g, p, (int16_t)(M + dx), (int16_t)(top + 4 - ui->details_scroll), a);
+    /* Fades and a scroll bar when it doesn't all fit */
+    int view = bottom - top;
+    if (h > view) {
+        if (ui->details_scroll > 0) {
+            for (int i = 0; i < 12; i++) {
+                kb_gfx_fill(g, 0, (int16_t)(top + i), KB_UI_W, 1, p->surface,
+                            (uint8_t)((12 - i) * 255 / 12));
+            }
+        }
+        if (ui->details_scroll < h - view) {
+            for (int i = 0; i < 16; i++) {
+                kb_gfx_fill(g, 0, (int16_t)(bottom - 16 + i), KB_UI_W, 1, p->surface,
+                            (uint8_t)(i * 255 / 16));
+            }
+        }
+        int16_t th = (int16_t)MAX(16, view * view / h);
+        int16_t ty = (int16_t)(top + (view - th) * ui->details_scroll / MAX(1, h - view));
+        kb_gfx_round_rect(g, (int16_t)(KB_UI_W - 5 + dx), ty, 3, th, 1, p->faint, a);
+    }
+    g->clip = old;
 }
 
 /*
@@ -1834,6 +2077,123 @@ static void draw_stamp(const struct kb_ui *ui, struct kb_gfx *g, const struct pa
                 a);
 }
 
+/*
+ * Each agent's own dachshund (render_icons.mjs DOGS): the result art is one
+ * drawing per mood, its palette slots coloured per agent. The colours say
+ * who it is; what the dog does says what happened.
+ */
+enum { MOOD_HAPPY, MOOD_GRUMPY, MOOD_LETTER, MOOD_SLEEPY };
+#define DOG_PAL(coat, shade, tan, dark, bandana, dot, glasses, strap, lens)                     \
+    {0, 0xFF000000u | (coat), 0xFF000000u | (shade), 0xFF000000u | (tan), 0xFF000000u | (dark), \
+     0xFFFFFAF3u, 0xFFE8796Bu, 0xFFC9B79Cu, (bandana), (dot), (glasses), (strap), (lens), 0, 0, 0}
+#define SHOW(c) (0xFF000000u | (c))
+static const uint32_t dog_pal[KB_AGENT_SRC_COUNT][16] = {
+    [KB_AGENT_SRC_OTHER] = DOG_PAL(0x8A5A3B, 0x5C3822, 0xA8754F, 0x2A1A10, 0, 0, 0, 0, 0),
+    [KB_AGENT_SRC_CLAUDE] = DOG_PAL(0xC27A4A, 0x8E5432, 0xE3B585, 0x2A1A10, SHOW(0xFFFAF3),
+                                    SHOW(0xC4643A), 0, 0, 0),
+    [KB_AGENT_SRC_CODEX] = DOG_PAL(0x3B2A22, 0x22160F, 0xB9814F, 0x140D09, 0, 0, SHOW(0xE8D9C4), 0,
+                                   0),
+    [KB_AGENT_SRC_ANTIGRAVITY] = DOG_PAL(0xD4A565, 0xA5763F, 0xECD09E, 0x2A1A10, 0, 0, 0,
+                                         SHOW(0x3A2A1F), SHOW(0x9FD0E0)),
+};
+
+static void draw_dog(struct kb_gfx *g, uint8_t source, int mood, int16_t x, int16_t y, bool flip,
+                     uint8_t a)
+{
+    static const struct kb_image *const base[] = {&kb_icon_res_happy, &kb_icon_res_grumpy,
+                                                  &kb_icon_res_letter, &kb_icon_res_sleepy};
+    static const struct kb_image *const acc[] = {&kb_icon_res_happy_acc, &kb_icon_res_grumpy_acc,
+                                                 &kb_icon_res_letter_acc, &kb_icon_res_sleepy_acc};
+    const uint32_t *pal = dog_pal[source < KB_AGENT_SRC_COUNT ? source : 0];
+    kb_gfx_image_pal(g, base[mood], x, y, pal, flip, a);
+    kb_gfx_image_pal(g, acc[mood], x, y, pal, flip, a);
+}
+
+/*
+ * The result dog's behaviour, el ms into the result: Allowed hops for joy,
+ * Sent trots in with the letter, Denied turns its back and huffs, Timed out
+ * naps.
+ */
+static void draw_mood(struct kb_gfx *g, const struct palette *p, uint8_t source, int mood,
+                      int16_t top, uint32_t el)
+{
+    int in = (int)MIN(256u, el * 256u / 300u);
+    uint8_t a = (uint8_t)MIN(255, in * 2);
+    int16_t x = 120 - 56, y = top;
+    bool flip = false;
+    switch (mood) {
+    case MOOD_HAPPY: {
+        /* Two hops, then little sparks over its head */
+        int16_t hop = 0;
+        if (el < 760u) {
+            uint32_t ph = el % 380u;
+            int tri = (int)(ph < 190u ? ph : 380u - ph);
+            hop = (int16_t)(tri * 10 / 190);
+        }
+        y = (int16_t)(y - hop);
+        if (el > 260u) {
+            int sa = (int)MIN(255u, (el - 260u) * 255u / 200u);
+            int grow = (int)MIN(6u, (el - 260u) / 40u);
+            for (int i = 0; i < 3; i++) {
+                static const int16_t ang[3][2] = {{-10, -12}, {0, -16}, {10, -12}};
+                int16_t sx = (int16_t)(120 + 30 + ang[i][0] * 2), sy0 = (int16_t)(top + 4);
+                kb_gfx_line(g, (sx + ang[i][0] * (4 + grow) / 16) * 16, (sy0 + ang[i][1] * (4 + grow) / 16) * 16,
+                            (sx + ang[i][0] * (10 + grow) / 16) * 16, (sy0 + ang[i][1] * (10 + grow) / 16) * 16,
+                            2, p->ochre, (uint8_t)sa);
+            }
+        }
+        break;
+    }
+    case MOOD_LETTER: {
+        /* Trots in from the left with the letter, with motion lines behind */
+        int t = ease_out(in);
+        x = (int16_t)(x - 28 * (256 - t) / 256);
+        y = (int16_t)(y - (int)((el / 110u) % 2u));
+        if (el < 700u) {
+            uint8_t la = (uint8_t)(200 - MIN(200u, el * 200u / 700u));
+            for (int i = 0; i < 3; i++) {
+                int16_t ly = (int16_t)(top + 26 + i * 8);
+                kb_gfx_line(g, (x + 2 - 14 - i * 3) * 16, ly * 16, (x + 6) * 16, ly * 16, 2, p->faint,
+                            la);
+            }
+        }
+        break;
+    }
+    case MOOD_GRUMPY:
+        /* Shakes its head, turns its back, then a huff */
+        flip = el > 420u;
+        if (el > 200u && el < 420u) {
+            x = (int16_t)(x + (((el - 200u) / 55u) % 2u ? 2 : -2));
+        }
+        if (el > 560u && el < 1150u) {
+            int k = (int)((el - 560u) * 256u / 590u);
+            uint8_t ha = (uint8_t)(k < 128 ? k * 2 : (256 - k) * 2);
+            /* Flipped, the nose is on the left */
+            for (int i = 0; i < 3; i++) {
+                int16_t hx = (int16_t)(x + 8 - k * 10 / 256), hy = (int16_t)(top + 26 + (i - 1) * 6);
+                kb_gfx_line(g, (hx - 6) * 16, (hy + (i - 1) * 3) * 16, hx * 16, hy * 16, 2,
+                            p->faint, ha);
+            }
+        }
+        break;
+    default: { /* MOOD_SLEEPY: breathing, and z's drifting up */
+        y = (int16_t)(y + (int)((el / 600u) % 2u));
+        for (int i = 0; i < 2; i++) {
+            uint32_t t0 = 250u + (uint32_t)i * 350u;
+            if (el > t0) {
+                uint32_t k = MIN(700u, el - t0);
+                int16_t zx = (int16_t)(120 + 40 + i * 9 + (int)k / 70), zy = (int16_t)(top + 16 - (int)k / 30 - i * 8);
+                uint8_t za = (uint8_t)(k < 350u ? k * 255u / 350u : (700u - k) * 255u / 350u + 60u);
+                kb_gfx_text(g, i ? &kb_font_label : &kb_font_caption, zx, zy, "z", SIZE_MAX, p->muted,
+                            za);
+            }
+        }
+        break;
+    }
+    }
+    draw_dog(g, source, mood, x, y, flip, a);
+}
+
 static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
                         int16_t sy)
 {
@@ -1843,7 +2203,8 @@ static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct p
     int e = (int)MIN(256u, el * 256u / 160u); /* tint in over 160 ms */
     uint32_t col;
     const struct kb_image *ic;
-    const struct kb_image *art = NULL; /* a dachshund that shows the outcome */
+    const struct kb_image *art = NULL; /* the agent's dachshund, acting out the outcome */
+    int mood = MOOD_HAPPY;
     const char *word;
     char sub[64];
     const char *agent = kb_agent_source_name(c->source);
@@ -1852,6 +2213,7 @@ static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct p
         col = p->sage;
         ic = &kb_icon_check;
         art = c->kind == KB_AGENT_CHOICE ? &kb_icon_res_letter : &kb_icon_res_happy;
+        mood = c->kind == KB_AGENT_CHOICE ? MOOD_LETTER : MOOD_HAPPY;
         if (c->kind == KB_AGENT_CHOICE) {
             word = "Sent";
             snprintf(sub, sizeof(sub), "%s", c->options[ui->result_choice]);
@@ -1867,6 +2229,7 @@ static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct p
         col = p->danger;
         ic = &kb_icon_cross;
         art = &kb_icon_res_grumpy;
+        mood = MOOD_GRUMPY;
         word = "Denied";
         snprintf(sub, sizeof(sub), "%s won't do it", agent);
         break;
@@ -1880,6 +2243,7 @@ static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct p
         col = p->ochre;
         ic = &kb_icon_clock;
         art = &kb_icon_res_sleepy;
+        mood = MOOD_SLEEPY;
         word = "Timed out";
         snprintf(sub, sizeof(sub), "Answer it on your computer");
         break;
@@ -1903,16 +2267,12 @@ static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct p
         /* The dog on a soft disc, hopping in; a small badge names the outcome. */
         int16_t dr = (int16_t)(54 * pop / 256);
         if (dr > 0) {
-            kb_gfx_circle(g, 120, cy, dr, kb_gfx_mix(tint, col, 60), 255);
+            /* Lighter in Den, so a dark coat still reads */
+            uint32_t disc = p == &den ? kb_gfx_mix(kb_gfx_mix(tint, col, 60), 0xF3EADC, 90)
+                                      : kb_gfx_mix(tint, col, 60);
+            kb_gfx_circle(g, 120, cy, dr, disc, 255);
         }
-        int in = (int)MIN(256u, el * 256u / 300u);
-        int16_t hop = (int16_t)(18 * (256 - ease_back(in)) / 256);
-        int16_t wag = 0;
-        if (ui->result == 1 && el > 340u && el < 940u) {
-            wag = (int16_t)(((el - 340u) / 120u) % 2u ? 2 : -2);
-        }
-        kb_gfx_image(g, art, (int16_t)(120 - art->w / 2 + wag), (int16_t)(cy - 34 + hop), 0,
-                     (uint8_t)MIN(255, in * 2));
+        draw_mood(g, p, c->source, mood, (int16_t)(cy - 34), el);
         if (pop > 150) {
             int16_t bx = 120 + 40, by = (int16_t)(cy + 30);
             kb_gfx_circle(g, bx, by, 17, tint, 255);
@@ -1953,10 +2313,32 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
     bool danger = c->flags & KB_AGENT_FLAG_DANGER;
     uint32_t agent_c = source_colour(p, c->source);
 
-    kb_gfx_fill(g, 0, 0, KB_UI_W, sy, p->scrim, (uint8_t)(open * 150 / 256));
-    kb_gfx_shadow(g, 0, sy, KB_UI_W, KB_UI_H, 20, 10, 0x000000, 70);
-    kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, (int16_t)(KB_UI_H - sy + 30), (int16_t)(sy > 0 ? 20 : 0),
-                          p->surface, 255);
+    if (sy > 0) {
+        kb_gfx_fill(g, 0, 0, KB_UI_W, sy, p->scrim, (uint8_t)(open * 150 / 256));
+    }
+    if (sy < 0) {
+        /* Lifted by a swipe up: the page shows below, with where the card is going. */
+        int lift = -sy;
+        int16_t bottom = (int16_t)(sy + KB_UI_H);
+        kb_gfx_fill(g, 0, bottom, KB_UI_W, (int16_t)lift, p->scrim, 90);
+        int k = MIN(256, lift * 256 / LIFT_GO);
+        const char *msg = lift >= LIFT_GO ? "Let go: back to the Inbox" : "Later: back to the Inbox";
+        int16_t tw = kb_gfx_text_width(&kb_font_label, msg, SIZE_MAX);
+        int16_t pw = (int16_t)(tw + 50), px = (int16_t)(120 - pw / 2);
+        int16_t py = (int16_t)(bottom + MAX(10, lift / 2 - 20));
+        uint8_t pa = (uint8_t)MIN(255, k);
+        kb_gfx_round_rect(g, px, py, pw, 40, 20, lift >= LIFT_GO ? p->accent : p->surface, pa);
+        uint32_t ink = lift >= LIFT_GO ? p->on_accent : p->text;
+        kb_gfx_image(g, &kb_icon_inbox, (int16_t)(px + 14), (int16_t)(py + 8), ink, pa);
+        kb_gfx_text(g, &kb_font_label, (int16_t)(px + 42), text_mid(&kb_font_label, py, 40), msg,
+                    SIZE_MAX, ink, pa);
+        kb_gfx_shadow(g, 0, sy, KB_UI_W, KB_UI_H, 20, 10, 0x000000, 70);
+        kb_gfx_round_rect(g, 0, sy, KB_UI_W, KB_UI_H, 20, p->surface, 255);
+    } else {
+        kb_gfx_shadow(g, 0, sy, KB_UI_W, KB_UI_H, 20, 10, 0x000000, 70);
+        kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, (int16_t)(KB_UI_H - sy + 30),
+                              (int16_t)(sy > 0 ? 20 : 0), p->surface, 255);
+    }
     if (danger) { /* a red edge says "careful" before anything is read */
         kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, 6, 0, p->danger, 255);
     }
@@ -1981,11 +2363,15 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
     /* Header: who is asking, and the seconds left */
     stagger(ui, 0, &dy, &a);
     int16_t hy = (int16_t)(sy + dy);
-    draw_badge(g, p, c->source, M + 20, (int16_t)(hy + 32), 20, a);
-    kb_gfx_text(g, &kb_font_label, 60, (int16_t)(hy + 10), kb_agent_source_name(c->source),
-                SIZE_MAX, p->text, a);
-    if (c->detail[0]) {
-        kb_gfx_text_fit(g, &kb_font_caption, 60, (int16_t)(hy + 33), c->detail, 112, p->muted, a);
+    {
+        uint8_t ha = (uint8_t)(a * (256 - details_prog(ui)) / 256); /* Back takes its place */
+        draw_badge(g, p, c->source, M + 20, (int16_t)(hy + 32), 20, ha);
+        kb_gfx_text(g, &kb_font_label, 60, (int16_t)(hy + 10), kb_agent_source_name(c->source),
+                    SIZE_MAX, p->text, ha);
+        if (c->detail[0]) {
+            kb_gfx_text_fit(g, &kb_font_caption, 60, (int16_t)(hy + 33), c->detail, 112, p->muted,
+                            ha);
+        }
     }
     char s[16];
     snprintf(s, sizeof(s), "%ds", MIN(secs, 999));
@@ -1999,8 +2385,16 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
                 warn, wa);
     kb_gfx_image(g, &kb_icon_clock, (int16_t)(KB_UI_W - M - sw - 20), (int16_t)(hy + 14), warn, wa);
 
-    if (danger) {
+    /* How far the details have slid in over the question (0 to 256). */
+    int dprog = details_prog(ui);
+    int keep = 256 - dprog; /* the question fades as the details come in */
+    if (dprog > 0) {
+        draw_details(ui, g, p, &L, (int16_t)((256 - dprog) * 48 / 256), (uint8_t)MIN(255, dprog));
+    }
+
+    if (danger && keep > 0) {
         stagger(ui, 1, &dy, &a);
+        a = (uint8_t)(a * keep / 256);
         int16_t by = (int16_t)(L.banner_y + dy);
         int16_t bx = (int16_t)(M + L.cx);
         kb_gfx_round_rect(g, bx, by, CW, 28, 10, p->danger_soft, a);
@@ -2012,6 +2406,7 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
 
     /* The question */
     stagger(ui, 1 + danger, &dy, &a);
+    a = (uint8_t)(a * keep / 256);
     kb_gfx_text_wrapped(g, &kb_font_title, (int16_t)(M + L.cx), (int16_t)(L.title_y + dy), c->title,
                         CW, 0,
                         L.title_lines, kb_font_title.line, p->text, a);
@@ -2019,13 +2414,27 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
     /* Body */
     if (L.body_h > 0) {
         stagger(ui, 2 + danger, &dy, &a);
+        a = (uint8_t)(a * keep / 256);
         struct card_layout Lb = L;
         Lb.body_y = (int16_t)(L.body_y + dy);
         draw_body(ui, g, p, &Lb, a);
+        if (L.more && a) { /* a tap shows the rest */
+            int16_t mx = (int16_t)(M + L.cx + CW - 70), my = (int16_t)(Lb.body_y + L.body_h - 30);
+            kb_gfx_round_rect(g, mx, my, 62, 24, 12, p->surface, a);
+            kb_gfx_round_outline(g, mx, my, 62, 24, 12, 1, p->border, a);
+            kb_gfx_text(g, &kb_font_caption, (int16_t)(mx + 10), (int16_t)(my + 3), "More",
+                        SIZE_MAX, p->text, a);
+            kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(mx + 40), (int16_t)(my + 2), p->muted, a);
+        }
     }
 
-    /* Hint for the knob */
+    /* The hint line */
     stagger(ui, 3 + danger, &dy, &a);
+    a = (uint8_t)(a * keep / 256);
+    if (!(danger && c->kind == KB_AGENT_APPROVE) && !c->body[0] && c->info[0]) {
+        kb_gfx_text_center(g, &kb_font_caption, 120, (int16_t)(L.hint_y + dy), "Tap for details",
+                           p->muted, a);
+    }
     if (danger && c->kind == KB_AGENT_APPROVE) { /* say how a risky request is allowed */
         const char *hint = (int32_t)(ui->armed_until - ui->now) > 0
                                ? "Press OK again to allow"
@@ -2043,8 +2452,12 @@ static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
             continue;
         }
         bool pressed = ui->touching && ui->press_target == HIT(HIT_CARD_OPT, i);
-        option_button(ui, g, p, i, L.opt_x[i], (int16_t)(L.opt_y[i] + dy), L.opt_w[i], L.opt_h[i],
-                      pressed, a);
+        /* Extra buttons make room for the details (the track stays) */
+        uint8_t oa = L.track_y ? (uint8_t)(a * keep / 256) : a;
+        if (oa) {
+            option_button(ui, g, p, i, L.opt_x[i], (int16_t)(L.opt_y[i] + dy), L.opt_w[i],
+                          L.opt_h[i], pressed, oa);
+        }
     }
     bool on_track = L.track_y && (ui->card_sel == 0 || option_is_deny(c, ui->card_sel));
     if (c->option_count && !ui->result && a > 200 && ui->card_knob && !on_track) {
@@ -2126,7 +2539,7 @@ void kb_ui_draw(const struct kb_ui *ui, struct kb_gfx *g)
     }
 
     /* A full-screen card hides the pages; skip drawing them once it's up. */
-    bool covered = ui->card_open && sheet_y_now(ui) <= 0;
+    bool covered = ui->card_open && sheet_y_now(ui) == 0;
     if (!covered) {
         kb_gfx_set_clip(g, 0, STRIP_H, KB_UI_W, TAB_Y - STRIP_H);
         int t = progress(&ui->page_anim, ui->now);
@@ -2313,7 +2726,9 @@ void kb_ui_key(struct kb_ui *ui, uint8_t key, uint32_t now_ms)
             }
             break;
         case KB_UI_KEY_BACK:
-            if (ui->card.kind == KB_AGENT_APPROVE && ui->card.option_count > 1) {
+            if (ui->details) {
+                set_details(ui, false);
+            } else if (ui->card.kind == KB_AGENT_APPROVE && ui->card.option_count > 1) {
                 answer(ui, (uint8_t)(ui->card.option_count - 1));
             } else {
                 send_back(ui);
@@ -2374,7 +2789,7 @@ static int16_t hit_test(const struct kb_ui *ui, int16_t x, int16_t y)
             return HIT(HIT_SWIPE, 0);
         }
         for (uint8_t i = 0; i < ui->card.option_count; i++) {
-            if (L.track_y && (i == 0 || option_is_deny(&ui->card, i))) {
+            if (L.track_y && (i == 0 || option_is_deny(&ui->card, i) || ui->details)) {
                 continue;
             }
             if (inside(x, y, (int16_t)(L.opt_x[i] - 2), (int16_t)(L.opt_y[i] - 3),
@@ -2382,7 +2797,17 @@ static int16_t hit_test(const struct kb_ui *ui, int16_t x, int16_t y)
                 return HIT(HIT_CARD_OPT, i);
             }
         }
-        if (L.body_h && inside(x, y, M, L.body_y, CW, L.body_h)) {
+        if (ui->details) {
+            int16_t top, bottom;
+            details_area(&L, &top, &bottom);
+            if (inside(x, y, 0, (int16_t)(L.sy + 4), 130, 52)) {
+                return HIT(HIT_DETAILS_BACK, 0);
+            }
+            if (y >= top && y < bottom) {
+                return HIT(HIT_CARD_BODY, 0);
+            }
+        } else if (y >= L.sy + 54 && y < L.opts_top - 4) {
+            /* The question and its body: tap for details, swipe up for later */
             return HIT(HIT_CARD_BODY, 0);
         }
         return HIT(HIT_NONE, 0);
@@ -2478,6 +2903,12 @@ static void tap(struct kb_ui *ui, int16_t target, uint32_t now)
         select_option(ui, (uint8_t)i);
         answer(ui, (uint8_t)i);
         break;
+    case HIT_CARD_BODY:
+        if (!ui->details) {
+            set_details(ui, true);
+        }
+        break;
+    case HIT_DETAILS_BACK: set_details(ui, false); break;
     case HIT_HOME_LIGHTS: kb_ui_show_page(ui, KB_UI_LIGHTS, now); break;
     case HIT_EFFECT_PREV: step_light(ui, 0, -1); set_focus(ui, KB_UI_LIGHTS, 0); break;
     case HIT_EFFECT_NEXT: step_light(ui, 0, 1); set_focus(ui, KB_UI_LIGHTS, 0); break;
@@ -2516,7 +2947,19 @@ static void tap(struct kb_ui *ui, int16_t target, uint32_t now)
         ui->toast_open = false;
         kb_ui_show_page(ui, KB_UI_INBOX, now);
         break;
-    case HIT_INBOX_ROW: set_focus(ui, KB_UI_INBOX, (uint8_t)i); ui->dirty = true; break;
+    case HIT_INBOX_ROW: {
+        set_focus(ui, KB_UI_INBOX, (uint8_t)i);
+        /* A request put off for later opens again. */
+        const struct kb_ui_history *h = &ui->history[i];
+        if (h->used && h->outcome == 0 && h->kind != KB_AGENT_NOTIFY &&
+            kb_agent_snooze(ui->agent, h->id, false) == 0) {
+            ui->reopen = true;
+            ui->reopen_id = h->id;
+            sync_agent(ui);
+        }
+        ui->dirty = true;
+        break;
+    }
     default: break;
     }
 }
@@ -2551,7 +2994,6 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
         return;
     }
     if (down) {
-        int16_t dy = (int16_t)(y - ui->touch_y);
         if (HIT_KIND(ui->press_target) == HIT_SLIDER) {
             slider_set(ui, HIT_INDEX(ui->press_target), x);
         } else if (HIT_KIND(ui->press_target) == HIT_SWIPE && ui->card_open && !ui->result) {
@@ -2574,16 +3016,28 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
                 }
                 ui->dirty = true;
             }
-        } else if (HIT_KIND(ui->press_target) == HIT_CARD_BODY) {
-            struct card_layout L;
-            card_layout(ui, &L, sheet_y_now(ui));
-            if (dy <= -L.line_h || dy >= L.line_h) {
-                int total = kb_gfx_wrap_count(body_font(&ui->card), ui->card.body,
-                                              body_width(&ui->card));
-                int sc = ui->card_scroll + (dy < 0 ? 1 : -1);
-                ui->card_scroll = (int16_t)CLAMP(sc, 0, MAX(0, total - L.body_lines));
-                ui->touch_y = y;
-                ui->dirty = true;
+        } else if (HIT_KIND(ui->press_target) == HIT_CARD_BODY && ui->card_open && !ui->result) {
+            int ddy = y - ui->touch_y0, ddx = x - ui->touch_x0;
+            if (ui->details) { /* the details scroll */
+                if (!ui->scrolling && (ddy > 8 || ddy < -8)) {
+                    ui->scrolling = true;
+                    ui->details_scroll0 = ui->details_scroll;
+                }
+                if (ui->scrolling) {
+                    struct card_layout L;
+                    card_layout(ui, &L, sheet_y_now(ui));
+                    ui->details_scroll = (int16_t)CLAMP(ui->details_scroll0 - ddy, 0,
+                                                        details_max_scroll(ui, &L));
+                    ui->dirty = true;
+                }
+            } else {
+                if (!ui->lifting && ddy < -10 && ddy * ddy > ddx * ddx) {
+                    ui->lifting = true;
+                }
+                if (ui->lifting) {
+                    ui->lift_dy = (int16_t)MIN(0, ddy);
+                    ui->dirty = true;
+                }
             }
         } else if (list_page) {
             int ddy = y - ui->touch_y0, ddx = x - ui->touch_x0;
@@ -2607,6 +3061,20 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
     int16_t mdx = (int16_t)(x - ui->touch_x0), mdy = (int16_t)(y - ui->touch_y0);
     int16_t target = ui->press_target;
     ui->press_target = -1;
+    if (HIT_KIND(target) == HIT_CARD_BODY && ui->card_open && !ui->result && ui->lifting) {
+        ui->lifting = false;
+        ui->dirty = true;
+        if (ui->lift_dy <= -LIFT_GO) {
+            ui->lift_from = ui->lift_dy;
+            ui->lift_dy = 0;
+            ignore_card(ui);
+        } else { /* not far enough: back down */
+            ui->lift_from = ui->lift_dy;
+            ui->lift_dy = 0;
+            anim_start(&ui->lift_anim, now_ms, LIFT_MS);
+        }
+        return;
+    }
     if (HIT_KIND(target) == HIT_SWIPE && ui->card_open && !ui->result) {
         ui->dirty = true;
         if (!ui->swiping) { /* a tap: the paw wiggles to show it slides */
