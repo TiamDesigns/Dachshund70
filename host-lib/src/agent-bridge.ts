@@ -71,6 +71,28 @@ function detail(cwd: unknown, tool: string): string {
   return project && tool ? `${project} • ${tool}` : project || tool;
 }
 
+/** A home folder as ~, so the path fits the screen. */
+export function shortPath(path: string): string {
+  return path.replace(/^(\/Users\/[^/]+|\/home\/[^/]+|[A-Za-z]:\\Users\\[^\\]+)(?=$|[\\/])/, "~");
+}
+
+/** Why the agent wants it: the reason fields the agents' tool calls carry. */
+function reasonOf(input: Json): string {
+  return str(input.description ?? input.justification ?? input.explanation ?? input.Explanation ?? input.reason);
+}
+
+/** The details behind a tap on the card: "Label: value" lines. */
+export function infoLines(fields: [string, string][]): string {
+  return fields
+    .filter(([, v]) => v.trim())
+    .map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, " ").trim()}`)
+    .join("\n");
+}
+
+function toolInfo(input: Json, cwd: unknown, tool: string, extra: [string, string][] = []): string {
+  return infoLines([["Why", reasonOf(input)], ...extra, ["Folder", shortPath(str(cwd))], ["Tool", tool]]);
+}
+
 function commandText(v: unknown): string {
   if (Array.isArray(v)) return v.map(str).join(" ");
   return str(v);
@@ -189,6 +211,7 @@ export function claudePlan(event: string, input: Json, options: BridgeOptions = 
           title: "Start on this plan?",
           detail: detail(cwd, "plan"),
           body: str(toolInput.plan),
+          info: infoLines([["Folder", shortPath(str(cwd))], ["Mode", str(input.permission_mode)]]),
           code: false,
           danger: false,
           suggestions: [],
@@ -201,6 +224,7 @@ export function claudePlan(event: string, input: Json, options: BridgeOptions = 
         title: d.title,
         detail: detail(cwd, d.label),
         body: d.body,
+        info: toolInfo(toolInput, cwd, tool, [["Mode", str(input.permission_mode)]]),
         code: d.code,
         danger: d.danger,
         suggestions,
@@ -230,6 +254,7 @@ function approvePlan(
     title: string;
     detail: string;
     body: string;
+    info: string;
     code: boolean;
     danger: boolean;
     suggestions: unknown[];
@@ -246,6 +271,7 @@ function approvePlan(
         title: c.title,
         detail: c.detail,
         body: c.body,
+        info: c.info,
         code: c.code,
         danger: c.danger,
         options,
@@ -275,11 +301,13 @@ export function codexPlan(event: string, input: Json, options: BridgeOptions = {
   const cwd = input.cwd;
   switch (event) {
     case "PermissionRequest": {
-      const d = describeTool(str(input.tool_name) || "shell", obj(input.tool_input ?? input.input));
+      const toolInput = obj(input.tool_input ?? input.input);
+      const d = describeTool(str(input.tool_name) || "shell", toolInput);
       return approvePlan("codex", "PermissionRequest", {
         title: d.title,
         detail: detail(cwd, d.label),
         body: d.body,
+        info: toolInfo(toolInput, cwd, str(input.tool_name) || "shell"),
         code: d.code,
         danger: d.danger,
         // Codex hooks can't add rules: no Always allow.
@@ -303,6 +331,7 @@ export function antigravityPlan(event: string, input: Json, options: BridgeOptio
     case "PreToolUse": {
       const call = obj(input.toolCall);
       const d = describeTool(str(call.name), obj(call.args));
+      const info = toolInfo(obj(call.args), cwd, str(call.name));
       const opts = ["Allow", "Deny"];
       return {
         cards: [
@@ -312,6 +341,7 @@ export function antigravityPlan(event: string, input: Json, options: BridgeOptio
             title: d.title,
             detail: detail(cwd, d.label),
             body: d.body,
+            info,
             code: d.code,
             danger: d.danger,
             options: opts,

@@ -83,6 +83,10 @@ int kb_agent_text(struct kb_agent *a, uint16_t id, uint8_t field, uint16_t offse
         dst = c->body;
         size = sizeof(c->body);
         break;
+    case KB_AGENT_FIELD_INFO:
+        dst = c->info;
+        size = sizeof(c->info);
+        break;
     default:
         if (field < KB_AGENT_FIELD_OPTION0 ||
             field - KB_AGENT_FIELD_OPTION0 >= c->option_count) {
@@ -237,7 +241,7 @@ const struct kb_agent_card *kb_agent_front(const struct kb_agent *a)
     for (size_t i = 0; i < KB_AGENT_MAX_CARDS; i++) {
         const struct kb_agent_card *c = &a->cards[i];
         if (c->used && c->state == KB_AGENT_STATE_WAITING && c->kind != KB_AGENT_NOTIFY &&
-            (!best || (int32_t)(c->shown_ms - best->shown_ms) < 0)) {
+            !c->snoozed && (!best || (int32_t)(c->shown_ms - best->shown_ms) < 0)) {
             best = c;
         }
     }
@@ -315,4 +319,27 @@ const char *kb_agent_source_name(uint8_t source)
     case KB_AGENT_SRC_ANTIGRAVITY: return "Antigravity";
     default: return "Agent";
     }
+}
+
+int kb_agent_snooze(struct kb_agent *a, uint16_t id, bool snoozed)
+{
+    struct kb_agent_card *c = waiting(a, id);
+    if (!c || c->kind == KB_AGENT_NOTIFY) {
+        return -ENOENT;
+    }
+    if (c->snoozed != snoozed) {
+        c->snoozed = snoozed;
+        a->generation++;
+    }
+    return 0;
+}
+
+const struct kb_agent_card *kb_agent_find(const struct kb_agent *a, uint16_t id)
+{
+    for (size_t i = 0; i < KB_AGENT_MAX_CARDS; i++) {
+        if (a->cards[i].used && a->cards[i].id == id) {
+            return &a->cards[i];
+        }
+    }
+    return NULL;
 }

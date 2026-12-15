@@ -68,6 +68,7 @@ capabilities:
   - {name: dongle, bit: 12, doc: "the 2.4 GHz dongle output (get_dongle, pair_dongle, set_output 3)"}
   - {name: feature_switches, bit: 13, doc: "the options entry's off field (switch tap-hold, tap dance and combos off)"}
   - {name: agent_cards, bit: 14, doc: "AI agent cards on the screen (agent_begin and friends)"}
+  - {name: agent_details, bit: 15, doc: "agent_text field 7: the details a tap on a card shows"}
 
 # Advanced-key tables (kb/features.h), read and written one entry at a time
 # with get_feature and set_feature. Each entry is `size` bytes in the layout
@@ -415,10 +416,10 @@ commands:
 
   - name: agent_text
     id: 0x72
-    doc: "Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded."
+    doc: "Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23, details 255); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded."
     request:
       - {name: id, type: u16}
-      - {name: field, type: u8, doc: "0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3"}
+      - {name: field, type: u8, doc: "0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3, 7 details behind a tap ('Label: value' lines; only with the agent_details capability)"}
       - {name: offset, type: u16}
       - {name: data, type: "u8[]", max: 55}
     response: []

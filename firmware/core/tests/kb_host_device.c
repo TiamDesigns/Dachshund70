@@ -265,7 +265,8 @@ int main(void)
                         KB_PROTO_CAP_ADVANCED_KEYS | KB_PROTO_CAP_MACROS | KB_PROTO_CAP_ENCODERS |
                         KB_PROTO_CAP_SETTINGS | KB_PROTO_CAP_INDICATORS | KB_PROTO_CAP_BLUETOOTH |
                         KB_PROTO_CAP_BATTERY | KB_PROTO_CAP_TIMING | KB_PROTO_CAP_DONGLE |
-                        KB_PROTO_CAP_FEATURE_SWITCHES | KB_PROTO_CAP_AGENT_CARDS,
+                        KB_PROTO_CAP_FEATURE_SWITCHES | KB_PROTO_CAP_AGENT_CARDS |
+                        KB_PROTO_CAP_AGENT_DETAILS,
         .agent = &agent,
         .encoders = 1,
         .ble_profiles = BLE_PROFILES,

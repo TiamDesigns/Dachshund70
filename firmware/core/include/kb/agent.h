@@ -27,6 +27,7 @@
 #define KB_AGENT_DETAIL_MAX 48
 #define KB_AGENT_BODY_MAX   384
 #define KB_AGENT_OPTION_MAX 24
+#define KB_AGENT_INFO_MAX   256
 
 #define KB_AGENT_TIMEOUT_DEFAULT_S 60u
 #define KB_AGENT_TIMEOUT_MAX_S     600u
@@ -53,6 +54,7 @@ enum kb_agent_field {
     KB_AGENT_FIELD_DETAIL = 1, /* one line under the source: project, tool */
     KB_AGENT_FIELD_BODY = 2,   /* the command, file or question; wrapped and scrollable */
     KB_AGENT_FIELD_OPTION0 = 3, /* options 0-3 are fields 3-6 */
+    KB_AGENT_FIELD_INFO = 7,    /* details behind a tap: "Label: value" lines */
 };
 
 /* Card flags */
@@ -81,10 +83,12 @@ struct kb_agent_card {
     uint32_t shown_ms;
     uint32_t deadline_ms;
     uint32_t done_ms;
+    bool snoozed; /* the user put it back in the Inbox for later; still waiting */
     char title[KB_AGENT_TITLE_MAX];
     char detail[KB_AGENT_DETAIL_MAX];
     char body[KB_AGENT_BODY_MAX];
     char options[KB_AGENT_MAX_OPTIONS][KB_AGENT_OPTION_MAX];
+    char info[KB_AGENT_INFO_MAX];
 };
 
 struct kb_agent {
@@ -131,7 +135,7 @@ void kb_agent_tick(struct kb_agent *a, uint32_t now_ms);
 /* Switch cards on or off; off clears every card. */
 void kb_agent_set_enabled(struct kb_agent *a, bool enabled);
 
-/* The oldest unanswered approval or question, or NULL. */
+/* The oldest unanswered approval or question not put off for later, or NULL. */
 const struct kb_agent_card *kb_agent_front(const struct kb_agent *a);
 /* The newest notification still on the screen, or NULL. */
 const struct kb_agent_card *kb_agent_newest_notify(const struct kb_agent *a);
@@ -141,6 +145,13 @@ uint8_t kb_agent_pending(const struct kb_agent *a);
 int kb_agent_answer(struct kb_agent *a, uint16_t id, uint8_t choice, uint32_t now_ms);
 /* The user sent the card back to the computer. */
 int kb_agent_dismiss(struct kb_agent *a, uint16_t id, uint32_t now_ms);
+/*
+ * Put a waiting approval or question off for later (it stays in the Inbox
+ * and keeps its deadline), or bring it back. -ENOENT if not waiting.
+ */
+int kb_agent_snooze(struct kb_agent *a, uint16_t id, bool snoozed);
+/* A card by id, or NULL. */
+const struct kb_agent_card *kb_agent_find(const struct kb_agent *a, uint16_t id);
 
 const char *kb_agent_source_name(uint8_t source);
 

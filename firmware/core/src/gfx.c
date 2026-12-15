@@ -336,6 +336,30 @@ void kb_gfx_image(struct kb_gfx *g, const struct kb_image *img, int16_t x, int16
     }
 }
 
+void kb_gfx_image_pal(struct kb_gfx *g, const struct kb_image *img, int16_t x, int16_t y,
+                      const uint32_t pal[16], bool flip, uint8_t alpha)
+{
+    int x0 = x, y0 = y, x1 = x + img->w, y1 = y + img->h;
+    if (alpha == 0 || !img->idx || !clip_rect(g, &x0, &y0, &x1, &y1)) {
+        return;
+    }
+    for (int yy = y0; yy < y1; yy++) {
+        uint16_t *p = px(g, x0, yy);
+        for (int xx = x0; xx < x1; xx++, p++) {
+            int ix = flip ? img->w - 1 - (xx - x) : xx - x, iy = yy - y;
+            unsigned a = nib(img->alpha, img->w, ix, iy) * 17u;
+            if (a == 0) {
+                continue;
+            }
+            uint32_t c = pal[nib(img->idx, img->w, ix, iy)];
+            a = a * (c >> 24) / 255u * alpha / 255u;
+            if (a) {
+                blend(p, c & 0xFFFFFFu, a);
+            }
+        }
+    }
+}
+
 static const struct kb_glyph *glyph(const struct kb_font *f, unsigned char ch)
 {
     if (ch < f->first || ch > f->last) {

@@ -159,6 +159,18 @@ struct kb_ui {
     bool swipe_done;               /* answered: the thumb eases to its end */
     struct kb_ui_anim swipe_anim;  /* spring back, or to the end */
     struct kb_ui_anim nudge_anim;  /* a tap on the track: show that it slides */
+    /* A tap on the card shows its details; swiping it up puts it off for later. */
+    bool details;
+    struct kb_ui_anim details_anim; /* sliding in or out */
+    int16_t details_scroll;         /* px */
+    int16_t details_scroll0;        /* the scroll when the finger went down */
+    bool lifting;                   /* a finger drags the card up */
+    int16_t lift_dy;                /* how far up, px (0 or less) */
+    int16_t lift_from;              /* where it springs back or flies off from */
+    struct kb_ui_anim lift_anim;
+    bool ignoring;                  /* flying off the top, to the Inbox */
+    uint16_t reopen_id;             /* open this card next (tapped in the Inbox) */
+    bool reopen;
     uint8_t result;      /* 0 none, else the history outcome being stamped */
     uint8_t result_choice;
     struct kb_ui_anim result_anim;

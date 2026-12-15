@@ -89,6 +89,7 @@ enum kb_proto_command {
 #define KB_PROTO_CAP_DONGLE (1u << 12) /* the 2.4 GHz dongle output (get_dongle, pair_dongle, set_output 3) */
 #define KB_PROTO_CAP_FEATURE_SWITCHES (1u << 13) /* the options entry's off field (switch tap-hold, tap dance and combos off) */
 #define KB_PROTO_CAP_AGENT_CARDS (1u << 14) /* AI agent cards on the screen (agent_begin and friends) */
+#define KB_PROTO_CAP_AGENT_DETAILS (1u << 15) /* agent_text field 7: the details a tap on a card shows */
 
 /* Advanced-key tables: id, entry size in bytes and entry count */
 #define KB_PROTO_TABLE_OPTIONS 0u

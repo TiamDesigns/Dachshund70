@@ -68,6 +68,7 @@ test("Claude Code: Bash permission with Always allow", () => {
   assert.equal(card.detail, "dachshund70 \u2022 Bash");
   assert.equal(card.body, "npm test");
   assert.deepEqual(card.options, ["Allow", "Always allow", "Deny"]);
+  assert.equal(card.info, "Why: Run tests\nFolder: ~/dachshund70\nTool: Bash");
   assert.deepEqual(JSON.parse(plan.respond([yes(0)])!), {
     hookSpecificOutput: { hookEventName: "PermissionRequest", decision: { behavior: "allow" } },
   });
@@ -136,6 +137,7 @@ test("Codex: PermissionRequest allow/deny, no Always allow", () => {
   assert.equal(card.source, "codex");
   assert.equal(card.body, "git push");
   assert.equal(card.detail, "doghouse \u2022 shell");
+  assert.equal(card.info, "Folder: C:\\code\\doghouse\nTool: shell");
   assert.deepEqual(card.options, ["Allow", "Deny"]);
   assert.equal(JSON.parse(plan.respond([yes(0)])!).hookSpecificOutput.decision.behavior, "allow");
   assert.deepEqual(JSON.parse(plan.respond([yes(1)])!).hookSpecificOutput.decision, { behavior: "deny", message: "Denied on the keyboard." });
@@ -153,11 +155,22 @@ test("Antigravity: PreToolUse run_command; no answer asks in its own window", ()
   assert.equal(card.source, "antigravity");
   assert.equal(card.body, "npm run build");
   assert.equal(card.timeoutS, 25);
+  assert.equal(card.info, "Folder: /w/site\nTool: run_command");
   assert.equal(JSON.parse(plan.respond([yes(0)])!).decision, "allow");
   assert.equal(JSON.parse(plan.respond([yes(1)])!).decision, "deny");
   assert.equal(JSON.parse(plan.respond([no])!).decision, "ask");
   // The event name defaults to PreToolUse.
   assert.equal(hookPlan("antigravity", { toolCall: { name: "run_command", args: { CommandLine: "ls" } } }).cards.length, 1);
+});
+
+test("details: home folders shorten, empty lines drop", async () => {
+  const { shortPath, infoLines } = await import("../src/agent-bridge.js");
+  assert.equal(shortPath("/Users/tiam/code/api"), "~/code/api");
+  assert.equal(shortPath("C:\\Users\\tiam\\code"), "~\\code");
+  assert.equal(shortPath("/srv/app"), "/srv/app");
+  assert.equal(infoLines([["Why", ""], ["Folder", "~/a"], ["Note", "two\nlines"]]), "Folder: ~/a\nNote: two lines");
+  const n = normalizeAgentCard({ source: "claude", kind: "notify", title: "x" });
+  assert.equal(n.info, "");
 });
 
 test("hook setup snippets parse and call the bridge", () => {
@@ -235,6 +248,11 @@ test("host-built firmware: upload, answer and poll a card", host.skip ? { skip: 
   const q = await board.showAgentCard({ source: "codex", kind: "choice", title: "Which?", options: ["a", "b"], timeoutS: 5 });
   transport.screen("wait 6000");
   assert.equal((await board.pollAgentCard(q)).state, "expired");
+
+  // Details behind a tap go up as field 7.
+  const d = await board.showAgentCard({ ...approve, info: "Why: tests\nFolder: ~/api" });
+  assert.equal((await board.pollAgentCard(d)).state, "waiting");
+  await board.cancelAgentCard(d);
 
   const c = await board.showAgentCard(approve);
   await board.cancelAgentCard(c);

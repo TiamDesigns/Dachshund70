@@ -369,7 +369,7 @@ int config_start(void)
     if (IS_ENABLED(CONFIG_KB_TOUCH_UI)) {
         /* Before the config thread starts; the cards live in the screen's UI. */
         protocol.agent = touch_ui_agent();
-        protocol.capabilities |= KB_PROTO_CAP_AGENT_CARDS;
+        protocol.capabilities |= KB_PROTO_CAP_AGENT_CARDS | KB_PROTO_CAP_AGENT_DETAILS;
     }
     load_serial();
     kb_usb_set_config_rx(on_usb_request);

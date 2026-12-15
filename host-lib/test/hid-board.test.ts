@@ -179,6 +179,7 @@ test("host-built firmware: info from the handshake", host.skip ? { skip: host.sk
     "dongle",
     "featureSwitches",
     "agentCards",
+    "agentDetails",
   ]);
   assert.deepEqual((await board.getKeymap()).encoders, defaultKeymap("Dachshund70")!.encoders);
   await board.identify();

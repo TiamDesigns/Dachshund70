@@ -115,13 +115,42 @@ static void test_text_rules(void)
     KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_BODY, 0, big, KB_AGENT_BODY_MAX), -ERANGE);
     KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_BODY, 0, big, KB_AGENT_BODY_MAX - 1), 0);
     KB_CHECK_EQ(a.staging.body[KB_AGENT_BODY_MAX - 1], '\0');
-    KB_CHECK_EQ(kb_agent_text(&a, 1, 7, 0, big, 1), -EINVAL);
+    KB_CHECK_EQ(kb_agent_text(&a, 1, 8, 0, big, 1), -EINVAL);
+    /* Details behind a tap */
+    KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_INFO, 0, (const uint8_t *)"Why: tests", 10), 0);
+    KB_CHECK(strcmp(a.staging.info, "Why: tests") == 0);
+    KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_INFO, 0, big, KB_AGENT_INFO_MAX), -ERANGE);
     KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_OPTION0 + 3, 0, big, 1), -EINVAL);
     KB_CHECK_EQ(kb_agent_text(&a, 1, KB_AGENT_FIELD_OPTION0 + 2, 0, big, 1), 0);
 
     /* Cancelling the card being uploaded drops it */
     KB_CHECK_EQ(kb_agent_cancel(&a, 1), 0);
     KB_CHECK_EQ(kb_agent_show(&a, 1, 0), -ENOENT);
+}
+
+static void test_snooze(void)
+{
+    uint8_t choice;
+    kb_agent_init(&a);
+    kb_agent_set_enabled(&a, true);
+    KB_CHECK_EQ(show_approval(1, 0, 60), 0);
+    KB_CHECK_EQ(show_approval(2, 10, 60), 0);
+    KB_CHECK_EQ(kb_agent_front(&a)->id, 1);
+    /* Put off for later: the next card comes to the front, the host still sees waiting. */
+    KB_CHECK_EQ(kb_agent_snooze(&a, 1, true), 0);
+    KB_CHECK_EQ(kb_agent_front(&a)->id, 2);
+    KB_CHECK_EQ(kb_agent_pending(&a), 2);
+    KB_CHECK_EQ(kb_agent_poll(&a, 1, &choice), KB_AGENT_STATE_WAITING);
+    KB_CHECK(kb_agent_find(&a, 1)->snoozed);
+    KB_CHECK_EQ(kb_agent_snooze(&a, 2, true), 0);
+    KB_CHECK(kb_agent_front(&a) == NULL);
+    /* A snoozed card can still be answered, and still expires. */
+    KB_CHECK_EQ(kb_agent_answer(&a, 1, 0, 100), 0);
+    KB_CHECK_EQ(kb_agent_snooze(&a, 1, false), -ENOENT);
+    kb_agent_tick(&a, 61000);
+    KB_CHECK_EQ(kb_agent_poll(&a, 2, &choice), KB_AGENT_STATE_EXPIRED);
+    KB_CHECK_EQ(kb_agent_snooze(&a, 99, true), -ENOENT);
+    KB_CHECK(kb_agent_find(&a, 99) == NULL);
 }
 
 static void test_dismiss_and_disable(void)
@@ -144,6 +173,7 @@ int main(void)
     KB_RUN(test_expiry_and_cleanup);
     KB_RUN(test_queue_and_replace);
     KB_RUN(test_text_rules);
+    KB_RUN(test_snooze);
     KB_RUN(test_dismiss_and_disable);
     return KB_TEST_RESULT();
 }

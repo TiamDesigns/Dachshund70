@@ -62,9 +62,18 @@ There are two themes: Cream (light) and Den (dark). Every text colour is at leas
 
 - **Header**
   - A 4 px countdown bar across the top. It is the agent's colour, turns ochre at 10 s, and turns red at 5 s.
-  - The agent's dachshund avatar (40 px; 30 px in the Inbox and toasts), its name and the context. Claude Code wears a bandana on terracotta, Codex is a black-and-tan with glasses, Antigravity wears goggles on sage. The agents keep their real names.
+  - The agent's own dachshund avatar (40 px; 30 px in the Inbox and toasts), its name and the context. Claude Code is a ginger dog with a cream bandana, Codex is a black-and-tan with glasses, Antigravity is a golden dog with goggles, and any other agent is a plain brown dog. The agents keep their real names.
   - Seconds left, which pulse in the last 5 s.
 - **Layout:** the question in title type (two lines at most), then the body. Short bodies are balanced in the space above the buttons.
+- **Details** (tap the card)
+  - A tap anywhere on the question or body opens the details in place (240 ms crossfade). The header's badge and name give way to a Back pill; the answer track stays, so you can answer from the details.
+  - The details show the full title, the full body, then the agent's extra lines ("Why", "Folder", "Tool", "Mode"; protocol field 7, sent when the board has `agent_details`), then where it came from and when it was asked. The list scrolls by drag or knob, with a scroll bar.
+  - A "More ›" pill marks cards that have details or a cut-off body, and the hint line says "Tap for details".
+  - Back, the BACK key or a second tap on Back closes them.
+- **Later** (swipe up)
+  - Drag the card up: the page shows underneath behind a scrim, with a pill that reads "Later: back to the Inbox" and turns to the accent, "Let go: back to the Inbox", past 70 px.
+  - Letting go past 70 px sends the card up and away (260 ms) and puts it back in the Inbox, still waiting. Its countdown keeps running; the computer still sees it as waiting. Short of 70 px, the card springs back.
+  - A waiting row in the Inbox reads "Tap to answer". Tapping it brings the card back.
 - **Swipe to answer** (approvals with Deny and Allow)
   - A 56 px track across the bottom: Deny with a cross on the left, Allow with a check on the right, and a paw in the middle.
   - Drag the paw right to allow or left to deny. Letting go past 70 % of the travel answers; short of that the paw springs back (320 ms, back-out). The drag can start anywhere on the track.
@@ -78,7 +87,7 @@ There are two themes: Cream (light) and Den (dark). Every text colour is at leas
   - Focus starts on Deny. By keys, Allow needs OK twice within 3 s.
   - The hint line says "Swipe right and hold to allow".
 - **Confirming:** touch first. The PEC09 encoder has no push switch, so the knob's pick is confirmed by the UI_OK key.
-- **Results:** a soft tint of the result colour, a ripple, and a dachshund that hops in on a soft disc with a small check, cross or clock badge: happy and wagging for Allowed, a grumpy black-and-tan for Denied, one carrying a letter for Sent, and a sleeping one for Timed out ("On your computer" keeps the terminal disc). Then the result word and one line of consequence ("Claude Code will go ahead"). The result holds for 1.25 s, then the card slides away (ease-in, 200 ms).
+- **Results:** a soft tint of the result colour, a ripple, and the agent's own dachshund on a soft disc with a small check, cross or clock badge. The dog keeps its colours; what it does tells you the result. Allowed: it hops twice and sparks fly. Denied: it shakes its head, turns its back and huffs. Sent: it trots in with a letter in its mouth. Timed out: it lies down and sleeps, breathing, with drifting z's. ("On your computer" keeps the terminal disc.) The dog art is paletted (`kb_gfx_image_pal`): one drawing per mood, recoloured per agent, with an accessories layer so each dog wears only its own bandana, glasses or goggles. Then the result word and one line of consequence ("Claude Code will go ahead"). The result holds for 1.25 s, then the card slides away (ease-in, 200 ms).
 - **Notifications** are a toast that drops in and shows how long it will stay. While a card is up, a notification goes to the Inbox only.
 
 ## Motion
@@ -95,6 +104,9 @@ There are two themes: Cream (light) and Den (dark). Every text colour is at leas
 | Result disc pop, dog hop-in | 340 / 300 ms | back-out |
 | Result ripple | 560 ms | ease-out, fading |
 | Swipe spring-back | 320 ms | back-out |
+| Details open / close | 240 ms | ease-out crossfade |
+| Swipe up to the Inbox (fly away) | 260 ms | ease-in |
+| Result dog: hops / head shake, turn at 420 ms / trot in | ~600 / 420 ms / 360 ms | sine / ease-out |
 | Tap nudge (paw wiggle) | 700 ms | two swings, dying away |
 | Paw to the end on answer | 160 ms | ease-out |
 | Swipe and hold to allow (risky) | 800 ms | linear fill |

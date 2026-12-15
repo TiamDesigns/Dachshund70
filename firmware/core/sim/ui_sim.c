@@ -24,7 +24,7 @@
  *   key <ok|back|next|prev>
  *   card id=N src=claude|codex|antigravity|other kind=approve|choice|notify
  *        timeout=S flags=mono,danger sel=N title="..." detail="..." body="..."
- *        opts="A|B|C"
+ *        opts="A|B|C" info="Why: ...\nFolder: ..."  (details behind a tap)
  *   cancel <id>
  *   poll <id>               (frees an answered card, as the host would)
  *   caption "..." / terminal "..."   (ignored here; for the video compositor)
@@ -241,6 +241,7 @@ static void run_event(struct kb_ui *ui, struct kb_agent *a, const char *line, ui
         if (arg_value(line, "title", v, sizeof(v))) put_text(a, id, KB_AGENT_FIELD_TITLE, v);
         if (arg_value(line, "detail", v, sizeof(v))) put_text(a, id, KB_AGENT_FIELD_DETAIL, v);
         if (arg_value(line, "body", v, sizeof(v))) put_text(a, id, KB_AGENT_FIELD_BODY, v);
+        if (arg_value(line, "info", v, sizeof(v))) put_text(a, id, KB_AGENT_FIELD_INFO, v);
         for (uint8_t i = 0; i < n; i++) {
             put_text(a, id, (uint8_t)(KB_AGENT_FIELD_OPTION0 + i), opt[i]);
         }

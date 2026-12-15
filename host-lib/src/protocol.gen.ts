@@ -94,6 +94,7 @@ export const Capability = {
   dongle: 1 << 12,
   featureSwitches: 1 << 13,
   agentCards: 1 << 14,
+  agentDetails: 1 << 15,
 } as const;
 
 /** Advanced-key tables: id, entry size in bytes and most entries (see protocol.yaml). */
@@ -1543,10 +1544,10 @@ export function decodeAgentBeginResponse(p: Uint8Array): AgentBeginResponse {
   return {};
 }
 
-/** Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded. */
+/** Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23, details 255); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded. */
 export interface AgentTextRequest {
   id: number;
-  field: number; /** 0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3 */
+  field: number; /** 0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3, 7 details behind a tap ('Label: value' lines; only with the agent_details capability) */
   offset: number;
   data: Uint8Array;
 }

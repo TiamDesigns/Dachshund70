@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Screen UI v04: details, Later, a dog per agent (2026-12-15)
+
+- Tiam asked for: tap a card for more information, swipe up to put the request back in the Inbox, a dog avatar per agent, and the dog's behaviour (not its colour) showing the result.
+- Details: a tap on the card crossfades to a scrolling details view (full title, full body, the agent's info lines, where and when) with a Back pill; the swipe track stays. New protocol field `agent_text` 7 = info (up to 255 bytes) and capability bit 15 `agent_details`; both are additions, so the protocol version stays 1. host-lib sends it when the board has the capability, and the agent bridge fills it from the hook payloads (Why, Folder with `~`, Tool, Mode).
+- Later: drag the card up past 70 px and it flies to the Inbox, still waiting (`kb_agent_snooze`; `kb_agent_front` skips snoozed cards, and the host still sees them as waiting). Tapping the waiting Inbox row brings the card back.
+- Dogs: Claude Code ginger with a bandana, Codex black-and-tan with glasses, Antigravity golden with goggles, others brown. Results use the agent's own dog: hops and sparks (Allowed), head shake then turns its back and huffs (Denied), trots in with a letter (Sent), lies down asleep (Timed out). The art is paletted (`kb_gfx_image_pal`, 4-bit index per pixel, `gen_ui_assets.py` `p_*` images), so one drawing per mood serves every agent.
+- Fix: the body's cut-off fade ignored the fade-in alpha.
+- Tests: `test_details_and_later` (details open and close, spring-back, snooze, Inbox reopen, no duplicate row, snoozed card timing out) and `test_snooze`; host-lib info tests for all three agents. Renders in project files `screen-ui/v04/`, ad clips in `screen-ui/ad-v04/` (same timing as v03).
+- Not tested on hardware.
+
 ### Screen UI v03: swipe to answer, more dachshunds (2026-12-15)
 
 - Tiam sent a mock-up: swipe right to allow and left to deny on agent approvals, and more dachshunds.
