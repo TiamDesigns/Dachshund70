@@ -134,8 +134,15 @@ def clip_events(name):
         raw = json.load(open(p)); evs = raw.get('events', raw)
         out = []
         for e in evs:
-            k = e.get('kind') or e.get('type') or ''
-            out.append(dict(t=float(e.get('t', e.get('time', 0))), kind=k, dir=int(e.get('dir', e.get('direction', 1)) or 1)))
+            k = e.get('kind') or e.get('type') or ''; t_ = float(e.get('t', e.get('time', 0)))
+            if k == 'knob':
+                d = -1 if str(e.get('dir', 'cw')) in ('ccw', '-1') else 1
+                for j in range(int(e.get('detents', 1))): out.append(dict(t=t_ + 0.09 * j, kind='detent', dir=d))
+            elif k == 'key': out.append(dict(t=t_, kind='ok' if str(e.get('key', '')).lower() == 'enter' else 'key'))
+            elif k in ('card_in', 'toast_in', 'toast'): out.append(dict(t=t_, kind='card'))
+            elif k in ('result_in', 'tab', 'toggle', 'tab_switch'): out.append(dict(t=t_, kind='ui'))
+            elif k == 'value': out.append(dict(t=t_, kind='value'))
+            elif k == 'detent': out.append(dict(t=t_, kind='detent', dir=int(e.get('dir', 1))))
         return out
     if name == 'ai':
         return [dict(t=1.5, kind='card'), dict(t=4.0, kind='detent', dir=1), dict(t=4.6, kind='detent', dir=1),
@@ -159,7 +166,7 @@ def screen_clip(name):
     tx.image = img; u = tx.image_user
     u.frame_start = F(CLIPS[name]); u.frame_duration = n; u.frame_offset = 0; u.use_auto_refresh = True; u.use_cyclic = False
     for e in clip_events(name):
-        if e['kind'] in ('card', 'notify', 'tab', 'toggle', 'ui'): ev(CLIPS[name] + e['t'], 'ui_' + e['kind'])
+        if e['kind'] in ('card', 'notify', 'tab', 'toggle', 'ui', 'value'): ev(CLIPS[name] + e['t'], 'ui_' + e['kind'])
 
 def home():
     p = os.path.join(ROOT, 'home@3x-v01.png')
@@ -319,7 +326,7 @@ def setup(name):
         m = bpy.data.materials['rgb'].node_tree.nodes
         tt = SHOTS[name][0]; T = 0.0; st = states[0]
         leds_key(F(tt), strength=st[0], mode=st[1], t=T)
-        for i, e in enumerate([e for e in clip_events('set') if e['kind'] == 'detent']):
+        for i, e in enumerate([e for e in clip_events('set') if e['kind'] in ('value', 'detent')] if not any(e['kind'] == 'value' for e in clip_events('set')) else [e for e in clip_events('set') if e['kind'] == 'value']):
             te = CLIPS['set'] + e['t']
             if not (SHOTS[name][0] <= te < SHOTS[name][1]): continue
             T -= st[2] * (te - tt); tt = te; leds_key(F(te), t=T)

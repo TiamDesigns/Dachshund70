@@ -1,0 +1,168 @@
+{
+ "clip": "set",
+ "seconds": 8.0,
+ "fps": 24,
+ "frames": 192,
+ "size": [
+  720,
+  960
+ ],
+ "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320",
+ "notes": "Times in seconds from the clip start. The PEC09 knob has no push: confirm is the UI_OK key (Enter in the ad). Knob turns that the screen uses do not type.",
+ "events": [
+  {
+   "t": 0.4,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 0.4,
+   "type": "edit_start",
+   "what": "Effect row glows: knob now changes the effect"
+  },
+  {
+   "t": 0.8,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 0.8,
+   "type": "value",
+   "what": "effect Rainbow"
+  },
+  {
+   "t": 1.6,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 1.6,
+   "type": "value",
+   "what": "effect Ripple"
+  },
+  {
+   "t": 2.0,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 2.0,
+   "type": "edit_end",
+   "what": ""
+  },
+  {
+   "t": 2.4,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 2.4,
+   "type": "focus",
+   "what": "Brightness"
+  },
+  {
+   "t": 3.2,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 3.2,
+   "type": "focus",
+   "what": "Speed"
+  },
+  {
+   "t": 3.6,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 3.6,
+   "type": "focus",
+   "what": "Colour"
+  },
+  {
+   "t": 3.9,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 3.9,
+   "type": "edit_start",
+   "what": "Colour swatch glows"
+  },
+  {
+   "t": 4.4,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 4.4,
+   "type": "value",
+   "what": "colour amber"
+  },
+  {
+   "t": 4.8,
+   "type": "key",
+   "key": "esc",
+   "keycode": "UI_BACK"
+  },
+  {
+   "t": 4.8,
+   "type": "edit_end",
+   "what": ""
+  },
+  {
+   "t": 5.0,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 5.0,
+   "type": "tab_switch",
+   "what": "Lights -> Settings (page slides 0.24 s, tab pill slides)"
+  },
+  {
+   "t": 5.8,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 5.8,
+   "type": "focus",
+   "what": "Tapping term"
+  },
+  {
+   "t": 6.4,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 6.4,
+   "type": "focus",
+   "what": "N-key rollover"
+  },
+  {
+   "t": 7.0,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 7.0,
+   "type": "toggle",
+   "what": "N-key rollover switches off"
+  }
+ ]
+}

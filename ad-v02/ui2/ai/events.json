@@ -1,0 +1,116 @@
+{
+ "clip": "ai",
+ "seconds": 16.0,
+ "fps": 24,
+ "frames": 384,
+ "size": [
+  720,
+  960
+ ],
+ "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320",
+ "notes": "Times in seconds from the clip start. The PEC09 knob has no push: confirm is the UI_OK key (Enter in the ad). Knob turns that the screen uses do not type.",
+ "events": [
+  {
+   "t": 1.5,
+   "type": "card_in",
+   "what": "Claude Code question \"Which database?\" slides up (0.30 s), contents settle by 0.75 s"
+  },
+  {
+   "t": 4.0,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 4.0,
+   "type": "focus",
+   "what": "SQLite"
+  },
+  {
+   "t": 4.6,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 4.6,
+   "type": "focus",
+   "what": "DynamoDB"
+  },
+  {
+   "t": 5.3,
+   "type": "knob",
+   "dir": "ccw",
+   "detents": 1
+  },
+  {
+   "t": 5.3,
+   "type": "focus",
+   "what": "SQLite"
+  },
+  {
+   "t": 6.5,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 6.5,
+   "type": "result_in",
+   "what": "\"Sent\" + SQLite: tint, ripple ring, check pops (0.34 s)"
+  },
+  {
+   "t": 7.75,
+   "type": "card_out",
+   "what": "card slides down (0.20 s) to Home"
+  },
+  {
+   "t": 9.0,
+   "type": "card_in",
+   "what": "Codex approval \"Run this command?\" slides up"
+  },
+  {
+   "t": 11.0,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 11.0,
+   "type": "focus",
+   "what": "Deny"
+  },
+  {
+   "t": 11.6,
+   "type": "knob",
+   "dir": "ccw",
+   "detents": 1
+  },
+  {
+   "t": 11.6,
+   "type": "focus",
+   "what": "Allow"
+  },
+  {
+   "t": 12.5,
+   "type": "key",
+   "key": "enter",
+   "keycode": "UI_OK"
+  },
+  {
+   "t": 12.5,
+   "type": "result_in",
+   "what": "\"Allowed\": check pops and wags"
+  },
+  {
+   "t": 13.75,
+   "type": "card_out",
+   "what": "card slides down to Home"
+  },
+  {
+   "t": 14.0,
+   "type": "toast_in",
+   "what": "Antigravity finished toast drops in (0.26 s), stays 4.2 s"
+  }
+ ]
+}
