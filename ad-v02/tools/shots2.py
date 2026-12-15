@@ -484,7 +484,8 @@ def screen_point(px, py, W=240, H=320):
 def touches(name, t0, t1):
     taps = [e for e in clip_events(name) if e['kind'] == 'tap' and t0 - 0.6 <= CLIPS[name] + e['t'] < t1 + 0.6]
     if not taps: return
-    rig = finger()
+    SHOW_FINGER = False   # Tiam: no 3D finger; touches are drawn as circles in the UI clip (touch_overlay.py)
+    rig = finger() if SHOW_FINGER else bpy.data.objects.new('finger_rig', None)
     away = Vector((0.03, -0.09, 0.07))               # finger rests out of shot, toward the viewer and above
     aim = Vector((0.0, 0.55, -0.83)).normalized()    # pointing down and away, about 34 degrees off the glass
     rig.rotation_euler = aim.to_track_quat('-Z', 'Y').to_euler()
