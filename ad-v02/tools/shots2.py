@@ -9,22 +9,38 @@ from shots import G, key, fcurves, leds, leds_key, screen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = int(os.environ.get('AD_FPS', '24')); DEG = math.pi / 180
-def F(t): return int(round(t * FPS)) + 1
+# music v07 ("Funk Jazz Groove", BerryDeep): 103.33 BPM, first downbeat 0.200 s
+BAR0, BEAT = 0.2, 0.58066
+def bar(n): return round(BAR0 + n * 4 * BEAT, 4)
+CUR = [0.0, 1.0, 0.0, 1.0]           # (old t0, old t1, new t0, new t1) of the shot being set up
+def R(t):
+    o0, o1, n0, n1 = CUR; return n0 + (t - o0) * (n1 - n0) / (o1 - o0)
+def F(t): return int(round(R(t) * FPS)) + 1          # shot-local times are written on the old 120 BPM layout and remapped
+def Fa(t): return int(round(t * FPS)) + 1            # absolute film time
+def B(n): return CUR[2] + n * BEAT                   # n beats after the shot's first downbeat (absolute)
 def k(n): return max(1, int(round(n * FPS / 24)))   # a duration given in 24 fps frames, at the render rate
 KB = Vector((0.008, 0.002, 0.016)); KNOB = Vector((0.1532, 0.0545, 0.0265))
 SCREEN = Vector((0.1532, 0.0085, 0.0215)); PORTS = Vector((0.002, 0.082, 0.008))
 
 # shot name -> (t0, t1) seconds on the film timeline
-SHOTS = dict(
+OLD = dict(
     tease=(0, 4), edge=(4, 8), build=(8, 22), brk1=(22, 24),
     ignite=(24, 28), ripple=(28, 32), spin=(32, 36), orbit=(36, 40),
     ai1=(40, 46), ai2=(46, 51), ai3=(51, 56), set1=(56, 60), set2=(60, 64),
     hub=(64, 67), lift=(67, 70), under=(70, 72),
     stack=(72, 76), macro=(76, 80), reveal=(80, 84), end=(84, 90))
-CLIPS = dict(ai=40.0, set=56.0)      # film time where each screen clip starts
+# film order on the v07 bar grid: intro 0-5, drop 1 bars 5-18, break 18-24 (bar 23 = stop), drop 2 24-36, outro
+SHOTS = dict(
+    tease=(0.0, bar(2)), build=(bar(2), bar(5)),
+    ignite=(bar(5), bar(7)), ripple=(bar(7), bar(9)), spin=(bar(9), bar(11)), orbit=(bar(11), bar(13)),
+    edge=(bar(13), bar(15)), hub=(bar(15), bar(17)), under=(bar(17), bar(18)),
+    ai1=(bar(18), bar(20)), ai2=(bar(20), bar(22)), ai3=(bar(22), bar(23)), brk1=(bar(23), bar(24)),
+    stack=(bar(24), bar(26)), set1=(bar(26), bar(28)), set2=(bar(28), bar(30)), lift=(bar(30), bar(32)),
+    macro=(bar(32), bar(34)), reveal=(bar(34), bar(36)), end=(bar(36), 90.0))
+CLIPS = dict(ai=40.52, set=61.0)      # film time where each screen clip starts (card 1 lands on the break's downbeat)
 
 EV = []
-def ev(t, kind, **kw): EV.append(dict(t=round(t, 4), kind=kind, **kw))
+def ev(t, kind, _abs=False, **kw): EV.append(dict(t=round(t if _abs else R(t), 4), kind=kind, **kw))
 
 # ---------------------------------------------------------------- helpers
 def interp(o, kind='BEZIER', easing='AUTO', path=None):
@@ -116,16 +132,16 @@ def enter_cap(pairs):
 
 def press(o, t, depth=3.8):
     z = o.location.z
-    for f, dz in ((F(t) - k(2), 0), (F(t), -depth), (F(t) + k(3), -depth), (F(t) + k(7), 0)):
+    for f, dz in ((Fa(t) - k(2), 0), (Fa(t), -depth), (Fa(t) + k(3), -depth), (Fa(t) + k(7), 0)):
         loc = o.location.copy(); loc.z = z + dz; key(o, f, location=loc)
-    ev(t, 'key_down', key=o.get('key', '')); ev(t + k(3) / FPS, 'key_up', key=o.get('key', ''))
+    ev(t, 'key_down', True, key=o.get('key', '')); ev(t + k(3) / FPS, 'key_up', True, key=o.get('key', ''))
 
-def detents(t_list, dirs, step=30):
+def detents(t_list, dirs, step=30):       # absolute film times
     g = G(); w = g['wheel']; a = 0.0
-    key(w, F(t_list[0]) - k(1) if t_list else 1, rotation_euler=(0, 0, 0))
+    key(w, Fa(t_list[0]) - k(1) if t_list else 1, rotation_euler=(0, 0, 0))
     for t, d in zip(t_list, dirs):
-        key(w, F(t) - k(1), rotation_euler=(a * DEG, 0, 0)); a += step * d
-        key(w, F(t) + k(2), rotation_euler=(a * DEG, 0, 0)); ev(t, 'detent', dir=d)
+        key(w, Fa(t) - k(1), rotation_euler=(a * DEG, 0, 0)); a += step * d
+        key(w, Fa(t) + k(2), rotation_euler=(a * DEG, 0, 0)); ev(t, 'detent', True, dir=d)
     for fc in fcurves(w):
         for kp in fc.keyframe_points: kp.interpolation = 'BACK'; kp.easing = 'EASE_OUT'
 
@@ -178,9 +194,9 @@ def screen_clip(name):
     else:
         home(); return
     tx.image = img; u = tx.image_user
-    u.frame_start = F(CLIPS[name]); u.frame_duration = n; u.frame_offset = 0; u.use_auto_refresh = True; u.use_cyclic = False
+    u.frame_start = Fa(CLIPS[name]); u.frame_duration = n; u.frame_offset = 0; u.use_auto_refresh = True; u.use_cyclic = False
     for e in clip_events(name):
-        if e['kind'] in ('card', 'notify', 'tab', 'toggle', 'ui', 'value'): ev(CLIPS[name] + e['t'], 'ui_' + e['kind'])
+        if e['kind'] in ('card', 'notify', 'tab', 'toggle', 'ui', 'value'): ev(CLIPS[name] + e['t'], 'ui_' + e['kind'], True)
 
 def home():
     p = os.path.join(ROOT, 'home@3x-v01.png')
@@ -210,8 +226,9 @@ def clip_inputs(name, t0, t1, pairs):
 def setup(name):
     EV.clear(); random.seed(zlib.crc32(name.encode()))   # same seed in every process, so resumed renders match
     s = bpy.context.scene; g = G(); t0, t1 = SHOTS[name]
+    CUR[:] = [OLD[name][0], OLD[name][1], t0, t1]
     s.render.fps = FPS
-    s.frame_start, s.frame_end = F(t0), F(t1) - 1
+    s.frame_start, s.frame_end = Fa(t0), Fa(t1) - 1
     leds(0.0); home()
     for o in bpy.data.objects:
         if o.parent == g['encoder']: o.hide_render = name not in ('build',)
@@ -232,7 +249,7 @@ def setup(name):
         expo(0, 1.2, -5.0, -1.0); handheld(co, 0.0004)
         ev(0.0, 'whoosh_in', dur=2.0)
     elif name == 'edge':     # low and fast along the front edge, a rim light racing the camera
-        look.rig_black_void(); screen(0.0)
+        look.rig_black_void(); leds(18.0, 0.0, 0.0); leds_key(F(4), t=0.0); leds_key(F(8), t=-1.5)
         l = light('sweep', (-0.45, -0.22, 0.05), (0, 0, 0.0), 0.12, 7.0, '#FFE2C4', sx=0.4)
         key(l, F(4), location=(-0.45, -0.25, 0.04)); key(l, F(8), location=(0.45, -0.25, 0.04))
         co, tgt = cam(lens=40, fstop=4)
@@ -247,24 +264,22 @@ def setup(name):
         orbit(co, tgt, 8, 22, -55, 30, 1.45, 0.62, 0.60, 0.30, tz=(0.20, 0.02), ease=False)
         handheld(co, 0.0006)
         off = scene.explode_offsets()
-        land = dict(bottom=8.5, hub=9.5, ring=10.5, main=11.5, leds=11.5, switches=12.5, plate=13.5,
-                    screen=14.5, encoder=15.0, knob=15.5, top=16.5, caps=8.0)
-        for pk, L in land.items():
-            if pk == 'caps': continue
-            e = g[pk]; v = Vector(off[pk]) * 1.5 + Vector((0, 0, 40))
-            key(e, F(8), location=v * 1.15); key(e, F(L) - k(14), location=v); key(e, F(L), location=(0, 0, 0))
-            seg(e, F(L) - k(14), 'EXPO', 'EASE_IN_OUT')
-            if pk != 'leds': ev(L, 'land', part=pk, weight={'bottom': 1.0, 'top': 0.9, 'main': 0.6, 'plate': 0.6}.get(pk, 0.4))
+        land = dict(bottom=1, hub=2, ring=3, main=4, leds=4, switches=5, plate=6, screen=7, encoder=7.5, knob=8, top=9)
+        for pk, nb in land.items():
+            L = B(nb); e = g[pk]; v = Vector(off[pk]) * 1.5 + Vector((0, 0, 40))
+            key(e, F(8), location=v * 1.15); key(e, Fa(L) - k(10), location=v); key(e, Fa(L), location=(0, 0, 0))
+            seg(e, Fa(L) - k(10), 'EXPO', 'EASE_IN_OUT')
+            if pk != 'leds': ev(L, 'land', True, part=pk, weight={'bottom': 1.0, 'top': 0.9, 'main': 0.6, 'plate': 0.6}.get(pk, 0.4))
         # the caps rain in: diagonal order from Esc, quantised to 16th notes, from 17.0 to 20.5 s
         for o, c in pairs:
             u = ((c.x + 0.16) / 0.31) * 0.75 + ((0.05 - c.y) / 0.10) * 0.25
-            L = 17.0 + round(u * 3.5 * 8) / 8
+            L = B(9.5 + round(u * 2.25 * 4) / 4)
             z = o.location.z; hi = o.location.copy(); hi.z = z + 330 + random.uniform(-15, 15)   # above the whole stack
             rest = o.location.copy(); bump = o.location.copy(); bump.z = z + 0.8
-            key(o, F(8), location=hi); key(o, F(L) - k(9), location=hi); key(o, F(L), location=rest)
-            key(o, F(L) + k(2), location=bump); key(o, F(L) + k(4), location=rest)
-            seg(o, F(L) - k(9), 'EXPO', 'EASE_IN')
-            ev(L, 'cap_land', x=round(c.x, 3))
+            key(o, F(8), location=hi); key(o, Fa(L) - k(9), location=hi); key(o, Fa(L), location=rest)
+            key(o, Fa(L) + k(2), location=bump); key(o, Fa(L) + k(4), location=rest)
+            seg(o, Fa(L) - k(9), 'EXPO', 'EASE_IN')
+            ev(L, 'cap_land', True, x=round(c.x, 3))
         for o in (g['encoder'],):
             pass
     elif name == 'brk1':     # the break: the room drains to black, the camera creeps in low
@@ -291,19 +306,19 @@ def setup(name):
         co, tgt = cam(lens=65, fstop=4.5)
         path(co, tgt, [(28, (-0.20, -0.22, 0.09), (-0.10, 0.0, 0.025)), (32, (0.10, -0.24, 0.10), (0.06, 0.0, 0.025))], kind='LINEAR')
         handheld(co, 0.0006)
-        waves = [(28.0, 1), (29.0, -1), (30.0, 1), (31.0, -1)]
+        waves = [(B(0), 1), (B(2), -1), (B(4), 1), (B(6), -1)]
         tracks = {o.name: [] for o, c in pairs}
         for (w0, d) in waves:
             for o, c in pairs:
                 u = (c.x + 0.16) / 0.31; u = u if d > 0 else 1 - u
-                tp = w0 + u * 0.75
+                tp = w0 + u * 1.5 * BEAT
                 tracks[o.name].append(tp)
         for o, c in pairs:
             z = o.location.z
             for tp in tracks[o.name]:
-                for f, dz in ((F(tp) - k(1), 0), (F(tp) + k(2), 5.5), (F(tp) + k(6), 0)):
+                for f, dz in ((Fa(tp) - k(1), 0), (Fa(tp) + k(2), 5.5), (Fa(tp) + k(6), 0)):
                     loc = o.location.copy(); loc.z = z + dz; key(o, f, location=loc)
-                ev(tp + k(6) / FPS, 'cap_tap', x=round(c.x, 3))
+                ev(tp + k(6) / FPS, 'cap_tap', True, x=round(c.x, 3))
             interp(o, 'SINE', 'EASE_IN_OUT')
     elif name == 'spin':     # knob macro: detent steps on the 8ths, 16ths in the last bar
         look.rig_dark()
@@ -311,7 +326,7 @@ def setup(name):
         key(sw, F(32), location=KNOB + Vector((-0.12, -0.05, 0.06))); key(sw, F(36), location=KNOB + Vector((0.12, -0.05, 0.06)))
         co, tgt = cam(lens=90, fstop=6.3)
         orbit(co, tgt, 32, 36, 30, 75, 0.16, 0.12, 0.05, 0.035, centre=KNOB, step=0.25)
-        ts = [32 + 0.25 * i for i in range(8)] + [34 + 0.125 * i for i in range(16)]
+        ts = [B(0.5 * i) for i in range(8)] + [B(4 + 0.25 * i) for i in range(16)]
         detents(ts, [1] * len(ts))
     elif name == 'orbit':    # fast low orbit, rainbow running
         look.rig_dark(); leds(40.0, 0.0, 0.0); leds_key(F(36), t=0.0); leds_key(F(40), t=-3.0)
@@ -342,13 +357,13 @@ def setup(name):
         states = [(30, 0, 1.5), (30, 0, 0.3), (14, 1, 0.1), (40, 1, 0.1), (45, 0, 3.0), (20, 0, 0.6), (35, 1, 0.2), (45, 0, 1.0)]
         m = bpy.data.materials['rgb'].node_tree.nodes
         tt = SHOTS[name][0]; T = 0.0; st = states[0]
-        leds_key(F(tt), strength=st[0], mode=st[1], t=T)
+        leds_key(Fa(tt), strength=st[0], mode=st[1], t=T)
         for i, e in enumerate([e for e in clip_events('set') if e['kind'] in ('value', 'detent')] if not any(e['kind'] == 'value' for e in clip_events('set')) else [e for e in clip_events('set') if e['kind'] == 'value']):
             te = CLIPS['set'] + e['t']
             if not (SHOTS[name][0] <= te < SHOTS[name][1]): continue
-            T -= st[2] * (te - tt); tt = te; leds_key(F(te), t=T)
-            st = states[(i + 1) % len(states)]; leds_key(F(te), strength=st[0], mode=st[1])
-        T -= st[2] * (SHOTS[name][1] - tt); leds_key(F(SHOTS[name][1]), t=T)
+            T -= st[2] * (te - tt); tt = te; leds_key(Fa(te), t=T)
+            st = states[(i + 1) % len(states)]; leds_key(Fa(te), strength=st[0], mode=st[1])
+        T -= st[2] * (SHOTS[name][1] - tt); leds_key(Fa(SHOTS[name][1]), t=T)
         for nm in ('STR', 'MODE'):
             fc = None
         nt = bpy.data.materials['rgb'].node_tree
@@ -394,21 +409,21 @@ def setup(name):
         path(co, tgt, [(70, (0.16, -0.17, 0.05), (0.05, -0.03, 0.25)), (72, (0.08, -0.14, 0.02), (0.02, -0.02, 0.25))])
         handheld(co, 0.0005); ev(70.0, 'riser', dur=2.0)
     elif name == 'stack':    # drop 2: the board hangs exploded, then slams together part by part on the beats
-        look.rig_dark(); leds(6.0, 0.0, 0.0); leds_key(F(72), strength=6.0, t=0.0); leds_key(F(74) - k(1), strength=6.0); leds_key(F(74) + k(1), strength=45.0); leds_key(F(76), t=-2.5)
+        look.rig_dark(); leds(6.0, 0.0, 0.0); leds_key(F(72), strength=6.0, t=0.0); leds_key(Fa(B(4)) - k(1), strength=6.0); leds_key(Fa(B(4)) + k(1), strength=45.0); leds_key(F(76), t=-2.5)
         off = scene.explode_offsets()
         order = [('caps', 'top', 'knob'), ('screen', 'encoder'), ('plate', 'switches'), ('main', 'leds', 'ring', 'hub')]
-        beats = [75.5, 75.0, 74.5, 74.0]
+        beats = [B(4), B(3), B(2), B(1)]
         for grp_, L in zip(order, beats):
             for pk in grp_:
                 v = Vector(off[pk]) * 1.3
-                key(g[pk], F(72), location=v); key(g[pk], F(L) - k(6), location=v); key(g[pk], F(L), location=(0, 0, 0))
-                seg(g[pk], F(L) - k(6), 'EXPO', 'EASE_IN')
-            ev(L, 'land', part=grp_[0], weight=0.8)
+                key(g[pk], F(72), location=v); key(g[pk], Fa(L) - k(6), location=v); key(g[pk], Fa(L), location=(0, 0, 0))
+                seg(g[pk], Fa(L) - k(6), 'EXPO', 'EASE_IN')
+            ev(L, 'land', True, part=grp_[0], weight=0.8)
         for o in bpy.data.objects:
             if o.parent == g['encoder']: o.hide_render = False
         co, tgt = cam(lens=35, fstop=8)
         orbit(co, tgt, 72, 76, 50, -10, 0.95, 0.55, 0.50, 0.26, tz=(0.13, 0.015), step=0.25)
-        handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(74.0, 'led_on')
+        handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(B(4), 'led_on', True)
     elif name == 'macro':    # low macro slide over the caps, shallow focus, colour drifting under them
         look.rig_dark(); leds(30.0, 0.0, 0.0); leds_key(F(76), t=0.3); leds_key(F(80), t=-1.0)
         co, tgt = cam(lens=85, fstop=11)
@@ -493,19 +508,19 @@ def touches(name, t0, t1):
         tt = CLIPS[name] + e['t']; p = screen_point(e.get('x', 120), e.get('y', 200)); hold = max(e.get('hold', 0.0), 1 / 24)
         q = screen_point(e.get('x1', e.get('x', 120)), e.get('y1', e.get('y', 200))); sd = e.get('dur', 0.0)
         prev_gap = tt - (CLIPS[name] + taps[i - 1]['t']) if i else 9
-        ev(tt, 'tap')
+        ev(tt, 'tap', True)
         hover = p + Vector((0, -0.012, 0.016))
-        if prev_gap > 1.2: key(rig, F(tt - 0.55), location=p + away)
-        key(rig, F(tt - 0.12), location=hover); key(rig, F(tt), location=p)
+        if prev_gap > 1.2: key(rig, Fa(tt - 0.55), location=p + away)
+        key(rig, Fa(tt - 0.12), location=hover); key(rig, Fa(tt), location=p)
         if sd > 0:   # swipe: slide across the glass, slightly fast in the middle, then lift
-            mid = p.lerp(q, 0.5); key(rig, F(tt + sd * 0.5), location=mid); key(rig, F(tt + sd), location=q)
-            key(rig, F(tt + sd + hold), location=q); p = q; tt = tt + sd
-            ev(tt - sd, 'swipe', dir=1 if q.x > mid.x - 1e-6 else -1, dur=sd)
+            mid = p.lerp(q, 0.5); key(rig, Fa(tt + sd * 0.5), location=mid); key(rig, Fa(tt + sd), location=q)
+            key(rig, Fa(tt + sd + hold), location=q); p = q; tt = tt + sd
+            ev(tt - sd, 'swipe', True, dir=1 if q.x > mid.x - 1e-6 else -1, dur=sd)
         else:
-            key(rig, F(tt + hold), location=p)
+            key(rig, Fa(tt + hold), location=p)
         hover = p + Vector((0, -0.012, 0.016))
-        key(rig, F(tt + hold + 0.14), location=hover); ev(tt + hold, 'release')
+        key(rig, Fa(tt + hold + 0.14), location=hover); ev(tt + hold, 'release', True)
         nxt = (CLIPS[name] + taps[i + 1]['t']) - tt if i + 1 < len(taps) else 9
-        if nxt > 1.2: key(rig, F(tt + hold + 0.6), location=p + away)
+        if nxt > 1.2: key(rig, Fa(tt + hold + 0.6), location=p + away)
     for fc in fcurves(rig):
         for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'

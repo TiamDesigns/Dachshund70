@@ -1,8 +1,8 @@
 import json, glob, os, sys
 sys.path.insert(0, '/home/user/work/tools')
-SHOTS = dict(tease=(0, 4), edge=(4, 8), build=(8, 22), brk1=(22, 24), ignite=(24, 28), ripple=(28, 32), spin=(32, 36), orbit=(36, 40),
-    ai1=(40, 46), ai2=(46, 51), ai3=(51, 56), set1=(56, 60), set2=(60, 64), hub=(64, 67), lift=(67, 70), under=(70, 72),
-    stack=(72, 76), macro=(76, 80), reveal=(80, 84), end=(84, 90))
+import glob as _g
+SHOTS = {json.load(open(f))['shot']: tuple(json.load(open(f))['t']) for f in _g.glob('/home/user/work/frames2/*/events.json')}
+SHOTS = dict(sorted(SHOTS.items(), key=lambda kv: kv[1][0]))
 MAT = dict(bottom='plastic', top='plastic', ring='plastic', knob='plastic', hub='pcb', main='pcb', plate='pcb', switches='plastic',
            screen='glass', encoder='pcb', caps='plastic')
 out = []
