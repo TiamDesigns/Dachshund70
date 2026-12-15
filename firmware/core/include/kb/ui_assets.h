@@ -11,39 +11,48 @@
 #define KB_CHAR_U00B0 129 /* \xb0 */
 #define KB_CHAR_U2192 130 /* \u2192 */
 
-extern const struct kb_font kb_font_small;
+extern const struct kb_font kb_font_caption;
 extern const struct kb_font kb_font_body;
-extern const struct kb_font kb_font_body_bold;
+extern const struct kb_font kb_font_label;
 extern const struct kb_font kb_font_title;
-extern const struct kb_font kb_font_big;
+extern const struct kb_font kb_font_display;
 extern const struct kb_font kb_font_mono;
 
 extern const struct kb_image kb_icon_dog_120; /* 120x62 colour */
 extern const struct kb_image kb_icon_dog_64; /* 64x34 colour */
 extern const struct kb_image kb_icon_dog_sleep_120; /* 120x62 colour */
+extern const struct kb_image kb_icon_dog_sleep_44; /* 44x24 colour */
+extern const struct kb_image kb_icon_dog_trot_a; /* 44x24 colour */
+extern const struct kb_image kb_icon_dog_trot_b; /* 44x24 colour */
 extern const struct kb_image kb_icon_logo_28; /* 28x28 colour */
 extern const struct kb_image kb_icon_logo_64; /* 64x64 colour */
+extern const struct kb_image kb_icon_bell; /* 20x20 mask */
 extern const struct kb_image kb_icon_bolt; /* 20x20 mask */
 extern const struct kb_image kb_icon_check; /* 22x22 mask */
 extern const struct kb_image kb_icon_check_lg; /* 40x40 mask */
 extern const struct kb_image kb_icon_chev_l; /* 20x20 mask */
 extern const struct kb_image kb_icon_chev_r; /* 20x20 mask */
-extern const struct kb_image kb_icon_clock; /* 20x20 mask */
+extern const struct kb_image kb_icon_clock; /* 16x16 mask */
 extern const struct kb_image kb_icon_clock_lg; /* 40x40 mask */
 extern const struct kb_image kb_icon_cross; /* 22x22 mask */
 extern const struct kb_image kb_icon_cross_lg; /* 40x40 mask */
-extern const struct kb_image kb_icon_home; /* 20x20 mask */
-extern const struct kb_image kb_icon_inbox; /* 20x20 mask */
+extern const struct kb_image kb_icon_home; /* 24x24 mask */
+extern const struct kb_image kb_icon_inbox; /* 24x24 mask */
+extern const struct kb_image kb_icon_knob; /* 16x16 mask */
 extern const struct kb_image kb_icon_layers; /* 20x20 mask */
-extern const struct kb_image kb_icon_lights; /* 20x20 mask */
+extern const struct kb_image kb_icon_lights; /* 24x24 mask */
 extern const struct kb_image kb_icon_lock; /* 20x20 mask */
+extern const struct kb_image kb_icon_minus; /* 22x22 mask */
 extern const struct kb_image kb_icon_paw; /* 18x18 mask */
-extern const struct kb_image kb_icon_settings; /* 20x20 mask */
+extern const struct kb_image kb_icon_plus; /* 22x22 mask */
+extern const struct kb_image kb_icon_settings; /* 24x24 mask */
 extern const struct kb_image kb_icon_src_antigravity; /* 18x18 mask */
 extern const struct kb_image kb_icon_src_claude; /* 18x18 mask */
 extern const struct kb_image kb_icon_src_codex; /* 18x18 mask */
 extern const struct kb_image kb_icon_sun; /* 20x20 mask */
 extern const struct kb_image kb_icon_terminal; /* 20x20 mask */
 extern const struct kb_image kb_icon_terminal_lg; /* 40x40 mask */
+extern const struct kb_image kb_icon_usb; /* 16x16 mask */
+extern const struct kb_image kb_icon_warn; /* 18x18 mask */
 
 #endif /* KB_UI_ASSETS_H */

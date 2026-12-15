@@ -42,13 +42,19 @@ const MASKS = {
   layers: `<path ${STROKE} d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path ${STROKE} d="M3.5 12.5 12 17l8.5-4.5"/><path ${STROKE} d="M3.5 16.5 12 21l8.5-4.5"/>`,
   sun: `<circle fill="#fff" cx="12" cy="12" r="4"/><path ${STROKE} d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>`,
   terminal: `<rect ${STROKE} x="3" y="4.5" width="18" height="15" rx="3"/><path ${STROKE} d="M7 10l3 2.5L7 15M12.5 15.5H17"/>`,
+  minus: `<path fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" d="M6 12h12"/>`,
+  plus: `<path fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" d="M6 12h12M12 6v12"/>`,
+  warn: `<mask id="w"><rect width="24" height="24" fill="#fff"/><path stroke="#000" stroke-width="2.4" stroke-linecap="round" d="M12 9v4.4"/><circle cx="12" cy="16.9" r="1.4" fill="#000"/></mask><path mask="url(#w)" fill="#fff" d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.9A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3z"/>`,
+  knob: `<circle ${STROKE} cx="12" cy="12" r="8.5"/><path ${STROKE} d="M12 3.5V8"/>`,
+  bell: `<path ${STROKE} d="M6 16V11a6 6 0 0 1 12 0v5l1.8 2.2H4.2z"/><path ${STROKE} d="M10 21h4"/>`,
+  usb: `<path ${STROKE} d="M12 3v15"/><circle fill="#fff" cx="12" cy="19.5" r="2.3"/><path ${STROKE} d="M12 13 7 10V7.5M12 11l5-3V5.5"/><rect fill="#fff" x="15.5" y="3" width="3" height="3" rx=".5"/><circle fill="#fff" cx="7" cy="6.5" r="1.6"/>`,
   // Source badges: generic marks, drawn white on a coloured disc.
   src_claude: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 4v16M5.1 8l13.8 8M5.1 16l13.8-8"/>`,
   src_codex: `<path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.2 5.5l-2.4 13"/>`,
   src_antigravity: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 18.5 12 5l7 13.5"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M8.8 14.2h6.4"/>`,
 };
 
-const MASK_SIZES = { default: 20, check: 22, cross: 22, check_lg: 40, cross_lg: 40, clock_lg: 40, terminal_lg: 40, src_claude: 18, src_codex: 18, src_antigravity: 18, paw: 18 };
+const MASK_SIZES = { default: 20, home: 24, lights: 24, settings: 24, inbox: 24, warn: 18, knob: 16, clock: 16, usb: 16, bell: 20, minus: 22, plus: 22, check: 22, cross: 22, check_lg: 40, cross_lg: 40, clock_lg: 40, terminal_lg: 40, src_claude: 18, src_codex: 18, src_antigravity: 18, paw: 18 };
 
 const LOGO = `
   <path d="M8 30 32 8l24 22" fill="none" stroke="#913d1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -75,11 +81,22 @@ const DOG_SLEEP = (coat, ear, shadow) =>
     .replace(/<ellipse cx="110.4"[^>]*\/>\s*<circle cx="111.1"[^>]*\/>\s*<circle cx="111.7"[^>]*\/>/,
       `<path d="M107.4 18.6q2.6 2.2 5.2 0" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-linecap="round"/>`);
 
+// Trotting frames: the near legs and far legs swap.
+const DOG_TROT = (coat, ear, shadow, k) =>
+  DOG(coat, ear, shadow)
+    .replace('<rect x="38" y="40"', `<rect x="${k ? 34 : 42}" y="40"`)
+    .replace('<rect x="70" y="40"', `<rect x="${k ? 74 : 66}" y="40"`)
+    .replace('<rect x="27" y="40"', `<rect x="${k ? 31 : 23}" y="40"`)
+    .replace('<rect x="80" y="40"', `<rect x="${k ? 76 : 84}" y="40"`);
+
 const COLOUR = [
   { name: "logo_28", w: 28, h: 28, box: "0 0 64 64", body: LOGO },
   { name: "logo_64", w: 64, h: 64, box: "0 0 64 64", body: LOGO },
   { name: "dog_120", w: 120, h: 62, box: "0 -1 128 66", body: DOG("#8a5a3b", "#5c3822", "#5f3d27") },
   { name: "dog_sleep_120", w: 120, h: 62, box: "0 -1 128 66", body: DOG_SLEEP("#8a5a3b", "#5c3822", "#5f3d27") },
+  { name: "dog_trot_a", w: 44, h: 24, box: "0 -1 128 70", body: DOG_TROT("#8a5a3b", "#5c3822", "#5f3d27", 0) },
+  { name: "dog_trot_b", w: 44, h: 24, box: "0 -1 128 70", body: DOG_TROT("#8a5a3b", "#5c3822", "#5f3d27", 1) },
+  { name: "dog_sleep_44", w: 44, h: 24, box: "0 -1 128 70", body: DOG_SLEEP("#8a5a3b", "#5c3822", "#5f3d27") },
   { name: "dog_64", w: 64, h: 34, box: "0 -1 128 68", body: DOG("#8a5a3b", "#5c3822", "#5f3d27") },
 ];
 

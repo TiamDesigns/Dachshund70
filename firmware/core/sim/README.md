@@ -37,6 +37,12 @@ from Claude Code, Codex and Antigravity (allow, deny a risky command, pick
 from a question, a notification, Always allow, and a card that times out back
 to the computer).
 
+`scripts/ad-ai.txt` and `scripts/ad-set.txt` are the clips for the product
+ad, rendered with `UI_SIM_FROM` set to skip their warm-up (see their headers).
+
+The design rules the UI follows (grid, type scale, colour tokens, components,
+motion) are in `DESIGN.md`.
+
 ## Fonts and icons
 
 `tools/gen_ui_assets.py` packs Fredoka and JetBrains Mono (SIL OFL 1.1, in

@@ -128,7 +128,12 @@ struct kb_ui {
     struct kb_ui_anim page_anim;
     int8_t page_dir;
     uint8_t focus[KB_UI_PAGE_COUNT]; /* the knob's row on each page */
+    uint8_t focus_prev;              /* the row the focus highlight slides from */
+    struct kb_ui_anim focus_anim;
+    int16_t scroll[KB_UI_PAGE_COUNT];    /* list pages scroll, in pixels */
+    int16_t scroll_to[KB_UI_PAGE_COUNT]; /* where the scroll is easing to */
     bool editing;                    /* the knob changes the focused row's value */
+    struct kb_ui_anim edit_anim;     /* the edited row opening */
     uint32_t knob_until;             /* the knob drives the UI until then */
     struct kb_ui_anim splash;
 
@@ -138,7 +143,13 @@ struct kb_ui {
     uint32_t agent_gen;
     struct kb_ui_anim card_anim; /* sliding in */
     uint8_t card_sel;
+    uint8_t card_sel_prev;      /* the focus ring slides from here */
+    struct kb_ui_anim sel_anim;
     int16_t card_scroll; /* body lines scrolled */
+    /* Risky cards: allow by holding (touch) or pressing twice (knob). */
+    bool holding;
+    struct kb_ui_anim hold_anim;
+    uint32_t armed_until;
     uint8_t result;      /* 0 none, else the history outcome being stamped */
     uint8_t result_choice;
     struct kb_ui_anim result_anim;
@@ -162,8 +173,15 @@ struct kb_ui {
     int16_t press_target; /* hit target under the finger, -1 none */
     struct kb_ui_anim press_anim;
 
-    /* Lights preview phase (animated swatches) */
-    uint32_t lights_phase;
+    int16_t touch_scroll0; /* the list's scroll when the finger went down */
+    bool scrolling;        /* this touch scrolls a list */
+
+    /* Home: words per minute over the last minute, and the trotting dog. */
+    uint8_t wpm_hist[30]; /* one sample every 2 s, oldest first */
+    uint32_t wpm_sample_at;
+    uint32_t last_tick;
+    uint32_t dog_pos;     /* 1/1024 px */
+    uint32_t dog_idle_at; /* when typing stopped */
 };
 
 void kb_ui_init(struct kb_ui *ui, struct kb_agent *agent, uint32_t now_ms);
@@ -185,6 +203,9 @@ void kb_ui_show_page(struct kb_ui *ui, uint8_t page, uint32_t now_ms);
 void kb_ui_invalidate(struct kb_ui *ui);
 /* The KB_UI_CHANGED_* bits since the last call. */
 uint32_t kb_ui_take_changes(struct kb_ui *ui);
+
+/* The screen row at the middle of a settings row's label, as scrolled now (tests, sim). */
+int16_t kb_ui_settings_row_y(const struct kb_ui *ui, uint8_t row);
 
 /* Theme colours, for the firmware's own drawing (0xRRGGBB). */
 uint32_t kb_ui_background(const struct kb_ui *ui);

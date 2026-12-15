@@ -82,6 +82,10 @@ void kb_gfx_circle(struct kb_gfx *g, int16_t cx, int16_t cy, int16_t r, uint32_t
 void kb_gfx_shadow(struct kb_gfx *g, int16_t x, int16_t y, int16_t w, int16_t h, int16_t r,
                    int16_t spread, uint32_t rgb, uint8_t alpha);
 
+/* An anti-aliased line with round caps, w pixels thick. Coordinates in 1/16 px. */
+void kb_gfx_line(struct kb_gfx *g, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int16_t w,
+                 uint32_t rgb, uint8_t alpha);
+
 void kb_gfx_image(struct kb_gfx *g, const struct kb_image *img, int16_t x, int16_t y,
                   uint32_t tint, uint8_t alpha);
 

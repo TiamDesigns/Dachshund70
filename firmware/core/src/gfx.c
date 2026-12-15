@@ -273,6 +273,36 @@ void kb_gfx_shadow(struct kb_gfx *g, int16_t x, int16_t y, int16_t w, int16_t h,
     }
 }
 
+void kb_gfx_line(struct kb_gfx *g, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int16_t w,
+                 uint32_t rgb, uint8_t alpha)
+{
+    /* Everything in 1/16 px. */
+    int32_t half = (int32_t)w * 8;
+    int bx0 = (int)((MIN(x0, x1) - half - 16) >> 4), bx1 = (int)((MAX(x0, x1) + half + 31) >> 4);
+    int by0 = (int)((MIN(y0, y1) - half - 16) >> 4), by1 = (int)((MAX(y0, y1) + half + 31) >> 4);
+    if (!clip_rect(g, &bx0, &by0, &bx1, &by1)) {
+        return;
+    }
+    int64_t dx = x1 - x0, dy = y1 - y0;
+    int64_t len2 = dx * dx + dy * dy;
+    for (int y = by0; y < by1; y++) {
+        uint16_t *p = px(g, bx0, y);
+        for (int x = bx0; x < bx1; x++, p++) {
+            int64_t qx = (int64_t)x * 16 + 8 - x0, qy = (int64_t)y * 16 + 8 - y0;
+            int64_t t = len2 ? (qx * dx + qy * dy) * 4096 / len2 : 0;
+            t = t < 0 ? 0 : (t > 4096 ? 4096 : t);
+            int64_t ex = qx - dx * t / 4096, ey = qy - dy * t / 4096;
+            int32_t d = (int32_t)kb_gfx_isqrt((uint32_t)MIN(ex * ex + ey * ey, (int64_t)0xFFFFFFFF));
+            int32_t cov = half + 8 - d; /* 1/16 px inside the edge, with a 1 px ramp */
+            if (cov <= 0) {
+                continue;
+            }
+            unsigned a = cov >= 16 ? alpha : (unsigned)(cov * alpha / 16);
+            blend(p, rgb, a);
+        }
+    }
+}
+
 static inline unsigned nib(const uint8_t *rows, int w, int xx, int yy)
 {
     uint8_t b = rows[(size_t)yy * (size_t)((w + 1) / 2) + (size_t)(xx / 2)];

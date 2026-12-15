@@ -1,0 +1,29 @@
+# Ad clip "ai" (16 s): render with UI_SIM_FROM=20000 (the first 20 s warm up
+# the words-per-minute line). Times below are absolute; clip time = t - 20 s.
+# Knob turns move between options; "key ok" is the UI_OK key (Enter in the ad).
+0 status board=Dachshund70 owner=Tiam layer=Base wpm=58 caps=0 num=1
+2000 status wpm=64
+4000 status wpm=71
+6000 status wpm=69
+8000 status wpm=77
+10000 status wpm=84
+12000 status wpm=80
+14000 status wpm=88
+16000 status wpm=92
+18000 status wpm=86
+20000 status wpm=90
+21500 card id=1 src=claude kind=choice timeout=90 title="Which database?" detail="api · question" body="About 2 GB of orders a year, mostly reads." opts="Postgres|SQLite|DynamoDB"
+22000 status wpm=0
+24000 knob 1
+24600 knob 1
+25300 knob -1
+26500 key ok
+27000 poll 1
+29000 card id=2 src=codex kind=approve timeout=60 flags=mono title="Run this command?" detail="website · shell" body="npm run build && npm test" opts="Allow|Deny"
+31000 knob 1
+31600 knob -1
+32500 key ok
+33000 poll 2
+33600 status wpm=74
+34000 card id=3 src=antigravity kind=notify timeout=8 title="Antigravity finished" detail="landing-page" body="Built the landing page in 2 m 14 s."
+35990 end
