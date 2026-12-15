@@ -489,7 +489,7 @@ def touches(name, t0, t1):
     aim = Vector((0.0, 0.55, -0.83)).normalized()    # pointing down and away, about 34 degrees off the glass
     rig.rotation_euler = aim.to_track_quat('-Z', 'Y').to_euler()
     for i, e in enumerate(taps):
-        tt = CLIPS[name] + e['t']; p = screen_point(e.get('x', 120), e.get('y', 200)); hold = max(e.get('hold', 0.0), 3 / 24)
+        tt = CLIPS[name] + e['t']; p = screen_point(e.get('x', 120), e.get('y', 200)); hold = max(e.get('hold', 0.0), 1 / 24)
         q = screen_point(e.get('x1', e.get('x', 120)), e.get('y1', e.get('y', 200))); sd = e.get('dur', 0.0)
         prev_gap = tt - (CLIPS[name] + taps[i - 1]['t']) if i else 9
         ev(tt, 'tap')
