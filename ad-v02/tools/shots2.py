@@ -268,7 +268,7 @@ def setup(name):
         seg(co, F(24), 'EXPO', 'EASE_OUT'); seg(tgt, F(24), 'EXPO', 'EASE_OUT')
         leds_key(F(24) - 1, strength=0.0, mode=0.0, t=0.0); leds_key(F(24) + 1, strength=50.0); leds_key(F(28), t=-2.0)
         expo(24, 24.15, 0.6, -0.4)
-        ev(24.0, 'impact'); ev(24.0, 'whoosh', dur=1.5)
+        ev(24.0, 'impact'); ev(24.0, 'whoosh', dur=1.5); ev(24.0, 'led_on')
     elif name == 'ripple':   # waves of keycaps pop up across the board, on the beat
         look.rig_dark(); leds(22.0, 0.0, 0.0); leds_key(F(28), t=0.0); leds_key(F(32), t=-1.2)
         for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: o.data.energy *= 0.7
@@ -305,6 +305,7 @@ def setup(name):
     elif name in ('ai1', 'ai2', 'ai3'):
         R = rig_studio(); s.view_settings.exposure = -0.8
         leds(4.0, 1.0, 0.0); screen_clip('ai')
+        if name == 'ai1': ev(40.0, 'screen_on')
         if name == 'ai1':    # push in on the screen as the first card arrives
             co, tgt = cam(lens=60, fstop=4.5)
             path(co, tgt, [(40, SCREEN + Vector((-0.10, -0.40, 0.30)), SCREEN + Vector((-0.04, 0.0, 0.0))),
@@ -391,7 +392,7 @@ def setup(name):
             if o.parent == g['encoder']: o.hide_render = False
         co, tgt = cam(lens=35, fstop=8)
         orbit(co, tgt, 72, 76, 50, -10, 0.70, 0.52, 0.40, 0.24, tz=(0.09, 0.015), step=0.25)
-        handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0)
+        handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(74.0, 'led_on')
     elif name == 'macro':    # low macro slide over the caps, shallow focus, colour drifting under them
         look.rig_dark(); leds(30.0, 0.0, 0.0); leds_key(F(76), t=0.3); leds_key(F(80), t=-1.0)
         co, tgt = cam(lens=85, fstop=2.2)
@@ -408,6 +409,6 @@ def setup(name):
         R = rig_studio(); s.view_settings.exposure = -1.0; leds(3.0, 1.0, 0.0)
         co, tgt = cam(lens=50, fstop=11)
         path(co, tgt, [(84, KB + Vector((0.0, -0.30, 0.62)), KB + Vector((0, 0.01, 0))), (90, KB + Vector((0.0, -0.27, 0.56)), KB + Vector((0, 0.01, 0)))])
-        expo(88.5, 90, -1.0, -6.0)
-    EV[:] = sorted([e for e in EV if t0 <= e['t'] < t1], key=lambda e: e['t'])
+        expo(88.5, 90, -1.0, -6.0); ev(85.0, 'logo')
+    EV[:] = sorted([e for e in EV if t0 <= e['t'] < t1 or (e['kind'] == 'key_up' and t0 <= e['t'] < t1 + 0.3)], key=lambda e: e['t'])
     return s.frame_start, s.frame_end
