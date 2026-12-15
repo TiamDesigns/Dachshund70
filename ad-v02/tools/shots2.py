@@ -2,7 +2,7 @@
 # frame = round(t * 24) + 1, so a shot renders frames F(t0)..F(t1)-1 and its events are in film seconds.
 # Usage (Blender):  import shots2; shots2.setup('build')  ->  (frame_start, frame_end)
 #                   shots2.EV  -> list of sound events for that shot
-import bpy, math, json, os, random
+import bpy, math, json, os, random, zlib
 from mathutils import Vector, Matrix
 import look, scene
 from shots import G, key, fcurves, leds, leds_key, screen
@@ -70,7 +70,7 @@ def energy(l, t, e):
 def light(name, loc, tgt, size, power, color='#FFF4E6', sx=None):
     return look.area(name, tuple(loc), tuple(tgt), size, power, color, sx=sx)
 
-def cyc(color='#CDBDA6', rough=0.8, r=1.5, h=1.8):
+def cyc(color='#CDBDA6', rough=0.8, r=2.0, h=2.0):
     """seamless studio bowl: a cylinder with a curved floor joint, so no horizon in any direction"""
     for o in list(bpy.data.objects):
         if o.name == 'floor': o.hide_render = True
@@ -85,7 +85,7 @@ def cyc(color='#CDBDA6', rough=0.8, r=1.5, h=1.8):
         v = [o.data.vertices[i].co for i in e.vertices]
         e.select = all(abs(c.z + h / 2) < 1e-4 for c in v) and all(c.length > r * 0.9 for c in v)
     bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.bevel(offset=0.6, segments=16, affect='EDGES')
+    bpy.ops.mesh.bevel(offset=1.0, segments=24, affect='EDGES')
     bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=True)
     bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth()
     o.data.materials.append(m); return o
@@ -197,7 +197,7 @@ def clip_inputs(name, t0, t1, pairs):
 
 # ---------------------------------------------------------------- shots
 def setup(name):
-    EV.clear(); random.seed(hash(name) & 0xffff)
+    EV.clear(); random.seed(zlib.crc32(name.encode()))   # same seed in every process, so resumed renders match
     s = bpy.context.scene; g = G(); t0, t1 = SHOTS[name]
     s.render.fps = FPS
     s.frame_start, s.frame_end = F(t0), F(t1) - 1
@@ -210,8 +210,8 @@ def setup(name):
 
     if name == 'tease':      # black void, light rakes across the knob's knurl, rack focus onto it
         look.rig_black_void(); screen(0.0)
-        sw = light('sweep', KNOB + Vector((-0.25, -0.05, 0.10)), KNOB, 0.04, 4.0, '#FFE6C8', sx=0.3)
-        light('kicker', KNOB + Vector((0.05, 0.20, 0.08)), KNOB, 0.15, 1.2, '#FFDDB8')
+        sw = light('sweep', KNOB + Vector((-0.25, -0.05, 0.10)), KNOB, 0.04, 2.0, '#FFE6C8', sx=0.3)
+        light('kicker', KNOB + Vector((0.05, 0.20, 0.08)), KNOB, 0.15, 2.5, '#FFDDB8')
         key(sw, F(0.3), location=KNOB + Vector((-0.25, -0.06, 0.10))); key(sw, F(3.8), location=KNOB + Vector((0.25, -0.06, 0.10)))
         sw.constraints.new('TRACK_TO').target = g['wheel']
         co, tgt = cam(lens=85, fstop=5.6)
@@ -400,7 +400,7 @@ def setup(name):
         handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(74.0, 'led_on')
     elif name == 'macro':    # low macro slide over the caps, shallow focus, colour drifting under them
         look.rig_dark(); leds(30.0, 0.0, 0.0); leds_key(F(76), t=0.3); leds_key(F(80), t=-1.0)
-        co, tgt = cam(lens=85, fstop=8)
+        co, tgt = cam(lens=85, fstop=11)
         path(co, tgt, [(76, (-0.17, -0.12, 0.05), (-0.10, -0.012, 0.027)), (80, (0.04, -0.13, 0.055), (0.07, -0.012, 0.027))], kind='LINEAR')
         handheld(co, 0.0004)
     elif name == 'reveal':   # big pull back in the cream studio
