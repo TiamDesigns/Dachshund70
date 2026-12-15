@@ -7,6 +7,7 @@
  *   ui_sim script.txt [fps] > frames.rgb
  *   ui_sim script.txt 30 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 240x320 -r 30 -i - out.mp4
  *   ui_sim --still t_ms script.txt > frame.rgb     (one frame at t_ms)
+ *   UI_SIM_NO_FINGERS=1 ...                        (no fingertips drawn)
  *   UI_SIM_FROM=t_ms ui_sim script.txt 24 > ...    (skip the frames before t_ms,
  *                                                   e.g. to warm up a scene)
  *
@@ -17,6 +18,8 @@
  *   page <home|lights|settings|inbox>
  *   tap <x> <y> [hold_ms]   (default 110 ms)
  *   drag <x0> <y0> <x1> <y1> <ms>
+ *   swipe <x0> <y0> <x1> <y1> <ms> [hold_ms]   (eased; the finger rests at
+ *                           the end for hold_ms before it lifts)
  *   knob <steps>
  *   key <ok|back|next|prev>
  *   card id=N src=claude|codex|antigravity|other kind=approve|choice|notify
@@ -53,7 +56,8 @@ static int event_count;
 /* Touch playback */
 struct touch {
     bool active;
-    uint32_t t0, t1;
+    uint32_t t0, t1, t2; /* down, at the end, lifted */
+    bool ease;
     int x0, y0, x1, y1;
 };
 static struct touch touches[8];
@@ -181,19 +185,21 @@ static void run_event(struct kb_ui *ui, struct kb_agent *a, const char *line, ui
         uint8_t pg = !strcmp(v, "lights") ? KB_UI_LIGHTS : !strcmp(v, "settings") ? KB_UI_SETTINGS
                    : !strcmp(v, "inbox") ? KB_UI_INBOX : KB_UI_HOME;
         kb_ui_show_page(ui, pg, now);
-    } else if (!strcmp(cmd, "tap") || !strcmp(cmd, "drag")) {
-        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, ms = 110;
+    } else if (!strcmp(cmd, "tap") || !strcmp(cmd, "drag") || !strcmp(cmd, "swipe")) {
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, ms = 110, hold = 0;
         if (!strcmp(cmd, "tap")) {
             int n = sscanf(rest, "%d %d %d", &x0, &y0, &ms);
             if (n < 3) ms = 110;
             x1 = x0;
             y1 = y0;
         } else {
-            sscanf(rest, "%d %d %d %d %d", &x0, &y0, &x1, &y1, &ms);
+            sscanf(rest, "%d %d %d %d %d %d", &x0, &y0, &x1, &y1, &ms, &hold);
         }
+        bool ease = !strcmp(cmd, "swipe");
         for (size_t i = 0; i < 8; i++) {
             if (!touches[i].active) {
-                touches[i] = (struct touch){true, now, now + (uint32_t)ms, x0, y0, x1, y1};
+                touches[i] = (struct touch){true,  now, now + (uint32_t)ms,
+                                            now + (uint32_t)(ms + hold), ease, x0, y0, x1, y1};
                 break;
             }
         }
@@ -250,6 +256,19 @@ static void run_event(struct kb_ui *ui, struct kb_agent *a, const char *line, ui
     }
 }
 
+/* Where a touch's finger is at now. Swipes ease in and out. */
+static void touch_pos(const struct touch *t, uint32_t now, int *x, int *y)
+{
+    int span = (int)(t->t1 - t->t0);
+    int el = now >= t->t1 ? span : (int)(now - t->t0);
+    int f = span ? el * 1024 / span : 1024;
+    if (t->ease) {
+        f = f < 512 ? 2 * f * f / 1024 : 1024 - 2 * (1024 - f) * (1024 - f) / 1024;
+    }
+    *x = t->x0 + (t->x1 - t->x0) * f / 1024;
+    *y = t->y0 + (t->y1 - t->y0) * f / 1024;
+}
+
 static void touch_step(struct kb_ui *ui, uint32_t now)
 {
     for (size_t i = 0; i < 8; i++) {
@@ -257,7 +276,7 @@ static void touch_step(struct kb_ui *ui, uint32_t now)
         if (!t->active || now < t->t0) {
             continue;
         }
-        if (now >= t->t1) {
+        if (now >= t->t2) {
             kb_ui_touch(ui, true, (int16_t)t->x1, (int16_t)t->y1, now);
             kb_ui_touch(ui, false, (int16_t)t->x1, (int16_t)t->y1, now);
             ripple_on = true;
@@ -267,10 +286,8 @@ static void touch_step(struct kb_ui *ui, uint32_t now)
             t->active = false;
             continue;
         }
-        int span = (int)(t->t1 - t->t0);
-        int el = (int)(now - t->t0);
-        int x = t->x0 + (t->x1 - t->x0) * el / (span ? span : 1);
-        int y = t->y0 + (t->y1 - t->y0) * el / (span ? span : 1);
+        int x, y;
+        touch_pos(t, now, &x, &y);
         kb_ui_touch(ui, true, (int16_t)x, (int16_t)y, now);
     }
 }
@@ -282,10 +299,8 @@ static void draw_fingers(struct kb_gfx *g, uint32_t now)
         if (!t->active || now < t->t0) {
             continue;
         }
-        int span = (int)(t->t1 - t->t0);
-        int el = (int)(now - t->t0);
-        int x = t->x0 + (t->x1 - t->x0) * el / (span ? span : 1);
-        int y = t->y0 + (t->y1 - t->y0) * el / (span ? span : 1);
+        int x, y;
+        touch_pos(t, now, &x, &y);
         kb_gfx_circle(g, (int16_t)x, (int16_t)y, 17, 0x2A1F19, 70);
         kb_gfx_round_outline(g, (int16_t)(x - 17), (int16_t)(y - 17), 34, 34, 17, 2, 0xFFFFFF, 200);
     }
@@ -382,7 +397,9 @@ int main(int argc, char **argv)
         struct kb_gfx g;
         kb_gfx_band(&g, frame, KB_UI_W, 0, KB_UI_H);
         kb_ui_draw(&ui, &g);
-        draw_fingers(&g, ft);
+        if (!getenv("UI_SIM_NO_FINGERS")) {
+            draw_fingers(&g, ft);
+        }
         for (size_t i = 0; i < (size_t)KB_UI_W * KB_UI_H; i++) {
             uint16_t v = frame[i];
             unsigned r5 = (v >> 11) & 31u, g6 = (v >> 5) & 63u, b5 = v & 31u;

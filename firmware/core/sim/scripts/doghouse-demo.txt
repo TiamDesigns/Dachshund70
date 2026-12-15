@@ -1,8 +1,10 @@
 # The Doghouse screen demo: home, lights, settings, and cards from three agents.
 # Render: see firmware/core/sim/README.md. caption/terminal lines feed the
 # presentation compositor (tools/compose_demo.py) and are ignored by ui_sim.
-# Coordinates: tabs at y 294 (x 30 / 90 / 150 / 210); approval buttons at
-# y 282 (Deny x 64, Allow x 176); the knob turns, "key ok" confirms.
+# Coordinates: tabs at y 294 (x 30 / 90 / 150 / 210). Approvals answer on the
+# swipe track at y 280 (the paw rests at x 120: right allows, left denies;
+# risky cards need the paw held at the right end). Always allow is a button at
+# y 223; question options at y 186 / 236 / 286.
 0 status board=Dachshund70 owner=Tiam layer=Base wpm=0 caps=0 num=1
 0 splash 2000
 0 caption "Doghouse Boards: the screen"
@@ -14,7 +16,7 @@
 10000 status wpm=86 caps=0
 12000 status wpm=94
 13600 caption "Lights: effect, brightness, colour"
-14000 tap 176 177
+14000 tap 176 189
 14000 status wpm=0
 15400 tap 210 127
 16300 tap 210 127
@@ -36,39 +38,34 @@
 28400 tap 200 236
 29600 tap 140 236
 30600 tap 30 294
-31400 caption "AI agents ask. You answer on the keyboard."
+31400 caption "AI agents ask. Swipe right to allow."
 31600 terminal "!clear"
 31600 terminal "$ claude"
 32100 terminal "> run the tests before you push"
 32800 terminal "* Bash(npm test -- --watch=false)"
 32900 terminal "  Waiting for an answer on the keyboard..."
 32900 card id=1 src=claude kind=approve timeout=60 flags=mono title="Run this command?" detail="dachshund70 · Bash" body="npm test -- --watch=false" opts="Allow|Deny"
-35400 tap 176 282
+35200 swipe 120 280 214 280 500
 36200 terminal "  Allowed on the keyboard"
 36700 terminal "  42 passing (1.9 s)"
 37400 poll 1
-38400 caption "Risky commands start on Deny. Allow needs a hold."
+38400 caption "Risky? Swipe and hold to allow, or swipe left to deny."
 38600 terminal "!clear"
 38600 terminal "$ codex"
 39000 terminal "> clean up and ship it"
 39600 terminal "* shell: rm -rf dist && git push --force"
 39700 card id=2 src=codex kind=approve timeout=60 flags=mono,danger sel=1 title="Run this command?" detail="website · shell" body="rm -rf dist && git push --force origin main" opts="Allow|Deny"
-42000 tap 176 282 300
-43200 knob 1
-44000 knob -1
-44800 key ok
+41600 swipe 120 280 214 280 520 420
+43400 swipe 120 280 26 280 520
 45600 terminal "  Denied on the keyboard."
 46100 terminal "  OK, I'll open a pull request instead."
 46600 poll 2
-47400 caption "Questions: turn the knob, press OK"
+47400 caption "Questions: tap an answer"
 47600 terminal "!clear"
 47600 terminal "$ claude"
 48000 terminal "* AskUserQuestion: Which database?"
 48200 card id=3 src=claude kind=choice timeout=90 title="Which database?" detail="api · question" body="About 2 GB of orders a year, mostly reads." opts="Postgres|SQLite|DynamoDB"
-50000 knob 1
-50800 knob 1
-51500 knob -1
-52400 key ok
+51600 tap 120 236
 53100 terminal "  Answer: SQLite"
 53700 poll 3
 54600 caption "Notifications when an agent is done"
@@ -81,9 +78,7 @@
 59600 terminal "$ claude"
 60000 terminal "* Edit(src/ui.c)"
 60200 card id=5 src=claude kind=approve timeout=60 flags=mono title="Edit ui.c?" detail="dachshund70 · Edit" body="firmware/core/src/ui.c\n- #define TOAST_MS 4000u\n+ #define TOAST_MS 4200u" opts="Allow|Always allow|Deny"
-62400 knob -1
-63000 knob -1
-63800 key ok
+63200 tap 120 223
 64500 terminal "  Always allowed: Edit in this project"
 65100 poll 5
 65800 caption "No answer? The computer asks instead"
