@@ -1,22 +1,21 @@
-# Ad clip "set" (8 s): render with UI_SIM_FROM=2000; clip time = t - 2 s.
-# Lights by knob (UI_OK starts and ends editing a row), then on to Settings
-# by turning past the last row, and N-key rollover switched with UI_OK.
+# Ad clip "set" (8 s): render with UI_SIM_FROM=2000 UI_SIM_NO_FINGERS=1;
+# clip time = t - 2 s. Lights by touch (effect arrow, brightness slider), the
+# colour by knob (UI_OK starts and ends editing the row), then Settings by
+# its tab, the knob down the list, and N-key rollover switched off by touch.
 0 status board=Dachshund70 owner=Tiam layer=Base wpm=0 caps=0 num=1
-0 set effect=2 hue=0 brightness=80 speed=55
+0 set effect=2 hue=0 brightness=55 speed=55
 100 page lights
-1500 key ok
-2400 key ok
-2800 knob 1
-3600 knob 1
-4000 key ok
-4400 knob 1
+2400 tap 210 127
+3100 tap 210 127
+3800 drag 130 175 200 175 700
+4800 knob 1
 5200 knob 1
-5600 knob 1
-5900 key ok
+5600 key ok
+6000 knob 1
 6400 knob 1
-6800 key back
-7000 knob 1
-7800 knob 1
-8400 knob 1
-9000 key ok
+6800 key ok
+7200 tap 150 294
+8000 knob 1
+8500 knob 1
+9200 tap 200 200
 9990 end

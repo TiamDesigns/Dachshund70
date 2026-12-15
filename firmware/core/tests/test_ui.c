@@ -109,6 +109,21 @@ static void tap(uint32_t *now, int16_t x, int16_t y)
     run(now, 20);
 }
 
+/* Drag along the swipe track from x0 to x1, wait hold_ms there, let go. */
+static void swipe(uint32_t *now, int16_t x0, int16_t x1, uint32_t hold_ms)
+{
+    const int16_t y = 280; /* the middle of the track */
+    kb_ui_touch(&ui, true, x0, y, *now);
+    run(now, 20);
+    for (int i = 1; i <= 8; i++) {
+        kb_ui_touch(&ui, true, (int16_t)(x0 + (x1 - x0) * i / 8), y, *now);
+        run(now, 20);
+    }
+    run(now, hold_ms);
+    kb_ui_touch(&ui, false, x1, y, *now);
+    run(now, 20);
+}
+
 static void setup(uint32_t *now)
 {
     kb_agent_init(&agent);
@@ -126,8 +141,15 @@ static void test_approve_by_touch(void)
     run(&now, 500);
     KB_CHECK(ui.card_open);
     KB_CHECK(kb_ui_wants_knob(&ui, now));
-    /* Allow is the right-hand button at the bottom. */
-    tap(&now, 175, 290);
+    /* A tap on the track only wiggles the paw. */
+    tap(&now, 200, 280);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_WAITING);
+    /* A short swipe springs back. */
+    swipe(&now, 120, 150, 0);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_WAITING);
+    run(&now, 400);
+    /* Swiping right allows. */
+    swipe(&now, 120, 210, 0);
     KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_ANSWERED);
     KB_CHECK_EQ(choice, 0);
     KB_CHECK_EQ(ui.result, 1);
@@ -220,10 +242,11 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     run(&now, 600);
     KB_CHECK_EQ(ui.card_sel, 1); /* starts on Deny */
 
-    /* A quick tap on Allow does nothing, and focus goes back to Deny. */
-    tap(&now, 176, 282);
+    /* A swipe right that lets go at once does nothing on a risky card. */
+    swipe(&now, 120, 215, 0);
     KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
     KB_CHECK_EQ(ui.card_sel, 1);
+    run(&now, 400);
 
     /* OK on Allow arms it; a second OK allows. */
     kb_ui_knob(&ui, 1, now);
@@ -239,7 +262,7 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     run(&now, 1800);
     KB_CHECK(!ui.card_open);
 
-    /* Holding Allow for most of a second allows. */
+    /* Swiping right and holding the paw at the end allows. */
     KB_CHECK_EQ(kb_agent_begin(&agent, 21, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE,
                                KB_AGENT_FLAG_DANGER, 60, 2, 1),
                 0);
@@ -248,14 +271,32 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     kb_agent_text(&agent, 21, KB_AGENT_FIELD_OPTION0 + 1, 0, (const uint8_t *)"Deny", 4);
     KB_CHECK_EQ(kb_agent_show(&agent, 21, now), 0);
     run(&now, 600);
-    kb_ui_touch(&ui, true, 176, 282, now);
-    run(&now, 500);
+    swipe(&now, 120, 215, 500);
     KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_WAITING);
-    run(&now, 400);
+    run(&now, 600);
+    swipe(&now, 120, 215, 900);
     KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_ANSWERED);
     KB_CHECK_EQ(choice, 0);
-    kb_ui_touch(&ui, false, 176, 282, now);
     run(&now, 1800);
+    KB_CHECK(!ui.card_open);
+}
+
+static void test_swipe_left_denies(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    card(30, KB_AGENT_APPROVE, 3, now, 60); /* Allow, Always allow, Deny */
+    run(&now, 600);
+    swipe(&now, 120, 170, 0); /* springs back: the next drag starts in the middle */
+    run(&now, 500);
+    swipe(&now, 120, 30, 0);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 30, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 2);
+    KB_CHECK_EQ(ui.result, 2);
+    run(&now, 1800);
+    KB_CHECK(!ui.card_open);
+    KB_CHECK_EQ(ui.history[0].outcome, 2);
 }
 
 static void test_settings_stepper(void)
@@ -408,6 +449,7 @@ int main(void)
     KB_RUN(test_gfx_basics);
     KB_RUN(test_text_measure_and_wrap);
     KB_RUN(test_approve_by_touch);
+    KB_RUN(test_swipe_left_denies);
     KB_RUN(test_approve_by_knob_and_keys);
     KB_RUN(test_expiry_and_cancel_close_the_card);
     KB_RUN(test_risky_needs_a_hold_or_two_presses);

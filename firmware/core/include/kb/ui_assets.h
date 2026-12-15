@@ -18,14 +18,30 @@ extern const struct kb_font kb_font_title;
 extern const struct kb_font kb_font_display;
 extern const struct kb_font kb_font_mono;
 
+extern const struct kb_image kb_icon_av_antigravity_30; /* 30x30 colour */
+extern const struct kb_image kb_icon_av_antigravity_40; /* 40x40 colour */
+extern const struct kb_image kb_icon_av_claude_30; /* 30x30 colour */
+extern const struct kb_image kb_icon_av_claude_40; /* 40x40 colour */
+extern const struct kb_image kb_icon_av_codex_30; /* 30x30 colour */
+extern const struct kb_image kb_icon_av_codex_40; /* 40x40 colour */
+extern const struct kb_image kb_icon_av_other_30; /* 30x30 colour */
+extern const struct kb_image kb_icon_av_other_40; /* 40x40 colour */
 extern const struct kb_image kb_icon_dog_120; /* 120x62 colour */
 extern const struct kb_image kb_icon_dog_64; /* 64x34 colour */
+extern const struct kb_image kb_icon_dog_run_a; /* 72x38 colour */
+extern const struct kb_image kb_icon_dog_run_b; /* 72x38 colour */
+extern const struct kb_image kb_icon_dog_sit_72; /* 72x38 colour */
 extern const struct kb_image kb_icon_dog_sleep_120; /* 120x62 colour */
 extern const struct kb_image kb_icon_dog_sleep_44; /* 44x24 colour */
 extern const struct kb_image kb_icon_dog_trot_a; /* 44x24 colour */
 extern const struct kb_image kb_icon_dog_trot_b; /* 44x24 colour */
 extern const struct kb_image kb_icon_logo_28; /* 28x28 colour */
 extern const struct kb_image kb_icon_logo_64; /* 64x64 colour */
+extern const struct kb_image kb_icon_peek_40; /* 40x28 colour */
+extern const struct kb_image kb_icon_res_grumpy; /* 112x60 colour */
+extern const struct kb_image kb_icon_res_happy; /* 112x60 colour */
+extern const struct kb_image kb_icon_res_letter; /* 112x60 colour */
+extern const struct kb_image kb_icon_res_sleepy; /* 112x60 colour */
 extern const struct kb_image kb_icon_bell; /* 20x20 mask */
 extern const struct kb_image kb_icon_bolt; /* 20x20 mask */
 extern const struct kb_image kb_icon_check; /* 22x22 mask */

@@ -144,12 +144,21 @@ struct kb_ui {
     struct kb_ui_anim card_anim; /* sliding in */
     uint8_t card_sel;
     uint8_t card_sel_prev;      /* the focus ring slides from here */
+    bool card_knob;             /* the knob or keys were used on this card: show their pick */
     struct kb_ui_anim sel_anim;
     int16_t card_scroll; /* body lines scrolled */
     /* Risky cards: allow by holding (touch) or pressing twice (knob). */
     bool holding;
     struct kb_ui_anim hold_anim;
     uint32_t armed_until;
+    /* Approvals: the paw on the swipe track (right allows, left denies). */
+    int16_t swipe_dx;              /* thumb offset from the middle, px */
+    int16_t swipe_start;           /* thumb offset when the drag began */
+    int16_t swipe_from;            /* where the thumb eases from */
+    bool swiping;                  /* a finger drags the thumb */
+    bool swipe_done;               /* answered: the thumb eases to its end */
+    struct kb_ui_anim swipe_anim;  /* spring back, or to the end */
+    struct kb_ui_anim nudge_anim;  /* a tap on the track: show that it slides */
     uint8_t result;      /* 0 none, else the history outcome being stamped */
     uint8_t result_choice;
     struct kb_ui_anim result_anim;
@@ -176,9 +185,7 @@ struct kb_ui {
     int16_t touch_scroll0; /* the list's scroll when the finger went down */
     bool scrolling;        /* this touch scrolls a list */
 
-    /* Home: words per minute over the last minute, and the trotting dog. */
-    uint8_t wpm_hist[30]; /* one sample every 2 s, oldest first */
-    uint32_t wpm_sample_at;
+    /* Home: the running dog. */
     uint32_t last_tick;
     uint32_t dog_pos;     /* 1/1024 px */
     uint32_t dog_idle_at; /* when typing stopped */

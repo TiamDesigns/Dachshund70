@@ -62,22 +62,23 @@ There are two themes: Cream (light) and Den (dark). Every text colour is at leas
 
 - **Header**
   - A 4 px countdown bar across the top. It is the agent's colour, turns ochre at 10 s, and turns red at 5 s.
-  - A 40 px agent badge, the agent's name and the context.
+  - The agent's dachshund avatar (40 px; 30 px in the Inbox and toasts), its name and the context. Claude Code wears a bandana on terracotta, Codex is a black-and-tan with glasses, Antigravity wears goggles on sage. The agents keep their real names.
   - Seconds left, which pulse in the last 5 s.
 - **Layout:** the question in title type (two lines at most), then the body. Short bodies are balanced in the space above the buttons.
-- **Buttons**
-  - Deny | Allow sit on the same bottom row on every approval.
-  - Extra options, such as Always allow, are full-width rows above them.
-  - The knob visits options in reading order.
+- **Swipe to answer** (approvals with Deny and Allow)
+  - A 56 px track across the bottom: Deny with a cross on the left, Allow with a check on the right, and a paw in the middle.
+  - Drag the paw right to allow or left to deny. Letting go past 70 % of the travel answers; short of that the paw springs back (320 ms, back-out). The drag can start anywhere on the track.
+  - As the paw moves, the track and paw take the colour of that side, the question leans a quarter of the way with it, the card takes a wash of the colour, and an ALLOW or DENY stamp fades in. The paw turns into a check or a cross near the end.
+  - A tap on the track answers nothing: the paw wiggles to show it slides.
+  - Extra options, such as Always allow, are full-width buttons above the track. Questions (choice cards) keep tap-to-answer rows.
+  - The knob visits options in reading order. On Deny or Allow the paw leans 40 % towards that side and its label turns bold; UI_OK answers.
 - **Risky requests** (`danger` flag)
   - A red top edge and a "Risky" banner, while the title stays in normal text colour.
-  - Focus starts on Deny.
-  - Allow needs an 800 ms hold by touch. A quick tap does nothing and focus goes back to Deny.
-  - By keys, Allow needs OK twice within 3 s.
-- **Confirming**
-  - The PEC09 encoder has no push switch, so confirming is the UI_OK key or a tap.
-  - The hint line says so ("Turn the knob, then press OK").
-- **Results:** a soft tint of the result colour, a ripple, a disc that pops (back-out), the result word, and one line of consequence ("Claude Code will go ahead"). The result holds for 1.25 s, then the card slides away (ease-in, 200 ms).
+  - The right end reads "Hold" in red. Swipe right and keep the paw at the end for 800 ms: a red line fills along the track, and the hint says "Keep holding...". Letting go early springs back. Swiping left denies as usual.
+  - Focus starts on Deny. By keys, Allow needs OK twice within 3 s.
+  - The hint line says "Swipe right and hold to allow".
+- **Confirming:** touch first. The PEC09 encoder has no push switch, so the knob's pick is confirmed by the UI_OK key.
+- **Results:** a soft tint of the result colour, a ripple, and a dachshund that hops in on a soft disc with a small check, cross or clock badge: happy and wagging for Allowed, a grumpy black-and-tan for Denied, one carrying a letter for Sent, and a sleeping one for Timed out ("On your computer" keeps the terminal disc). Then the result word and one line of consequence ("Claude Code will go ahead"). The result holds for 1.25 s, then the card slides away (ease-in, 200 ms).
 - **Notifications** are a toast that drops in and shows how long it will stay. While a card is up, a notification goes to the Inbox only.
 
 ## Motion
@@ -91,18 +92,21 @@ There are two themes: Cream (light) and Den (dark). Every text colour is at leas
 | Focus ring / highlight slide | 140 ms | ease-out |
 | Stepper opening | 180 ms | ease-out |
 | Press | 100 ms | 2 px drop and 8 % darker |
-| Result disc pop | 340 ms | back-out |
+| Result disc pop, dog hop-in | 340 / 300 ms | back-out |
 | Result ripple | 560 ms | ease-out, fading |
-| Hold to allow | 800 ms | linear fill |
+| Swipe spring-back | 320 ms | back-out |
+| Tap nudge (paw wiggle) | 700 ms | two swings, dying away |
+| Paw to the end on answer | 160 ms | ease-out |
+| Swipe and hold to allow (risky) | 800 ms | linear fill |
 | Toast in / out | 260 / 200 ms | ease-out / ease-in |
 | List scroll easing | ~90 ms constant | exponential |
 
 ## Brand details
 
-- On Home, a dachshund trots along a rug at the bottom of the screen, at the pace you type. It naps (with a "z") 5 s after you stop.
+- On Home, a dachshund runs inside the words-per-minute card while you type, its legs keeping pace, with speed lines behind it (more lines the faster you type). It sits when you pause and naps (with a "z") 5 s after you stop.
+- On Settings, a dachshund peeks in over the edge of the list.
 - The splash's "BOARDS" letters settle together under the wordmark while the dog trots across.
 - The empty Inbox shows a sleeping pup and "Nothing to sniff out".
-- After Allowed, the check gives a small wag.
-- Home's words-per-minute card shows the last minute as a line.
+- After Allowed, the dog gives a small wag.
 
-The screen idles without redraws, except while the dog trots, a card or toast is up, or the lights preview runs.
+The screen idles without redraws, except while the dog runs, a card or toast is up, or the lights preview runs.

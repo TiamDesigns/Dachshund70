@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Screen UI v03: swipe to answer, more dachshunds (2026-12-15)
+
+- Tiam sent a mock-up: swipe right to allow and left to deny on agent approvals, and more dachshunds.
+- Approvals now answer on a swipe track (`ui.c`). A paw rests in the middle with Deny on the left and Allow on the right. Letting go past 70 % of the travel answers, and anything shorter springs back. While swiping, the card leans and tints, and an ALLOW or DENY stamp appears. A tap only wiggles the paw. Risky approvals need the paw held at the right end for 800 ms; with keys, OK twice. The knob leans the paw towards its pick. Questions keep tap rows, and Always allow stays a button above the track.
+- Dachshund art (`tools/render_icons.mjs`): an avatar per agent (the real agent names are kept); result dogs (happy for Allowed, grumpy black-and-tan for Denied, one with a letter for Sent, a sleepy one for Timed out); a dog on Home that runs with speed lines while you type and sits or naps otherwise (it replaces the sparkline and the rug dog); and a dog peeking in on Settings.
+- `ui_sim` gained `swipe x0 y0 x1 y1 ms [hold_ms]` and `UI_SIM_NO_FINGERS`. The demo and ad scripts answer by touch.
+- Tests: the touch approval, the risky swipe-and-hold and a new left-swipe deny test, which includes a spring-back before the next drag. Core 22/22 pass.
+- Renders are in project files `screen-ui/v03/`. The ad clips with touch events are in `screen-ui/ad-v03/`.
+- Not tested on hardware: swipe feel on the CST328 is unknown (the touch is polled, and INT is not wired).
+
 ### Screen UI redesign, v02 (2026-12-15)
 
 - Tiam asked for a much better screen UI, built on UI/UX fundamentals. A design review of v01 found 10 problems, including: the risky Allow button was the loudest thing on the card, Den's Allow button had 2.3:1 contrast, button order changed between cards, the countdown was a 13 px chip, a header was repeated on every page, and touch targets were too small. The redesign follows `firmware/core/sim/DESIGN.md`.
