@@ -699,3 +699,143 @@ size_t kb_proto_get_timing_resp_encode(const struct kb_proto_get_timing_resp *in
     put32(p + 14, in->scans);
     return 18u;
 }
+
+int kb_proto_get_agent_resp_decode(const uint8_t *p, size_t len, struct kb_proto_get_agent_resp *out)
+{
+    if (len != 3u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->enabled = p[0];
+    out->pending = p[1];
+    out->max_cards = p[2];
+    return 0;
+}
+
+size_t kb_proto_get_agent_resp_encode(const struct kb_proto_get_agent_resp *in, uint8_t *p)
+{
+    p[0] = in->enabled;
+    p[1] = in->pending;
+    p[2] = in->max_cards;
+    return 3u;
+}
+
+int kb_proto_agent_begin_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_begin_req *out)
+{
+    if (len != 9u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    out->source = p[2];
+    out->kind = p[3];
+    out->flags = p[4];
+    out->timeout_s = get16(p + 5);
+    out->option_count = p[7];
+    out->selected = p[8];
+    return 0;
+}
+
+size_t kb_proto_agent_begin_req_encode(const struct kb_proto_agent_begin_req *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    p[2] = in->source;
+    p[3] = in->kind;
+    p[4] = in->flags;
+    put16(p + 5, in->timeout_s);
+    p[7] = in->option_count;
+    p[8] = in->selected;
+    return 9u;
+}
+
+int kb_proto_agent_text_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_text_req *out)
+{
+    if (len < 5u || len - 5u > 55u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    out->field = p[2];
+    out->offset = get16(p + 3);
+    out->data_count = (uint8_t)(len - 5u);
+    memcpy(out->data, p + 5, out->data_count);
+    return 0;
+}
+
+size_t kb_proto_agent_text_req_encode(const struct kb_proto_agent_text_req *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    p[2] = in->field;
+    put16(p + 3, in->offset);
+    size_t n = in->data_count < 55u ? in->data_count : 55u;
+    memcpy(p + 5, in->data, n);
+    return 5u + n;
+}
+
+int kb_proto_agent_show_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_show_req *out)
+{
+    if (len != 2u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    return 0;
+}
+
+size_t kb_proto_agent_show_req_encode(const struct kb_proto_agent_show_req *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    return 2u;
+}
+
+int kb_proto_agent_poll_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_poll_req *out)
+{
+    if (len != 2u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    return 0;
+}
+
+size_t kb_proto_agent_poll_req_encode(const struct kb_proto_agent_poll_req *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    return 2u;
+}
+
+int kb_proto_agent_poll_resp_decode(const uint8_t *p, size_t len, struct kb_proto_agent_poll_resp *out)
+{
+    if (len != 4u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    out->state = p[2];
+    out->choice = p[3];
+    return 0;
+}
+
+size_t kb_proto_agent_poll_resp_encode(const struct kb_proto_agent_poll_resp *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    p[2] = in->state;
+    p[3] = in->choice;
+    return 4u;
+}
+
+int kb_proto_agent_cancel_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_cancel_req *out)
+{
+    if (len != 2u) {
+        return -1;
+    }
+    memset(out, 0, sizeof(*out));
+    out->id = get16(p + 0);
+    return 0;
+}
+
+size_t kb_proto_agent_cancel_req_encode(const struct kb_proto_agent_cancel_req *in, uint8_t *p)
+{
+    put16(p + 0, in->id);
+    return 2u;
+}

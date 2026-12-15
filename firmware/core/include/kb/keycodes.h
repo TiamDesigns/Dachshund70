@@ -293,6 +293,17 @@ typedef uint16_t kb_keycode_t;
 #define DM_PLY1 0x7303u
 #define DM_PLY2 0x7304u
 
+/*
+ * Screen keys (boards with a touch screen): answer AI agent cards and work
+ * the screen's menus. UI_OK picks the highlighted option (or gives the knob
+ * to the screen), UI_BACK denies an approval or steps back, UI_NEXT and
+ * UI_PREV move the highlight or switch tabs. Without a screen they do nothing.
+ */
+#define UI_OK 0x7400u
+#define UI_BACK 0x7401u
+#define UI_NEXT 0x7402u
+#define UI_PREV 0x7403u
+
 #define M(n) ((kb_keycode_t)(KB_KC_MACRO | ((n) & 0x1Fu)))
 #define TD(n) ((kb_keycode_t)(KB_KC_TAP_DANCE | ((n) & 0xFu)))
 

@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "kb/agent.h"
 #include "kb/features.h"
 #include "kb/keymap.h"
 #include "kb/protocol_gen.h"
@@ -73,6 +74,13 @@ struct kb_protocol_ops {
      */
     void (*get_dongle)(struct kb_proto_get_dongle_resp *out, void *ctx);
     uint8_t (*pair_dongle)(uint8_t mode, void *ctx);
+    /*
+     * The clock for agent cards' deadlines, in milliseconds (the one the
+     * firmware passes to kb_agent_tick). Needed when agent is set.
+     */
+    uint32_t (*now_ms)(void *ctx);
+    /* An agent card was shown or cancelled (called with the lock held). Optional. */
+    void (*agent_changed)(void *ctx);
     /* Guard keymap changes against the scan thread. Optional. */
     void (*lock)(void *ctx);
     void (*unlock)(void *ctx);
@@ -108,6 +116,11 @@ struct kb_protocol {
      */
     struct kb_settings *settings;
     struct kb_indicator_config *indicators;
+    /*
+     * The screen's agent cards (guarded by ops->lock). NULL: the agent
+     * commands answer not_supported.
+     */
+    struct kb_agent *agent;
 };
 
 /*

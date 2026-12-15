@@ -695,6 +695,124 @@ static void test_codec_round_trip(void)
     KB_CHECK_EQ(kb_proto_set_keymap_chunk_req_decode(buf, 60, &c2), -1);
 }
 
+static uint8_t agent_begin(uint16_t id, uint8_t source, uint8_t kind, uint8_t flags,
+                           uint16_t timeout, uint8_t options, uint8_t selected)
+{
+    struct kb_proto_agent_begin_req r = {id, source, kind, flags, timeout, options, selected};
+    uint8_t p[KB_PROTO_MAX_PAYLOAD];
+    size_t n = kb_proto_agent_begin_req_encode(&r, p);
+    return call(KB_PROTO_CMD_AGENT_BEGIN, p, (uint8_t)n);
+}
+
+static uint8_t agent_text(uint16_t id, uint8_t field, uint16_t offset, const char *text)
+{
+    struct kb_proto_agent_text_req r;
+    memset(&r, 0, sizeof(r));
+    r.id = id;
+    r.field = field;
+    r.offset = offset;
+    r.data_count = (uint8_t)strlen(text);
+    memcpy(r.data, text, r.data_count);
+    uint8_t p[KB_PROTO_MAX_PAYLOAD];
+    size_t n = kb_proto_agent_text_req_encode(&r, p);
+    return call(KB_PROTO_CMD_AGENT_TEXT, p, (uint8_t)n);
+}
+
+static uint8_t agent_id_cmd(uint8_t command, uint16_t id)
+{
+    uint8_t p[2] = {(uint8_t)id, (uint8_t)(id >> 8)};
+    return call(command, p, 2);
+}
+
+static void test_agent_cards(void)
+{
+    fx_init();
+    fx.now = 1000;
+
+    /* get_agent */
+    KB_CHECK_EQ(call(KB_PROTO_CMD_GET_AGENT, NULL, 0), KB_PROTO_OK);
+    struct kb_proto_get_agent_resp ga;
+    KB_CHECK_EQ(kb_proto_get_agent_resp_decode(payload(), payload_len(), &ga), 0);
+    KB_CHECK_EQ(ga.enabled, 1);
+    KB_CHECK_EQ(ga.pending, 0);
+    KB_CHECK_EQ(ga.max_cards, KB_AGENT_MAX_CARDS);
+
+    /* Upload and show an approval */
+    KB_CHECK_EQ(agent_begin(7, KB_AGENT_SRC_CLAUDE, KB_AGENT_APPROVE, KB_AGENT_FLAG_MONO, 30, 2, 0),
+                KB_PROTO_OK);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_TITLE, 0, "Run this command?"), KB_PROTO_OK);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_BODY, 0, "npm "), KB_PROTO_OK);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_BODY, 4, "test"), KB_PROTO_OK);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_OPTION0, 0, "Allow"), KB_PROTO_OK);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_OPTION0 + 1, 0, "Deny"), KB_PROTO_OK);
+    /* option past the count, wrong id, text past the end */
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_OPTION0 + 2, 0, "x"), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_text(8, KB_AGENT_FIELD_TITLE, 0, "x"), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_OPTION0, KB_AGENT_OPTION_MAX - 1, "x"),
+                KB_PROTO_OUT_OF_RANGE);
+    KB_CHECK_EQ(agent_text(7, KB_AGENT_FIELD_BODY, 0xFFFF, "x"), KB_PROTO_OUT_OF_RANGE);
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 7), KB_PROTO_OK);
+    KB_CHECK_EQ(fx.agent_changes, 1);
+    KB_CHECK(!fx.locked);
+    KB_CHECK_EQ(fx.agent.cards[0].body[0], 'n');
+    KB_CHECK(strcmp(fx.agent.cards[0].body, "npm test") == 0);
+
+    /* Waiting, then answered on the keyboard */
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_POLL, 7), KB_PROTO_OK);
+    struct kb_proto_agent_poll_resp pr;
+    KB_CHECK_EQ(kb_proto_agent_poll_resp_decode(payload(), payload_len(), &pr), 0);
+    KB_CHECK_EQ(pr.id, 7);
+    KB_CHECK_EQ(pr.state, KB_AGENT_STATE_WAITING);
+    KB_CHECK_EQ(kb_agent_answer(&fx.agent, 7, 1, fx.now), 0);
+    agent_id_cmd(KB_PROTO_CMD_AGENT_POLL, 7);
+    kb_proto_agent_poll_resp_decode(payload(), payload_len(), &pr);
+    KB_CHECK_EQ(pr.state, KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(pr.choice, 1);
+    /* Reported once */
+    agent_id_cmd(KB_PROTO_CMD_AGENT_POLL, 7);
+    kb_proto_agent_poll_resp_decode(payload(), payload_len(), &pr);
+    KB_CHECK_EQ(pr.state, KB_AGENT_STATE_NONE);
+
+    /* Expiry: the poll ticks the clock */
+    agent_begin(9, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE, 0, 5, 1, 0);
+    agent_text(9, KB_AGENT_FIELD_TITLE, 0, "Apply patch?");
+    agent_text(9, KB_AGENT_FIELD_OPTION0, 0, "Allow");
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 9), KB_PROTO_OK);
+    fx.now += 5000;
+    agent_id_cmd(KB_PROTO_CMD_AGENT_POLL, 9);
+    kb_proto_agent_poll_resp_decode(payload(), payload_len(), &pr);
+    KB_CHECK_EQ(pr.state, KB_AGENT_STATE_EXPIRED);
+
+    /* Bad cards */
+    KB_CHECK_EQ(agent_begin(1, 9, KB_AGENT_APPROVE, 0, 0, 2, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, 7, 0, 0, 2, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, KB_AGENT_CHOICE, 0, 0, 1, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, KB_AGENT_APPROVE, 0, 0, 2, 2), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, KB_AGENT_NOTIFY, 0, 601, 0, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, KB_AGENT_NOTIFY, 0x80, 0, 0, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(0xFFFF, 0, KB_AGENT_NOTIFY, 0, 0, 0, 0), KB_PROTO_BAD_VALUE);
+    KB_CHECK_EQ(agent_begin(1, 0, KB_AGENT_APPROVE, 0, 0, 1, 0), KB_PROTO_OK);
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 1), KB_PROTO_BAD_VALUE); /* no title */
+    agent_text(1, KB_AGENT_FIELD_TITLE, 0, "t");
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 1), KB_PROTO_BAD_VALUE); /* empty option */
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 2), KB_PROTO_BAD_VALUE); /* not uploading */
+    KB_CHECK_EQ(call(KB_PROTO_CMD_AGENT_SHOW, NULL, 0), KB_PROTO_BAD_LENGTH);
+
+    /* Cancel */
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_CANCEL, 1234), KB_PROTO_OUT_OF_RANGE);
+
+    /* Switched off on the screen */
+    kb_agent_set_enabled(&fx.agent, false);
+    agent_begin(3, 0, KB_AGENT_NOTIFY, 0, 0, 0, 0);
+    agent_text(3, KB_AGENT_FIELD_TITLE, 0, "hi");
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_SHOW, 3), KB_PROTO_NOT_SUPPORTED);
+
+    /* A build without a screen */
+    fx_proto.agent = NULL;
+    KB_CHECK_EQ(call(KB_PROTO_CMD_GET_AGENT, NULL, 0), KB_PROTO_NOT_SUPPORTED);
+    KB_CHECK_EQ(agent_id_cmd(KB_PROTO_CMD_AGENT_POLL, 1), KB_PROTO_NOT_SUPPORTED);
+}
+
 int main(void)
 {
     KB_RUN(test_handshake);
@@ -714,5 +832,6 @@ int main(void)
     KB_RUN(test_power_and_timing);
     KB_RUN(test_device_control);
     KB_RUN(test_codec_round_trip);
+    KB_RUN(test_agent_cards);
     return KB_TEST_RESULT();
 }

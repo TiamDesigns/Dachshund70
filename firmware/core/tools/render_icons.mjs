@@ -1,0 +1,110 @@
+// Rasterise the screen UI's icons to PNG with headless Chromium (Playwright).
+//
+//   node firmware/core/tools/render_icons.mjs
+//
+// Writes firmware/core/assets/icons/*.png. gen_ui_assets.py then packs them
+// (and the fonts) into firmware/core/src/ui_assets.c. The PNGs are committed,
+// so only run this after changing an icon here.
+//
+// Mask icons are drawn in white and tinted when drawn; colour icons keep the
+// Doghouse palette (the house logo and the dachshund from app/src/lib).
+
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "icons");
+
+const STROKE = 'fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+
+// name, size in pixels, viewBox, body. Mask icons use a 24 x 24 box.
+const MASKS = {
+  home: `<path ${STROKE} d="M3.5 11 12 3.5l8.5 7.5"/><path ${STROKE} d="M6 9.5V20h12V9.5"/><path fill="#fff" d="M10 20v-4.5a2 2 0 0 1 4 0V20z"/>`,
+  lights: `<path ${STROKE} d="M9 17.5h6M10 21h4"/><path ${STROKE} d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>`,
+  settings: `<circle ${STROKE} cx="12" cy="12" r="3.2"/><path ${STROKE} d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>`,
+  inbox: `<path ${STROKE} d="M6 16V11a6 6 0 0 1 12 0v5l1.8 2.2H4.2z"/><path ${STROKE} d="M10 21h4"/>`,
+  check: `<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 10 17.5 19.5 7"/>`,
+  check_lg: `<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 10 17.5 19.5 7"/>`,
+  cross_lg: `<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>`,
+  cross: `<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>`,
+  chev_r: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>`,
+  chev_l: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/>`,
+  paw: `<ellipse fill="#fff" cx="12" cy="16" rx="5" ry="4.2"/><ellipse fill="#fff" cx="5.2" cy="10.4" rx="2.1" ry="2.6"/><ellipse fill="#fff" cx="9.2" cy="6.2" rx="2.1" ry="2.7"/><ellipse fill="#fff" cx="14.8" cy="6.2" rx="2.1" ry="2.7"/><ellipse fill="#fff" cx="18.8" cy="10.4" rx="2.1" ry="2.6"/>`,
+  bolt: `<path fill="#fff" d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z"/>`,
+  lock: `<rect fill="#fff" x="5" y="10.5" width="14" height="10.5" rx="2.5"/><path ${STROKE} d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>`,
+  clock: `<circle ${STROKE} cx="12" cy="12" r="8.5"/><path ${STROKE} d="M12 7.5V12l3 2"/>`,
+  clock_lg: `<circle fill="none" stroke="#fff" stroke-width="2.4" cx="12" cy="12" r="8.5"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 2"/>`,
+  terminal_lg: `<rect fill="none" stroke="#fff" stroke-width="2.2" x="3" y="4.5" width="18" height="15" rx="3"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 10l3 2.5L7 15M12.5 15.5H17"/>`,
+  layers: `<path ${STROKE} d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path ${STROKE} d="M3.5 12.5 12 17l8.5-4.5"/><path ${STROKE} d="M3.5 16.5 12 21l8.5-4.5"/>`,
+  sun: `<circle fill="#fff" cx="12" cy="12" r="4"/><path ${STROKE} d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>`,
+  terminal: `<rect ${STROKE} x="3" y="4.5" width="18" height="15" rx="3"/><path ${STROKE} d="M7 10l3 2.5L7 15M12.5 15.5H17"/>`,
+  // Source badges: generic marks, drawn white on a coloured disc.
+  src_claude: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 4v16M5.1 8l13.8 8M5.1 16l13.8-8"/>`,
+  src_codex: `<path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.2 5.5l-2.4 13"/>`,
+  src_antigravity: `<path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 18.5 12 5l7 13.5"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M8.8 14.2h6.4"/>`,
+};
+
+const MASK_SIZES = { default: 20, check: 22, cross: 22, check_lg: 40, cross_lg: 40, clock_lg: 40, terminal_lg: 40, src_claude: 18, src_codex: 18, src_antigravity: 18, paw: 18 };
+
+const LOGO = `
+  <path d="M8 30 32 8l24 22" fill="none" stroke="#913d1d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 28v28h36V28L32 12z" fill="#a84a26"/>
+  <path d="M24 56V44a8 8 0 0 1 16 0v12z" fill="#3a2a1f"/>
+  <circle cx="32" cy="30" r="3.5" fill="#f3e2bb"/>`;
+
+const DOG = (coat, ear, shadow) => `
+  <path d="M26 31C17 27 11 21 7 12" fill="none" stroke="${coat}" stroke-width="5" stroke-linecap="round"/>
+  <rect x="38" y="40" width="7" height="14" rx="3" fill="${shadow}"/>
+  <rect x="70" y="40" width="7" height="14" rx="3" fill="${shadow}"/>
+  <rect x="20" y="24" width="76" height="22" rx="11" fill="${coat}"/>
+  <rect x="27" y="40" width="8" height="16" rx="3" fill="${coat}"/>
+  <rect x="80" y="40" width="8" height="16" rx="3" fill="${coat}"/>
+  <path d="M82 32C86 19 93 12 104 12c8 0 14 5 19 9 3 2 2 7-2 7l-13 2c-8 2-14 6-18 10z" fill="${coat}"/>
+  <path d="M99 14c-6 3-8 13-4 21 5 0 8-9 9-17z" fill="${ear}"/>
+  <ellipse cx="110.4" cy="18.4" rx="2.9" ry="2.6" fill="#fffaf3"/>
+  <circle cx="111.1" cy="18.6" r="1.7" fill="#2a1a10"/>
+  <circle cx="111.7" cy="17.8" r="0.55" fill="#fffaf3"/>
+  <circle cx="123" cy="23.5" r="2.3" fill="${ear}"/>`;
+
+const DOG_SLEEP = (coat, ear, shadow) =>
+  DOG(coat, ear, shadow)
+    .replace(/<ellipse cx="110.4"[^>]*\/>\s*<circle cx="111.1"[^>]*\/>\s*<circle cx="111.7"[^>]*\/>/,
+      `<path d="M107.4 18.6q2.6 2.2 5.2 0" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-linecap="round"/>`);
+
+const COLOUR = [
+  { name: "logo_28", w: 28, h: 28, box: "0 0 64 64", body: LOGO },
+  { name: "logo_64", w: 64, h: 64, box: "0 0 64 64", body: LOGO },
+  { name: "dog_120", w: 120, h: 62, box: "0 -1 128 66", body: DOG("#8a5a3b", "#5c3822", "#5f3d27") },
+  { name: "dog_sleep_120", w: 120, h: 62, box: "0 -1 128 66", body: DOG_SLEEP("#8a5a3b", "#5c3822", "#5f3d27") },
+  { name: "dog_64", w: 64, h: 34, box: "0 -1 128 68", body: DOG("#8a5a3b", "#5c3822", "#5f3d27") },
+];
+
+function svg(w, h, box, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${box}">${body}</svg>`;
+}
+
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ deviceScaleFactor: 1 });
+
+async function render(name, w, h, markup) {
+  await page.setContent(
+    `<html><body style="margin:0;background:transparent">${markup}</body></html>`,
+  );
+  const el = await page.$("svg");
+  await el.screenshot({ path: join(OUT, `${name}.png`), omitBackground: true });
+}
+
+for (const [name, body] of Object.entries(MASKS)) {
+  const s = MASK_SIZES[name] ?? MASK_SIZES.default;
+  await render(`m_${name}`, s, s, svg(s, s, "0 0 24 24", body));
+}
+for (const c of COLOUR) {
+  await render(`c_${c.name}`, c.w, c.h, svg(c.w, c.h, c.box, c.body));
+}
+await browser.close();
+console.log(`wrote ${Object.keys(MASKS).length + COLOUR.length} icons to ${OUT}`);

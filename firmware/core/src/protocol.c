@@ -1,5 +1,6 @@
 #include "kb/protocol.h"
 
+#include <errno.h>
 #include <string.h>
 
 #include "kb/keycodes.h"
@@ -779,6 +780,156 @@ static size_t h_clear_profile(const struct kb_protocol *p, const uint8_t *in, si
     return profile_command(p, in, len, status, has_bluetooth(p) ? p->ops->clear_profile : NULL);
 }
 
+/* ---- Agent cards ---- */
+
+static bool has_agent(const struct kb_protocol *p)
+{
+    return p->agent && p->ops && p->ops->now_ms;
+}
+
+static void agent_changed(const struct kb_protocol *p)
+{
+    if (p->ops->agent_changed) {
+        p->ops->agent_changed(p->ctx);
+    }
+}
+
+static size_t h_get_agent(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                          uint8_t *out, uint8_t *status)
+{
+    (void)in;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (len != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    struct kb_proto_get_agent_resp r;
+    memset(&r, 0, sizeof(r));
+    lock(p);
+    r.enabled = p->agent->enabled ? 1u : 0u;
+    r.pending = kb_agent_pending(p->agent);
+    unlock(p);
+    r.max_cards = KB_AGENT_MAX_CARDS;
+    return kb_proto_get_agent_resp_encode(&r, out);
+}
+
+static size_t h_agent_begin(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                            uint8_t *out, uint8_t *status)
+{
+    (void)out;
+    struct kb_proto_agent_begin_req r;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (kb_proto_agent_begin_req_decode(in, len, &r) != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    lock(p);
+    int err = kb_agent_begin(p->agent, r.id, r.source, r.kind, r.flags, r.timeout_s,
+                             r.option_count, r.selected);
+    unlock(p);
+    *status = err ? KB_PROTO_BAD_VALUE : KB_PROTO_OK;
+    return 0;
+}
+
+static size_t h_agent_text(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                           uint8_t *out, uint8_t *status)
+{
+    (void)out;
+    struct kb_proto_agent_text_req r;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (kb_proto_agent_text_req_decode(in, len, &r) != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    lock(p);
+    int err = kb_agent_text(p->agent, r.id, r.field, r.offset, r.data, r.data_count);
+    unlock(p);
+    *status = err == 0 ? KB_PROTO_OK : (err == -ERANGE ? KB_PROTO_OUT_OF_RANGE : KB_PROTO_BAD_VALUE);
+    return 0;
+}
+
+static size_t h_agent_show(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                           uint8_t *out, uint8_t *status)
+{
+    (void)out;
+    struct kb_proto_agent_show_req r;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (kb_proto_agent_show_req_decode(in, len, &r) != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    lock(p);
+    int err = kb_agent_show(p->agent, r.id, p->ops->now_ms(p->ctx));
+    if (err == 0) {
+        agent_changed(p);
+    }
+    unlock(p);
+    switch (err) {
+    case 0: *status = KB_PROTO_OK; break;
+    case -EPERM: *status = KB_PROTO_NOT_SUPPORTED; break;
+    case -EBUSY: *status = KB_PROTO_BUSY; break;
+    default: *status = KB_PROTO_BAD_VALUE; break;
+    }
+    return 0;
+}
+
+static size_t h_agent_poll(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                           uint8_t *out, uint8_t *status)
+{
+    struct kb_proto_agent_poll_req r;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (kb_proto_agent_poll_req_decode(in, len, &r) != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    struct kb_proto_agent_poll_resp resp;
+    memset(&resp, 0, sizeof(resp));
+    resp.id = r.id;
+    lock(p);
+    kb_agent_tick(p->agent, p->ops->now_ms(p->ctx));
+    resp.state = kb_agent_poll(p->agent, r.id, &resp.choice);
+    unlock(p);
+    return kb_proto_agent_poll_resp_encode(&resp, out);
+}
+
+static size_t h_agent_cancel(const struct kb_protocol *p, const uint8_t *in, size_t len,
+                             uint8_t *out, uint8_t *status)
+{
+    (void)out;
+    struct kb_proto_agent_cancel_req r;
+    if (!has_agent(p)) {
+        *status = KB_PROTO_NOT_SUPPORTED;
+        return 0;
+    }
+    if (kb_proto_agent_cancel_req_decode(in, len, &r) != 0) {
+        *status = KB_PROTO_BAD_LENGTH;
+        return 0;
+    }
+    lock(p);
+    int err = kb_agent_cancel(p->agent, r.id);
+    if (err == 0) {
+        agent_changed(p);
+    }
+    unlock(p);
+    *status = err ? KB_PROTO_OUT_OF_RANGE : KB_PROTO_OK;
+    return 0;
+}
+
 static handler_fn handler_for(uint8_t command)
 {
     switch (command) {
@@ -812,6 +963,12 @@ static handler_fn handler_for(uint8_t command)
     case KB_PROTO_CMD_PAIR_DONGLE: return h_pair_dongle;
     case KB_PROTO_CMD_GET_POWER: return h_get_power;
     case KB_PROTO_CMD_GET_TIMING: return h_get_timing;
+    case KB_PROTO_CMD_GET_AGENT: return h_get_agent;
+    case KB_PROTO_CMD_AGENT_BEGIN: return h_agent_begin;
+    case KB_PROTO_CMD_AGENT_TEXT: return h_agent_text;
+    case KB_PROTO_CMD_AGENT_SHOW: return h_agent_show;
+    case KB_PROTO_CMD_AGENT_POLL: return h_agent_poll;
+    case KB_PROTO_CMD_AGENT_CANCEL: return h_agent_cancel;
     default: return NULL;
     }
 }

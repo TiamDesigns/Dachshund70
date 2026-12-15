@@ -7,6 +7,9 @@
   "type": "module",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
+  "bin": {
+    "doghouse-agent": "dist/src/bin/doghouse-agent.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",

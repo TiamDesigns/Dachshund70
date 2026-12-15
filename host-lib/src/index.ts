@@ -20,6 +20,8 @@ export * from "./mock.js";
 export * from "./advanced.js";
 export * from "./indicators.js";
 export * from "./settings.js";
+export * from "./agent.js";
+export * from "./agent-bridge.js";
 export * from "./uf2.js";
 export * from "./backup.js";
 export { encodeMacros, decodeMacros } from "./advanced-codec.js";

@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Colour touch screen UI and AI agent cards (2026-12-15)
+
+- Tiam asked for a screen that shows keyboard settings and lights, and also notifications from coding agents (Claude Code, Codex, Antigravity) that you can approve, deny or answer on the keyboard, themed for Doghouse Boards. Target panel: the Waveshare 2.8" Capacitive Touch LCD (240 × 320 ST7789T3, CST328 touch) of mainboard rev 3.1.
+- Core (`firmware/core`, host-tested): `kb/gfx.h` band renderer (RGB565, anti-aliased rounded shapes, 4-bit glyphs and icons, no frame buffer), `kb/agent.h` card queue (four cards; notify, approve, choice; timeouts; final state reported once), `kb/ui.h` the UI (Home, Lights, Settings, Inbox tabs; Cream and Den themes; approval sheet with countdown, result stamps, toasts, splash; touch, knob and UI_* keys). Fonts Fredoka and JetBrains Mono (OFL) packed by `tools/gen_ui_assets.py`. New tests `test_agent`, `test_ui`; `test_protocol` and the fuzz test cover the new commands.
+- Protocol: capability `agent_cards` (bit 14) and commands `get_agent`, `agent_begin`, `agent_text`, `agent_show`, `agent_poll`, `agent_cancel` (0x70 to 0x75). New commands only, so the protocol version stays. Keycodes `UI_OK`, `UI_BACK`, `UI_NEXT`, `UI_PREV` (0x7400 to 0x7403).
+- Firmware: `CONFIG_KB_TOUCH_UI` and `src/touch_ui.c` (ST7789 over MIPI DBI, CST328 polled over I2C when the overlay names it, backlight GPIO, settings through `keyboard_settings`), overlay `waveshare-2in8-touch-lcd` with a CI build. While a card is up the knob drives the screen. On the nRF52840 board J4 has no I2C, so touch builds only with a touch overlay (checked locally with a test overlay).
+- Host: `askOnScreen`, `toScreenText` and the Board agent methods in host-lib (HidBoard and MockBoard); `doghouse-agent` bridge command for the three agents' hooks (`agent-bridge.ts`); no answer means no decision, so the agent asks on the computer. Doghouse: an AI tools tab with the hook settings for each tool and test cards (demo boards answer on screen).
+- Simulator `firmware/core/sim/ui_sim` and `tools/compose_demo.py` render the mockups and demo videos (project files `screen-ui/`).
+- Core 22/22, host-lib 173/173 (with `kb_host_device`), Doghouse check/test/build pass; firmware builds for the touch overlay, the touch path, the Sharp overlay and no screen. Not tested on hardware: CST328 register use and orientation, ST7789 colour order, frame rate over 8 MHz SPI.
+
 ### Sharp memory LCD screen (2026-11-11)
 
 - Tiam chose the Sharp LS027B7DH01 (2.7", 400 × 240, about 173 ppi, a full frame in about 50 ms) for the wider screen column beside the 2u encoder. It replaces the 2.13" e-paper.

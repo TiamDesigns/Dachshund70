@@ -1,0 +1,81 @@
+# The Doghouse screen demo: settings, lights, and AI cards from three agents.
+# Render: see firmware/core/sim/README.md. caption/terminal lines feed the
+# presentation compositor (tools/compose_demo.py) and are ignored by ui_sim.
+0 status board=Dachshund70 owner=Tiam layer=Base wpm=0 caps=0 num=1
+0 splash 1800
+0 caption "Doghouse Boards: the screen"
+2200 caption "Your board at a glance"
+2600 status wpm=34
+3400 status wpm=58
+4200 status wpm=81
+5000 status wpm=92 caps=1
+6000 status wpm=88 caps=0
+7200 caption "Lights: effect, brightness, colour"
+7500 tap 90 297
+9000 tap 210 158
+10000 tap 210 158
+11200 drag 110 208 205 208 900
+12800 tap 138 264
+14400 caption "Settings, right on the board"
+14700 tap 150 297
+16200 tap 200 231
+18400 tap 30 297
+19200 caption "AI agents ask. You answer on the keyboard."
+19600 terminal "!clear"
+19600 terminal "$ claude"
+20200 terminal "> run the tests before you push"
+20900 terminal "* Bash(npm test -- --watch=false)"
+21000 terminal "  Waiting for an answer on the keyboard..."
+21000 card id=1 src=claude kind=approve timeout=60 flags=mono title="Run this command?" detail="dachshund70 · Bash" body="npm test -- --watch=false" opts="Allow|Deny"
+23400 tap 175 290
+24300 terminal "  Allowed on the keyboard"
+24800 terminal "  42 passing (1.9 s)"
+25500 poll 1
+26600 caption "Risky commands show in red and start on Deny"
+26800 terminal "!clear"
+26800 terminal "$ codex"
+27300 terminal "> clean up and ship it"
+27900 terminal "* shell: rm -rf dist && git push --force"
+28000 card id=2 src=codex kind=approve timeout=60 flags=mono,danger sel=1 title="Run this command?" detail="website · shell" body="rm -rf dist && git push --force origin main" opts="Allow|Deny"
+30600 tap 65 290
+31400 terminal "  Denied on the keyboard."
+32000 terminal "  OK, I'll open a pull request instead."
+32500 poll 2
+33400 caption "Questions: turn the knob, press to pick"
+33600 terminal "!clear"
+33600 terminal "$ claude"
+34000 terminal "* AskUserQuestion: Which database?"
+34200 card id=3 src=claude kind=choice timeout=90 title="Which database?" detail="api · question" body="About 2 GB of orders a year." opts="Postgres|SQLite|DynamoDB"
+35800 knob 1
+36600 knob 1
+37300 knob -1
+38200 key ok
+38900 terminal "  Answer: SQLite"
+39500 poll 3
+40400 caption "Notifications when an agent is done"
+40400 terminal "!clear"
+40400 terminal "$ antigravity"
+40800 terminal "  Built the landing page (2 m 14 s)"
+41000 card id=4 src=antigravity kind=notify timeout=8 title="Antigravity finished" detail="landing-page" body="Built the landing page in 2 m 14 s."
+45400 caption "Always allow, without leaving your editor"
+45400 terminal "!clear"
+45400 terminal "$ claude"
+45800 terminal "* Edit(src/ui.c)"
+46000 card id=5 src=claude kind=approve timeout=60 flags=mono title="Edit ui.c?" detail="dachshund70 · Edit" body="firmware/core/src/ui.c\n\n- #define TOAST_MS 4000u\n+ #define TOAST_MS 4200u" opts="Allow|Always allow|Deny"
+48200 knob 1
+49200 key ok
+49900 terminal "  Always allowed: Edit in this project"
+50500 poll 5
+51200 caption "No answer? The computer asks instead"
+51200 terminal "!clear"
+51200 terminal "$ codex"
+51600 terminal "* apply_patch: 3 files"
+51800 card id=6 src=codex kind=approve timeout=6 flags=mono title="Apply this patch?" detail="website · apply_patch" body="*** Update File: src/index.html\n*** Update File: src/style.css\n*** Add File: src/hero.svg" opts="Allow|Deny"
+58000 terminal "  No answer on the keyboard: asking here."
+58000 terminal "  Allow apply_patch? [y/n]"
+58600 poll 6
+59600 caption "Everything lands in the Inbox"
+59900 tap 210 297
+63000 caption "Doghouse Boards"
+63000 tap 30 297
+66500 end

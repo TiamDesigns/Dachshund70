@@ -65,6 +65,12 @@ enum kb_proto_command {
     KB_PROTO_CMD_PAIR_DONGLE = 0x55,
     KB_PROTO_CMD_GET_POWER = 0x60,
     KB_PROTO_CMD_GET_TIMING = 0x61,
+    KB_PROTO_CMD_GET_AGENT = 0x70,
+    KB_PROTO_CMD_AGENT_BEGIN = 0x71,
+    KB_PROTO_CMD_AGENT_TEXT = 0x72,
+    KB_PROTO_CMD_AGENT_SHOW = 0x73,
+    KB_PROTO_CMD_AGENT_POLL = 0x74,
+    KB_PROTO_CMD_AGENT_CANCEL = 0x75,
 };
 
 /* Handshake capability bits */
@@ -82,6 +88,7 @@ enum kb_proto_command {
 #define KB_PROTO_CAP_TIMING (1u << 11) /* input timing counters (get_timing) */
 #define KB_PROTO_CAP_DONGLE (1u << 12) /* the 2.4 GHz dongle output (get_dongle, pair_dongle, set_output 3) */
 #define KB_PROTO_CAP_FEATURE_SWITCHES (1u << 13) /* the options entry's off field (switch tap-hold, tap dance and combos off) */
+#define KB_PROTO_CAP_AGENT_CARDS (1u << 14) /* AI agent cards on the screen (agent_begin and friends) */
 
 /* Advanced-key tables: id, entry size in bytes and entry count */
 #define KB_PROTO_TABLE_OPTIONS 0u
@@ -506,5 +513,90 @@ struct kb_proto_get_timing_resp {
 int kb_proto_get_timing_resp_decode(const uint8_t *p, size_t len, struct kb_proto_get_timing_resp *out);
 /* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
 size_t kb_proto_get_timing_resp_encode(const struct kb_proto_get_timing_resp *in, uint8_t *p);
+
+/* get_agent response */
+#define KB_PROTO_GET_AGENT_RESP_SIZE 3u
+struct kb_proto_get_agent_resp {
+    uint8_t enabled;
+    uint8_t pending;
+    uint8_t max_cards;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_get_agent_resp_decode(const uint8_t *p, size_t len, struct kb_proto_get_agent_resp *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_get_agent_resp_encode(const struct kb_proto_get_agent_resp *in, uint8_t *p);
+
+/* agent_begin request */
+#define KB_PROTO_AGENT_BEGIN_REQ_SIZE 9u
+struct kb_proto_agent_begin_req {
+    uint16_t id;
+    uint8_t source;
+    uint8_t kind;
+    uint8_t flags;
+    uint16_t timeout_s;
+    uint8_t option_count;
+    uint8_t selected;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_begin_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_begin_req *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_begin_req_encode(const struct kb_proto_agent_begin_req *in, uint8_t *p);
+
+/* agent_text request */
+#define KB_PROTO_AGENT_TEXT_REQ_MIN_SIZE 5u
+#define KB_PROTO_AGENT_TEXT_REQ_MAX_DATA 55u
+struct kb_proto_agent_text_req {
+    uint16_t id;
+    uint8_t field;
+    uint16_t offset;
+    uint8_t data_count;
+    uint8_t data[55];
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_text_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_text_req *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_text_req_encode(const struct kb_proto_agent_text_req *in, uint8_t *p);
+
+/* agent_show request */
+#define KB_PROTO_AGENT_SHOW_REQ_SIZE 2u
+struct kb_proto_agent_show_req {
+    uint16_t id;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_show_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_show_req *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_show_req_encode(const struct kb_proto_agent_show_req *in, uint8_t *p);
+
+/* agent_poll request */
+#define KB_PROTO_AGENT_POLL_REQ_SIZE 2u
+struct kb_proto_agent_poll_req {
+    uint16_t id;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_poll_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_poll_req *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_poll_req_encode(const struct kb_proto_agent_poll_req *in, uint8_t *p);
+
+/* agent_poll response */
+#define KB_PROTO_AGENT_POLL_RESP_SIZE 4u
+struct kb_proto_agent_poll_resp {
+    uint16_t id;
+    uint8_t state;
+    uint8_t choice;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_poll_resp_decode(const uint8_t *p, size_t len, struct kb_proto_agent_poll_resp *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_poll_resp_encode(const struct kb_proto_agent_poll_resp *in, uint8_t *p);
+
+/* agent_cancel request */
+#define KB_PROTO_AGENT_CANCEL_REQ_SIZE 2u
+struct kb_proto_agent_cancel_req {
+    uint16_t id;
+};
+/* Returns 0, or -1 if len is wrong for this message. */
+int kb_proto_agent_cancel_req_decode(const uint8_t *p, size_t len, struct kb_proto_agent_cancel_req *out);
+/* Writes the payload into p (KB_PROTO_MAX_PAYLOAD bytes) and returns its length. */
+size_t kb_proto_agent_cancel_req_encode(const struct kb_proto_agent_cancel_req *in, uint8_t *p);
 
 #endif /* KB_PROTOCOL_GEN_H */

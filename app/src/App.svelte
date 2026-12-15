@@ -2,6 +2,7 @@
   import { app } from "./lib/app-state.svelte.ts";
   import AboutPanel from "./lib/components/AboutPanel.svelte";
   import AdvancedPanel from "./lib/components/AdvancedPanel.svelte";
+  import AgentPanel from "./lib/components/AgentPanel.svelte";
   import AppSettings from "./lib/components/AppSettings.svelte";
   import ConnectionPanel from "./lib/components/ConnectionPanel.svelte";
   import BoardCard from "./lib/components/BoardCard.svelte";
@@ -16,7 +17,7 @@
   import Toasts from "./lib/components/Toasts.svelte";
   import UpdateDialog from "./lib/components/UpdateDialog.svelte";
 
-  type Tab = "keys" | "advanced" | "macros" | "settings" | "connection" | "about";
+  type Tab = "keys" | "advanced" | "macros" | "settings" | "connection" | "ai" | "about";
 
   let tab = $state<Tab>("keys");
   let appSettingsOpen = $state(false);
@@ -33,6 +34,11 @@
           id: "connection",
           label: "Connection",
           show: !!session?.board.getConnection && !session.problem && session.supports("bluetooth"),
+        },
+        {
+          id: "ai",
+          label: "AI tools",
+          show: !!session?.board.showAgentCard && !session.problem && session.supports("agentCards"),
         },
         { id: "about", label: "About", show: true },
       ] satisfies { id: Tab; label: string; show: boolean }[]
@@ -164,6 +170,8 @@
             <SettingsPanel {session} />
           {:else if tab === "connection"}
             <ConnectionPanel {session} />
+          {:else if tab === "ai"}
+            <AgentPanel {session} />
           {:else}
             <AboutPanel {session} />
           {/if}

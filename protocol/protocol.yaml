@@ -67,6 +67,7 @@ capabilities:
   - {name: timing, bit: 11, doc: "input timing counters (get_timing)"}
   - {name: dongle, bit: 12, doc: "the 2.4 GHz dongle output (get_dongle, pair_dongle, set_output 3)"}
   - {name: feature_switches, bit: 13, doc: "the options entry's off field (switch tap-hold, tap dance and combos off)"}
+  - {name: agent_cards, bit: 14, doc: "AI agent cards on the screen (agent_begin and friends)"}
 
 # Advanced-key tables (kb/features.h), read and written one entry at a time
 # with get_feature and set_feature. Each entry is `size` bytes in the layout
@@ -382,3 +383,66 @@ commands:
       - {name: report_max_us, type: u16}
       - {name: key_wakes, type: u32, doc: "scans started at once by a key press, while the scan waited for one, instead of by the timer"}
       - {name: scans, type: u32, doc: every scan}
+
+  # AI agent cards (kb/agent.h): notifications, approvals and questions from
+  # coding tools, shown on the screen and answered on the keyboard. The host
+  # uploads a card with agent_begin, agent_text (as many as it takes) and
+  # agent_show, then polls agent_poll until the card reaches a final state.
+  # Text is the screen font's character set: printable ASCII, plus 127 (an
+  # ellipsis), 128 (a bullet), 129 (a degree sign) and 130 (a right arrow);
+  # newline breaks a line; other control characters become spaces.
+  - name: get_agent
+    id: 0x70
+    doc: "Whether agent cards are on (the user can switch them off on the screen) and how many wait for an answer. not_supported in a build without a screen."
+    request: []
+    response:
+      - {name: enabled, type: u8}
+      - {name: pending, type: u8, doc: approvals and questions waiting for an answer}
+      - {name: max_cards, type: u8, doc: cards the screen holds at once}
+
+  - name: agent_begin
+    id: 0x71
+    doc: "Start uploading a card; replaces any card being uploaded. bad_value for an unknown kind or source, a bad option count (notify 0, approve 1-4, choice 2-4), selected past the options, unknown flags, or a timeout over 600 s."
+    request:
+      - {name: id, type: u16, doc: "the host's id for the card, 0-65534; showing an id again replaces that card"}
+      - {name: source, type: u8, doc: "0 other, 1 Claude Code, 2 Codex, 3 Antigravity"}
+      - {name: kind, type: u8, doc: "0 notification, 1 approval (option 0 allows, the last denies), 2 question"}
+      - {name: flags, type: u8, doc: "1 danger (warning colours), 2 the body is code (monospaced)"}
+      - {name: timeout_s, type: u16, doc: "how long the card stays before it expires and the computer asks instead; 0 = 60"}
+      - {name: option_count, type: u8}
+      - {name: selected, type: u8, doc: the option highlighted first}
+    response: []
+
+  - name: agent_text
+    id: 0x72
+    doc: "Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded."
+    request:
+      - {name: id, type: u16}
+      - {name: field, type: u8, doc: "0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3"}
+      - {name: offset, type: u16}
+      - {name: data, type: "u8[]", max: 55}
+    response: []
+
+  - name: agent_show
+    id: 0x73
+    doc: "Put the uploaded card on the screen. bad_value if id isn't the card being uploaded, or it has no title or an empty option; busy if the screen's queue is full of unanswered cards; not_supported while the user has switched agent cards off."
+    request:
+      - {name: id, type: u16}
+    response: []
+
+  - name: agent_poll
+    id: 0x74
+    doc: "A card's state. A final state (answered, dismissed, expired) is reported once and the card is then forgotten, so poll until one comes back."
+    request:
+      - {name: id, type: u16}
+    response:
+      - {name: id, type: u16}
+      - {name: state, type: u8, doc: "0 unknown (never shown, or already reported), 1 waiting, 2 answered, 3 sent back to the computer, 4 expired"}
+      - {name: choice, type: u8, doc: "the option picked, when answered"}
+
+  - name: agent_cancel
+    id: 0x75
+    doc: "Take a card off the screen, such as when it was answered on the computer. out_of_range if the screen doesn't have it."
+    request:
+      - {name: id, type: u16}
+    response: []

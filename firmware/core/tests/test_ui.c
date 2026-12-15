@@ -1,0 +1,321 @@
+/* The renderer (kb/gfx.h) and the screen UI (kb/ui.h). */
+#include "kb/gfx.h"
+#include "kb/screen.h"
+#include "kb/ui.h"
+#include "kb/ui_assets.h"
+#include "kb_test.h"
+
+#include <string.h>
+
+/* The vertical centre of a Settings row. */
+#define CONTENT_ROW(i) ((int16_t)(36 + 36 + (i) * 29 + 14))
+
+static uint16_t screen[KB_UI_W * KB_UI_H];
+static uint16_t band[KB_UI_W * 40];
+
+static void test_gfx_basics(void)
+{
+    KB_CHECK_EQ(kb_gfx_rgb565(0xFFFFFF), 0xFFFF);
+    KB_CHECK_EQ(kb_gfx_rgb565(0xFF0000), 0xF800);
+    KB_CHECK_EQ(kb_gfx_mix(0x000000, 0xFFFFFF, 255), 0xFFFFFF);
+    KB_CHECK_EQ(kb_gfx_mix(0x102030, 0x102030, 77), 0x102030);
+    KB_CHECK_EQ(kb_gfx_isqrt(0), 0);
+    KB_CHECK_EQ(kb_gfx_isqrt(99), 9);
+    KB_CHECK_EQ(kb_gfx_isqrt(100), 10);
+    KB_CHECK_EQ(kb_gfx_isqrt(0xFFFFFFFFu), 65535);
+
+    struct kb_gfx g;
+    kb_gfx_band(&g, screen, KB_UI_W, 0, KB_UI_H);
+    kb_gfx_clear(&g, 0x000000);
+    kb_gfx_round_rect(&g, 10, 10, 40, 40, 10, 0xFFFFFF, 255);
+    KB_CHECK_EQ(screen[30 * KB_UI_W + 30], 0xFFFF); /* inside */
+    KB_CHECK_EQ(screen[10 * KB_UI_W + 10], 0x0000); /* the rounded-off corner */
+    KB_CHECK_EQ(screen[9 * KB_UI_W + 30], 0x0000);  /* outside */
+    uint16_t edge = screen[12 * KB_UI_W + 13];      /* anti-aliased */
+    KB_CHECK(edge != 0 && edge != 0xFFFF);
+
+    /* Drawing outside the band and off-screen is clipped, never written. */
+    kb_gfx_band(&g, band, KB_UI_W, 100, 40);
+    memset(band, 0, sizeof(band));
+    kb_gfx_fill(&g, -50, 50, 400, 40, 0xFFFFFF, 255);    /* above the band */
+    kb_gfx_fill(&g, -50, 140, 400, 400, 0xFFFFFF, 255);  /* below */
+    kb_gfx_round_rect(&g, 200, 90, 100, 30, 8, 0xFFFFFF, 255); /* partly off the right */
+    KB_CHECK_EQ(band[0], 0);
+    KB_CHECK_EQ(band[5 * KB_UI_W + 239], 0xFFFF);
+    kb_gfx_text(&g, &kb_font_title, -30, 95, "Clipped text", SIZE_MAX, 0xFFFFFF, 255);
+    kb_gfx_image(&g, &kb_icon_dog_120, 180, 120, 0, 255);
+}
+
+static void test_text_measure_and_wrap(void)
+{
+    int16_t w = kb_gfx_text_width(&kb_font_body, "Allow", SIZE_MAX);
+    KB_CHECK(w > 20 && w < 60);
+    KB_CHECK_EQ(kb_gfx_text_width(&kb_font_body, "Allow", 2),
+                kb_gfx_text_width(&kb_font_body, "Al", SIZE_MAX));
+    /* Characters outside the font measure as '?'. */
+    KB_CHECK_EQ(kb_gfx_text_width(&kb_font_body, "\x01", SIZE_MAX),
+                kb_gfx_text_width(&kb_font_body, "?", SIZE_MAX));
+
+    const char *next;
+    const char *s = "one two three";
+    int16_t two_words = kb_gfx_text_width(&kb_font_body, "one two", SIZE_MAX);
+    KB_CHECK_EQ(kb_gfx_wrap(&kb_font_body, s, (int16_t)(two_words + 2), &next), 7);
+    KB_CHECK(strcmp(next, "three") == 0);
+    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, s, (int16_t)(two_words + 2)), 2);
+    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, "a\nb\nc", 200), 3);
+    /* A word longer than the line breaks mid-word. */
+    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_mono, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 100), 3);
+    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, "", 100), 0);
+}
+
+static struct kb_agent agent;
+static struct kb_ui ui;
+
+static void card(uint16_t id, uint8_t kind, uint8_t options, uint32_t now, uint16_t timeout)
+{
+    static const char *const opts[] = {"Allow", "Always", "Deny", "Four"};
+    KB_CHECK_EQ(kb_agent_begin(&agent, id, KB_AGENT_SRC_CLAUDE, kind, KB_AGENT_FLAG_MONO, timeout,
+                               options, 0),
+                0);
+    kb_agent_text(&agent, id, KB_AGENT_FIELD_TITLE, 0, (const uint8_t *)"Run?", 4);
+    kb_agent_text(&agent, id, KB_AGENT_FIELD_BODY, 0, (const uint8_t *)"rm -rf build", 12);
+    for (uint8_t i = 0; i < options; i++) {
+        kb_agent_text(&agent, id, (uint8_t)(KB_AGENT_FIELD_OPTION0 + i), 0,
+                      (const uint8_t *)opts[i], strlen(opts[i]));
+    }
+    KB_CHECK_EQ(kb_agent_show(&agent, id, now), 0);
+}
+
+/* Run the UI for ms milliseconds, drawing every frame in bands. */
+static void run(uint32_t *now, uint32_t ms)
+{
+    for (uint32_t end = *now + ms; *now < end; *now += 10) {
+        kb_agent_tick(&agent, *now);
+        if (kb_ui_tick(&ui, *now)) {
+            for (int16_t y = 0; y < KB_UI_H; y = (int16_t)(y + 40)) {
+                struct kb_gfx g;
+                kb_gfx_band(&g, band, KB_UI_W, y, 40);
+                kb_ui_draw(&ui, &g);
+            }
+        }
+    }
+}
+
+static void tap(uint32_t *now, int16_t x, int16_t y)
+{
+    kb_ui_touch(&ui, true, x, y, *now);
+    run(now, 80);
+    kb_ui_touch(&ui, false, x, y, *now);
+    run(now, 20);
+}
+
+static void setup(uint32_t *now)
+{
+    kb_agent_init(&agent);
+    kb_ui_init(&ui, &agent, 0);
+    *now = 0;
+    run(now, 100);
+}
+
+static void test_approve_by_touch(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    card(1, KB_AGENT_APPROVE, 2, now, 60);
+    run(&now, 500);
+    KB_CHECK(ui.card_open);
+    KB_CHECK(kb_ui_wants_knob(&ui, now));
+    /* Allow is the right-hand button at the bottom. */
+    tap(&now, 175, 290);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 0);
+    KB_CHECK_EQ(ui.result, 1);
+    run(&now, 1500);
+    KB_CHECK(!ui.card_open);
+    KB_CHECK(ui.history[0].used);
+    KB_CHECK_EQ(ui.history[0].outcome, 1);
+}
+
+static void test_approve_by_knob_and_keys(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    card(2, KB_AGENT_APPROVE, 3, now, 60);
+    run(&now, 500);
+    kb_ui_knob(&ui, 1, now);
+    KB_CHECK_EQ(ui.card_sel, 1);
+    kb_ui_knob(&ui, 2, now); /* wraps */
+    KB_CHECK_EQ(ui.card_sel, 2);
+    kb_ui_knob(&ui, 1, now);
+    KB_CHECK_EQ(ui.card_sel, 0);
+    kb_ui_key(&ui, KB_UI_KEY_NEXT, now);
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 2, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 1);
+    run(&now, 1500);
+
+    /* UI_BACK denies (the last option). */
+    card(3, KB_AGENT_APPROVE, 2, now, 60);
+    run(&now, 500);
+    kb_ui_key(&ui, KB_UI_KEY_BACK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 3, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 1);
+    KB_CHECK_EQ(ui.result, 2);
+    run(&now, 1500);
+
+    /* On a question, UI_BACK sends it back to the computer. */
+    card(4, KB_AGENT_CHOICE, 3, now, 60);
+    run(&now, 500);
+    kb_ui_key(&ui, KB_UI_KEY_BACK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 4, &choice), KB_AGENT_STATE_DISMISSED);
+}
+
+static void test_expiry_and_cancel_close_the_card(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    card(5, KB_AGENT_APPROVE, 2, now, 2);
+    run(&now, 2500);
+    KB_CHECK_EQ(ui.result, 4);
+    run(&now, 1500);
+    KB_CHECK(!ui.card_open);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 5, &choice), KB_AGENT_STATE_EXPIRED);
+
+    card(6, KB_AGENT_APPROVE, 2, now, 60);
+    run(&now, 300);
+    KB_CHECK(ui.card_open);
+    kb_agent_cancel(&agent, 6);
+    run(&now, 600);
+    KB_CHECK(!ui.card_open);
+
+    /* Queued cards come one after another. */
+    card(7, KB_AGENT_APPROVE, 2, now, 60);
+    card(8, KB_AGENT_CHOICE, 3, now + 1, 60);
+    run(&now, 400);
+    KB_CHECK_EQ(ui.card.id, 7);
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    run(&now, 1500);
+    KB_CHECK(ui.card_open);
+    KB_CHECK_EQ(ui.card.id, 8);
+    /* Tapping an option of a question answers it. */
+    tap(&now, 120, 270);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 8, &choice), KB_AGENT_STATE_ANSWERED);
+}
+
+static void test_notifications(void)
+{
+    uint32_t now;
+    setup(&now);
+    KB_CHECK_EQ(kb_agent_begin(&agent, 9, KB_AGENT_SRC_CODEX, KB_AGENT_NOTIFY, 0, 6, 0, 0), 0);
+    kb_agent_text(&agent, 9, KB_AGENT_FIELD_TITLE, 0, (const uint8_t *)"Done", 4);
+    KB_CHECK_EQ(kb_agent_show(&agent, 9, now), 0);
+    run(&now, 200);
+    KB_CHECK(ui.toast_open);
+    KB_CHECK_EQ(ui.unread, 1);
+    KB_CHECK(!ui.card_open);
+    KB_CHECK_EQ(ui.history[0].kind, KB_AGENT_NOTIFY);
+    /* Tapping the toast opens the inbox. */
+    tap(&now, 120, 40);
+    KB_CHECK_EQ(ui.page, KB_UI_INBOX);
+    KB_CHECK_EQ(ui.unread, 0);
+    run(&now, 6000);
+    KB_CHECK(!ui.toast_open);
+}
+
+static void test_tabs_settings_and_lights(void)
+{
+    uint32_t now;
+    setup(&now);
+    tap(&now, 150, 300); /* Settings tab */
+    KB_CHECK_EQ(ui.page, KB_UI_SETTINGS);
+    run(&now, 400);
+
+    /* Tap NKRO's row: a toggle flips at once. */
+    KB_CHECK(ui.set.nkro);
+    tap(&now, 100, CONTENT_ROW(KB_UI_SET_NKRO));
+    KB_CHECK(!ui.set.nkro);
+    KB_CHECK_EQ(kb_ui_take_changes(&ui), KB_UI_CHANGED_SETTINGS);
+    KB_CHECK_EQ(kb_ui_take_changes(&ui), 0);
+
+    /* Tap Debounce to edit, then the knob changes it, within limits. */
+    tap(&now, 60, CONTENT_ROW(KB_UI_SET_DEBOUNCE));
+    KB_CHECK(ui.editing);
+    kb_ui_knob(&ui, 3, now);
+    KB_CHECK_EQ(ui.set.debounce_ms, 8);
+    kb_ui_knob(&ui, -40, now);
+    KB_CHECK_EQ(ui.set.debounce_ms, 1);
+    char v[16];
+    kb_ui_setting_text(&ui, KB_UI_SET_DEBOUNCE, v, sizeof(v));
+    KB_CHECK(strcmp(v, "1 ms") == 0);
+    kb_ui_key(&ui, KB_UI_KEY_BACK, now);
+    KB_CHECK(!ui.editing);
+
+    /* Turning AI cards off on the screen switches the agent off. */
+    tap(&now, 100, CONTENT_ROW(KB_UI_SET_AGENT));
+    KB_CHECK(!ui.set.agent_cards);
+    KB_CHECK(!agent.enabled);
+    KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_AGENT);
+
+    /* Theme */
+    tap(&now, 60, CONTENT_ROW(KB_UI_SET_THEME));
+    KB_CHECK_EQ(ui.set.theme, KB_UI_THEME_DEN);
+    run(&now, 200);
+
+    /* Swipe to Lights, then use the effect arrows and a swatch. */
+    kb_ui_touch(&ui, true, 40, 150, now);
+    run(&now, 50);
+    kb_ui_touch(&ui, true, 120, 150, now);
+    kb_ui_touch(&ui, false, 140, 150, now);
+    KB_CHECK_EQ(ui.page, KB_UI_LIGHTS);
+    run(&now, 400);
+    uint8_t effect = ui.set.effect;
+    tap(&now, 215, 36 + 120);
+    KB_CHECK_EQ(ui.set.effect, (effect + 1) % KB_UI_EFFECT_COUNT);
+    tap(&now, 30 + 36 * 4, 36 + 228);
+    KB_CHECK_EQ(ui.set.hue, 4);
+    KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_LIGHTS);
+    run(&now, 300);
+
+    /* UI_NEXT switches tabs; the knob takes over after UI_OK. */
+    kb_ui_key(&ui, KB_UI_KEY_NEXT, now);
+    KB_CHECK_EQ(ui.page, KB_UI_SETTINGS);
+    KB_CHECK(kb_ui_wants_knob(&ui, now)); /* still focused from the taps */
+    kb_ui_key(&ui, KB_UI_KEY_BACK, now);
+    KB_CHECK(!kb_ui_wants_knob(&ui, now));
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK(kb_ui_wants_knob(&ui, now));
+    run(&now, 9000);
+    KB_CHECK(!kb_ui_wants_knob(&ui, now));
+}
+
+static void test_splash_and_idle(void)
+{
+    uint32_t now;
+    setup(&now);
+    kb_ui_splash(&ui, 1000, now);
+    KB_CHECK(kb_ui_tick(&ui, now + 10));
+    KB_CHECK(kb_ui_tick(&ui, now + 500));
+    run(&now, 1200);
+    /* Nothing changes on the home page: no redraws. */
+    KB_CHECK(!kb_ui_tick(&ui, now + 10));
+    ui.status.wpm = 42;
+    kb_ui_invalidate(&ui);
+    KB_CHECK(kb_ui_tick(&ui, now + 20));
+    KB_CHECK_EQ(strcmp(kb_ui_effect_name(3), "Rainbow"), 0);
+}
+
+int main(void)
+{
+    KB_RUN(test_gfx_basics);
+    KB_RUN(test_text_measure_and_wrap);
+    KB_RUN(test_approve_by_touch);
+    KB_RUN(test_approve_by_knob_and_keys);
+    KB_RUN(test_expiry_and_cancel_close_the_card);
+    KB_RUN(test_notifications);
+    KB_RUN(test_tabs_settings_and_lights);
+    KB_RUN(test_splash_and_idle);
+    return KB_TEST_RESULT();
+}

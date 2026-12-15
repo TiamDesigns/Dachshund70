@@ -30,6 +30,7 @@
 #include "keyboard.h"
 #include "output.h"
 #include "power.h"
+#include "touch_ui.h"
 
 LOG_MODULE_REGISTER(config, LOG_LEVEL_INF);
 
@@ -201,6 +202,20 @@ static void op_unlock(void *ctx)
     keyboard_unlock();
 }
 
+#if defined(CONFIG_KB_TOUCH_UI)
+static uint32_t op_now_ms(void *ctx)
+{
+    ARG_UNUSED(ctx);
+    return k_uptime_get_32();
+}
+
+static void op_agent_changed(void *ctx)
+{
+    ARG_UNUSED(ctx);
+    touch_ui_agent_changed();
+}
+#endif
+
 static const struct kb_protocol_ops base_ops = {
     .save = op_save,
     .revert = op_revert,
@@ -216,6 +231,10 @@ static const struct kb_protocol_ops base_ops = {
     .get_timing = op_get_timing,
     .lock = op_lock,
     .unlock = op_unlock,
+#if defined(CONFIG_KB_TOUCH_UI)
+    .now_ms = op_now_ms,
+    .agent_changed = op_agent_changed,
+#endif
 };
 
 /* The ops, plus get_power with a battery gauge and the dongle ops when built in (config_start). */
@@ -346,6 +365,11 @@ int config_start(void)
         ops_with_power.get_dongle = op_get_dongle;
         ops_with_power.pair_dongle = op_pair_dongle;
         kb_esb_set_config_rx(on_dongle_request);
+    }
+    if (IS_ENABLED(CONFIG_KB_TOUCH_UI)) {
+        /* Before the config thread starts; the cards live in the screen's UI. */
+        protocol.agent = touch_ui_agent();
+        protocol.capabilities |= KB_PROTO_CAP_AGENT_CARDS;
     }
     load_serial();
     kb_usb_set_config_rx(on_usb_request);

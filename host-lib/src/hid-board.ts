@@ -12,6 +12,18 @@ import { checkIndicatorColours, colourToNumber, numberToColour } from "./indicat
 import { decodeKeycode, encodeKeycode, KeycodeError } from "./keycode-codec.js";
 import { checkSettings } from "./settings.js";
 import {
+  AGENT_KINDS,
+  AGENT_LIMITS,
+  AGENT_SOURCES,
+  AGENT_STATES,
+  newAgentCardId,
+  normalizeAgentCard,
+  toScreenText,
+  type AgentCard,
+  type AgentPoll,
+  type AgentStatus,
+} from "./agent.js";
+import {
   Capability,
   Command,
   decodeGetFeatureResponse,
@@ -28,6 +40,13 @@ import {
   decodeGetPowerResponse,
   decodeGetTimingResponse,
   encodeGetTimingRequest,
+  decodeGetAgentResponse,
+  encodeAgentBeginRequest,
+  encodeAgentTextRequest,
+  encodeAgentShowRequest,
+  encodeAgentPollRequest,
+  decodeAgentPollResponse,
+  encodeAgentCancelRequest,
   decodeGetIndicatorsResponse,
   decodeGetKeymapChunkResponse,
   decodeGetLayerColourResponse,
@@ -131,6 +150,9 @@ export function capabilityNames(bits: number): string[] {
     .filter(([, bit]) => (bits & bit) !== 0)
     .map(([name]) => name);
 }
+
+/** Bytes of card text per agent_text request (the request's data field). */
+const AGENT_TEXT_CHUNK = 55;
 
 export class HidBoard implements Board {
   readonly info: BoardInfo;
@@ -256,6 +278,59 @@ export class HidBoard implements Board {
       keyWakes: r.keyWakes,
       scans: r.scans,
     };
+  }
+
+  async getAgentStatus(): Promise<AgentStatus> {
+    const r = decodeGetAgentResponse(await this.call(Command.getAgent, undefined, Capability.agentCards, "AI cards"));
+    return { enabled: r.enabled !== 0, pending: r.pending, maxCards: r.maxCards };
+  }
+
+  async showAgentCard(card: AgentCard, id = newAgentCardId()): Promise<number> {
+    this.check(Capability.agentCards, "AI cards");
+    let c: ReturnType<typeof normalizeAgentCard>;
+    try {
+      c = normalizeAgentCard(card);
+    } catch (err) {
+      throw new BoardError("invalid-value", (err as Error).message);
+    }
+    if (!Number.isInteger(id) || id < 0 || id > 0xfffe) throw new BoardError("out-of-range", `card id ${id}`);
+    await this.client.request(
+      Command.agentBegin,
+      encodeAgentBeginRequest({
+        id,
+        source: AGENT_SOURCES.indexOf(c.source),
+        kind: AGENT_KINDS.indexOf(c.kind),
+        flags: (c.danger ? 1 : 0) | (c.code ? 2 : 0),
+        timeoutS: c.timeoutS,
+        optionCount: c.options.length,
+        selected: c.selected,
+      }),
+    );
+    const fields: [number, Uint8Array][] = [
+      [0, toScreenText(c.title, AGENT_LIMITS.title)],
+      [1, toScreenText(c.detail, AGENT_LIMITS.detail)],
+      [2, toScreenText(c.body, AGENT_LIMITS.body, true)],
+      ...c.options.map((o, i): [number, Uint8Array] => [3 + i, toScreenText(o, AGENT_LIMITS.option)]),
+    ];
+    for (const [field, bytes] of fields) {
+      for (let offset = 0; offset < bytes.length; offset += AGENT_TEXT_CHUNK) {
+        const data = bytes.slice(offset, offset + AGENT_TEXT_CHUNK);
+        await this.client.request(Command.agentText, encodeAgentTextRequest({ id, field, offset, data }));
+      }
+    }
+    await this.client.request(Command.agentShow, encodeAgentShowRequest({ id }));
+    return id;
+  }
+
+  async pollAgentCard(id: number): Promise<AgentPoll> {
+    const r = decodeAgentPollResponse(
+      await this.call(Command.agentPoll, encodeAgentPollRequest({ id }), Capability.agentCards, "AI cards"),
+    );
+    return { state: AGENT_STATES[r.state] ?? "unknown", choice: r.choice };
+  }
+
+  async cancelAgentCard(id: number): Promise<void> {
+    await this.call(Command.agentCancel, encodeAgentCancelRequest({ id }), Capability.agentCards, "AI cards");
   }
 
   async getKeymap(): Promise<Keymap> {

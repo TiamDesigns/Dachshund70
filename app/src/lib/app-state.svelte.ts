@@ -81,7 +81,8 @@ export type Feature =
   | "bluetooth"
   | "timing"
   | "dongle"
-  | "featureSwitches";
+  | "featureSwitches"
+  | "agentCards";
 
 export class BoardSession {
   readonly board: Board;
