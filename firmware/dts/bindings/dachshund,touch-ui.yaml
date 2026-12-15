@@ -1,0 +1,38 @@
+description: |
+  The colour touch screen UI (firmware/src/touch_ui.c): what goes with the
+  panel chosen as zephyr,display. The panel's backlight, and the touch
+  controller, if the board wires one (a CST328 on I2C, polled because its
+  interrupt isn't wired on the Dachshund70 Wired). Without a touch
+  controller the UI runs on the knob and the UI_* keys alone.
+
+compatible: "dachshund,touch-ui"
+
+include: base.yaml
+
+properties:
+  backlight-gpios:
+    type: phandle-array
+    description: Turns the panel's backlight on (active level per the flags).
+
+  touch:
+    type: phandle
+    description: The touch controller (a hynitron,cst328 node).
+
+  touchscreen-swapped-x-y:
+    type: boolean
+    description: The controller's X runs along the panel's Y.
+
+  touchscreen-inverted-x:
+    type: boolean
+
+  touchscreen-inverted-y:
+    type: boolean
+
+  touchscreen-size-x:
+    type: int
+    default: 240
+    description: The controller's X range (after any swap), in its own units.
+
+  touchscreen-size-y:
+    type: int
+    default: 320

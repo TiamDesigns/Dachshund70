@@ -83,6 +83,11 @@ static bool fuzz_protocol_one(const uint8_t *data, size_t size)
             fprintf(stderr, "lock and unlock calls don't pair\n");
             return false;
         }
+        if (!fx_agent_valid()) {
+            fprintf(stderr, "an agent card is malformed\n");
+            return false;
+        }
+        fx.now += 997; /* cards expire as the fuzzer goes */
         data += n;
         size -= n;
     }

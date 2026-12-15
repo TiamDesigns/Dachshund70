@@ -206,4 +206,8 @@ export const KEYCODE_CONSTANTS: Readonly<Record<string, number>> = {
   DM_RSTP: 0x7302,
   DM_PLY1: 0x7303,
   DM_PLY2: 0x7304,
+  UI_OK: 0x7400,
+  UI_BACK: 0x7401,
+  UI_NEXT: 0x7402,
+  UI_PREV: 0x7403,
 };

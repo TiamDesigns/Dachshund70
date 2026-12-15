@@ -197,6 +197,12 @@ export const FEATURE_INFO = {
     pros: ["USB: the lowest latency and no battery use.", "2.4 GHz dongle: close to wired latency, no cable.", "Bluetooth: no dongle needed, and up to three computers."],
     cons: ["USB: a cable on the desk.", "2.4 GHz dongle: uses a USB port, and only one computer.", "Bluetooth: more latency than the dongle, and the first key after a nap can be slow."],
   },
+  agentCards: {
+    title: "AI cards",
+    what: "The doghouse-agent bridge runs as a hook of Claude Code, Codex or Antigravity. When the agent wants to run a command, edit a file or ask you something, the card shows up on the keyboard's screen and your answer goes back to the agent.",
+    pros: ["Approve from the keyboard without switching windows.", "Risky commands (rm -rf, force pushes, sudo) show in red and start on Deny.", "If the keyboard is unplugged or you don't answer, the agent asks on the computer as usual."],
+    cons: ["Needs the colour touch screen.", "Questions with more than four options, and free-text answers, stay on the computer.", "Codex and Antigravity can't save an Always allow rule from a hook."],
+  },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureInfoId = keyof typeof FEATURE_INFO;

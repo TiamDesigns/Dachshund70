@@ -12,6 +12,7 @@
 #include "bootloader.h"
 #include "default_keymap.h"
 #include "encoder_input.h"
+#include "touch_ui.h"
 #include "kb/debounce.h"
 #include "kb/engine.h"
 #include "kb/features.h"
@@ -261,6 +262,13 @@ static void on_action(kb_keycode_t kc, bool pressed, void *ctx)
             atomic_set(&sleep_request, 1);
         }
         break;
+    case UI_OK:
+    case UI_BACK:
+    case UI_NEXT:
+    case UI_PREV:
+        /* No-ops without the colour touch screen. */
+        touch_ui_key((uint8_t)(kc - UI_OK));
+        break;
     default:
         if ((kc & ~(kb_keycode_t)0x7u) == BT_SEL(0)) {
             /* -EINVAL for a profile this build doesn't have: nothing happens. */
@@ -360,13 +368,26 @@ static void scan_thread(void *p1, void *p2, void *p3)
         bool changed = kb_debounce_update(&debounce, raw, now);
         if (changed) {
             const kb_matrix_row_t *next = kb_debounce_state(&debounce);
+            if (IS_ENABLED(CONFIG_KB_TOUCH_UI)) {
+                unsigned int presses = 0;
+                for (size_t r = 0; r < ARRAY_SIZE(stable); r++) {
+                    presses += (unsigned int)__builtin_popcount(
+                        (unsigned int)(next[r] & (kb_matrix_row_t)~stable[r]));
+                }
+                if (presses) {
+                    touch_ui_count_presses((uint8_t)MIN(presses, 255u));
+                }
+            }
             kb_engine_matrix(&engine, stable, next, now);
             memcpy(stable, next, sizeof(stable));
         }
         uint32_t t2 = k_cycle_get_32();
         for (int i = 0; i < encoder_input_count(); i++) {
             int detent = encoder_input_poll(i);
-            if (detent) {
+            if (detent && i == 0 && touch_ui_wants_knob()) {
+                /* An agent card is up, or the user gave the screen the knob. */
+                touch_ui_knob((int8_t)CLAMP(detent, -127, 127));
+            } else if (detent) {
                 kb_engine_encoder(&engine, (uint8_t)i, detent > 0, now);
             }
         }

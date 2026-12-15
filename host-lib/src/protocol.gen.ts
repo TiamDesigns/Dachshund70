@@ -69,6 +69,12 @@ export const Command = {
   pairDongle: 0x55,
   getPower: 0x60,
   getTiming: 0x61,
+  getAgent: 0x70,
+  agentBegin: 0x71,
+  agentText: 0x72,
+  agentShow: 0x73,
+  agentPoll: 0x74,
+  agentCancel: 0x75,
 } as const;
 export type CommandName = keyof typeof Command;
 
@@ -87,6 +93,7 @@ export const Capability = {
   timing: 1 << 11,
   dongle: 1 << 12,
   featureSwitches: 1 << 13,
+  agentCards: 1 << 14,
 } as const;
 
 /** Advanced-key tables: id, entry size in bytes and most entries (see protocol.yaml). */
@@ -1438,4 +1445,267 @@ export function decodeGetTimingResponse(p: Uint8Array): GetTimingResponse {
     keyWakes: v.getUint32(10, true),
     scans: v.getUint32(14, true),
   };
+}
+
+/** Whether agent cards are on (the user can switch them off on the screen) and how many wait for an answer. not_supported in a build without a screen. */
+export type GetAgentRequest = Record<string, never>;
+
+export function encodeGetAgentRequest(_m: GetAgentRequest): Uint8Array {
+  const p = new Uint8Array(0);
+  return p;
+}
+
+export function decodeGetAgentRequest(p: Uint8Array): GetAgentRequest {
+  if (p.length !== 0) {
+    throw new PayloadError(`get_agent request: bad length ${p.length}`);
+  }
+  return {};
+}
+
+export interface GetAgentResponse {
+  enabled: number;
+  pending: number; /** approvals and questions waiting for an answer */
+  maxCards: number; /** cards the screen holds at once */
+}
+
+export function encodeGetAgentResponse(m: GetAgentResponse): Uint8Array {
+  const p = new Uint8Array(3);
+  const v = new DataView(p.buffer);
+  v.setUint8(0, u8(m.enabled, "enabled"));
+  v.setUint8(1, u8(m.pending, "pending"));
+  v.setUint8(2, u8(m.maxCards, "max_cards"));
+  return p;
+}
+
+export function decodeGetAgentResponse(p: Uint8Array): GetAgentResponse {
+  if (p.length !== 3) {
+    throw new PayloadError(`get_agent response: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    enabled: v.getUint8(0),
+    pending: v.getUint8(1),
+    maxCards: v.getUint8(2),
+  };
+}
+
+/** Start uploading a card; replaces any card being uploaded. bad_value for an unknown kind or source, a bad option count (notify 0, approve 1-4, choice 2-4), selected past the options, unknown flags, or a timeout over 600 s. */
+export interface AgentBeginRequest {
+  id: number; /** the host's id for the card, 0-65534; showing an id again replaces that card */
+  source: number; /** 0 other, 1 Claude Code, 2 Codex, 3 Antigravity */
+  kind: number; /** 0 notification, 1 approval (option 0 allows, the last denies), 2 question */
+  flags: number; /** 1 danger (warning colours), 2 the body is code (monospaced) */
+  timeoutS: number; /** how long the card stays before it expires and the computer asks instead; 0 = 60 */
+  optionCount: number;
+  selected: number; /** the option highlighted first */
+}
+
+export function encodeAgentBeginRequest(m: AgentBeginRequest): Uint8Array {
+  const p = new Uint8Array(9);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  v.setUint8(2, u8(m.source, "source"));
+  v.setUint8(3, u8(m.kind, "kind"));
+  v.setUint8(4, u8(m.flags, "flags"));
+  v.setUint16(5, u16(m.timeoutS, "timeout_s"), true);
+  v.setUint8(7, u8(m.optionCount, "option_count"));
+  v.setUint8(8, u8(m.selected, "selected"));
+  return p;
+}
+
+export function decodeAgentBeginRequest(p: Uint8Array): AgentBeginRequest {
+  if (p.length !== 9) {
+    throw new PayloadError(`agent_begin request: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+    source: v.getUint8(2),
+    kind: v.getUint8(3),
+    flags: v.getUint8(4),
+    timeoutS: v.getUint16(5, true),
+    optionCount: v.getUint8(7),
+    selected: v.getUint8(8),
+  };
+}
+
+export type AgentBeginResponse = Record<string, never>;
+
+export function encodeAgentBeginResponse(_m: AgentBeginResponse): Uint8Array {
+  const p = new Uint8Array(0);
+  return p;
+}
+
+export function decodeAgentBeginResponse(p: Uint8Array): AgentBeginResponse {
+  if (p.length !== 0) {
+    throw new PayloadError(`agent_begin response: bad length ${p.length}`);
+  }
+  return {};
+}
+
+/** Write text into a field of the card being uploaded, at a byte offset. out_of_range if it would not fit (title 63 bytes, detail 47, body 383, each option 23); bad_value for an unknown field, an option past option_count, or an id that isn't the card being uploaded. */
+export interface AgentTextRequest {
+  id: number;
+  field: number; /** 0 title, 1 detail (one line: project, tool), 2 body, 3-6 options 0-3 */
+  offset: number;
+  data: Uint8Array;
+}
+
+export function encodeAgentTextRequest(m: AgentTextRequest): Uint8Array {
+  if (m.data.length > 55) throw new PayloadError("data: at most 55");
+  const p = new Uint8Array(5 + 1 * m.data.length);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  v.setUint8(2, u8(m.field, "field"));
+  v.setUint16(3, u16(m.offset, "offset"), true);
+  p.set(m.data, 5);
+  return p;
+}
+
+export function decodeAgentTextRequest(p: Uint8Array): AgentTextRequest {
+  if (p.length < 5 || p.length - 5 > 55) {
+    throw new PayloadError(`agent_text request: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+    field: v.getUint8(2),
+    offset: v.getUint16(3, true),
+    data: p.slice(5),
+  };
+}
+
+export type AgentTextResponse = Record<string, never>;
+
+export function encodeAgentTextResponse(_m: AgentTextResponse): Uint8Array {
+  const p = new Uint8Array(0);
+  return p;
+}
+
+export function decodeAgentTextResponse(p: Uint8Array): AgentTextResponse {
+  if (p.length !== 0) {
+    throw new PayloadError(`agent_text response: bad length ${p.length}`);
+  }
+  return {};
+}
+
+/** Put the uploaded card on the screen. bad_value if id isn't the card being uploaded, or it has no title or an empty option; busy if the screen's queue is full of unanswered cards; not_supported while the user has switched agent cards off. */
+export interface AgentShowRequest {
+  id: number;
+}
+
+export function encodeAgentShowRequest(m: AgentShowRequest): Uint8Array {
+  const p = new Uint8Array(2);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  return p;
+}
+
+export function decodeAgentShowRequest(p: Uint8Array): AgentShowRequest {
+  if (p.length !== 2) {
+    throw new PayloadError(`agent_show request: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+  };
+}
+
+export type AgentShowResponse = Record<string, never>;
+
+export function encodeAgentShowResponse(_m: AgentShowResponse): Uint8Array {
+  const p = new Uint8Array(0);
+  return p;
+}
+
+export function decodeAgentShowResponse(p: Uint8Array): AgentShowResponse {
+  if (p.length !== 0) {
+    throw new PayloadError(`agent_show response: bad length ${p.length}`);
+  }
+  return {};
+}
+
+/** A card's state. A final state (answered, dismissed, expired) is reported once and the card is then forgotten, so poll until one comes back. */
+export interface AgentPollRequest {
+  id: number;
+}
+
+export function encodeAgentPollRequest(m: AgentPollRequest): Uint8Array {
+  const p = new Uint8Array(2);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  return p;
+}
+
+export function decodeAgentPollRequest(p: Uint8Array): AgentPollRequest {
+  if (p.length !== 2) {
+    throw new PayloadError(`agent_poll request: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+  };
+}
+
+export interface AgentPollResponse {
+  id: number;
+  state: number; /** 0 unknown (never shown, or already reported), 1 waiting, 2 answered, 3 sent back to the computer, 4 expired */
+  choice: number; /** the option picked, when answered */
+}
+
+export function encodeAgentPollResponse(m: AgentPollResponse): Uint8Array {
+  const p = new Uint8Array(4);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  v.setUint8(2, u8(m.state, "state"));
+  v.setUint8(3, u8(m.choice, "choice"));
+  return p;
+}
+
+export function decodeAgentPollResponse(p: Uint8Array): AgentPollResponse {
+  if (p.length !== 4) {
+    throw new PayloadError(`agent_poll response: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+    state: v.getUint8(2),
+    choice: v.getUint8(3),
+  };
+}
+
+/** Take a card off the screen, such as when it was answered on the computer. out_of_range if the screen doesn't have it. */
+export interface AgentCancelRequest {
+  id: number;
+}
+
+export function encodeAgentCancelRequest(m: AgentCancelRequest): Uint8Array {
+  const p = new Uint8Array(2);
+  const v = new DataView(p.buffer);
+  v.setUint16(0, u16(m.id, "id"), true);
+  return p;
+}
+
+export function decodeAgentCancelRequest(p: Uint8Array): AgentCancelRequest {
+  if (p.length !== 2) {
+    throw new PayloadError(`agent_cancel request: bad length ${p.length}`);
+  }
+  const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+  return {
+    id: v.getUint16(0, true),
+  };
+}
+
+export type AgentCancelResponse = Record<string, never>;
+
+export function encodeAgentCancelResponse(_m: AgentCancelResponse): Uint8Array {
+  const p = new Uint8Array(0);
+  return p;
+}
+
+export function decodeAgentCancelResponse(p: Uint8Array): AgentCancelResponse {
+  if (p.length !== 0) {
+    throw new PayloadError(`agent_cancel response: bad length ${p.length}`);
+  }
+  return {};
 }

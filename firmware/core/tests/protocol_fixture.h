@@ -50,6 +50,10 @@ struct fx_state {
     struct kb_proto_get_dongle_resp dongle;
     int pair_calls;
     uint8_t pair_mode;
+    /* Agent cards: the clock and how often the screen was told. */
+    struct kb_agent agent;
+    uint32_t now;
+    int agent_changes;
 };
 
 static struct fx_state fx;
@@ -224,7 +228,21 @@ static uint8_t fx_pair_dongle(uint8_t mode, void *ctx)
     return KB_PROTO_OK;
 }
 
+static uint32_t fx_now(void *ctx)
+{
+    (void)ctx;
+    return fx.now;
+}
+
+static void fx_agent_changed(void *ctx)
+{
+    (void)ctx;
+    fx.agent_changes += fx.locked ? 1 : 1000;
+}
+
 static const struct kb_protocol_ops fx_ops = {
+    .now_ms = fx_now,
+    .agent_changed = fx_agent_changed,
     .get_dongle = fx_get_dongle,
     .pair_dongle = fx_pair_dongle,
     .get_power = fx_get_power,
@@ -262,6 +280,7 @@ static void fx_init(void)
     fx.power = (struct kb_proto_get_power_resp){
         .battery_percent = 80, .battery_mv = 4020, .charging = 0, .usb_power = 1};
     fx.scans = 1234;
+    kb_agent_init(&fx.agent);
     fx_proto = (struct kb_protocol){
         .keymap = &fx.keymap,
         .ops = &fx_ops,
@@ -279,6 +298,7 @@ static void fx_init(void)
         .macro_edit = fx.macro_edit,
         .settings = &fx.settings,
         .indicators = &fx.indicators,
+        .agent = &fx.agent,
     };
 }
 
@@ -297,6 +317,34 @@ static bool fx_keymap_valid(void)
 static bool fx_features_valid(void)
 {
     return kb_features_valid(&fx.features, FX_LAYERS, FX_ROWS, FX_COLS);
+}
+
+/* Every card on the screen is one the UI can draw safely. */
+static bool fx_agent_valid(void)
+{
+    if (fx.agent_changes >= 1000) {
+        return false; /* told the screen without the lock */
+    }
+    for (size_t i = 0; i < KB_AGENT_MAX_CARDS; i++) {
+        const struct kb_agent_card *c = &fx.agent.cards[i];
+        if (!c->used) {
+            continue;
+        }
+        if (c->option_count > KB_AGENT_MAX_OPTIONS || c->source >= KB_AGENT_SRC_COUNT ||
+            c->kind > KB_AGENT_CHOICE || c->title[0] == '\0' ||
+            memchr(c->title, 0, sizeof(c->title)) == NULL ||
+            memchr(c->detail, 0, sizeof(c->detail)) == NULL ||
+            memchr(c->body, 0, sizeof(c->body)) == NULL) {
+            return false;
+        }
+        for (uint8_t o = 0; o < KB_AGENT_MAX_OPTIONS; o++) {
+            if (memchr(c->options[o], 0, KB_AGENT_OPTION_MAX) == NULL ||
+                (o < c->option_count && c->options[o][0] == '\0')) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 #endif /* PROTOCOL_FIXTURE_H */

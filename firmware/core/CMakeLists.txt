@@ -28,6 +28,7 @@ function(kb_add_test name)
   add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
+kb_add_test(test_agent)
 kb_add_test(test_battery)
 kb_add_test(test_core)
 kb_add_test(test_debounce)
@@ -47,6 +48,7 @@ kb_add_test(test_protocol_fuzz)
 kb_add_test(test_screen)
 kb_add_test(test_settings)
 kb_add_test(test_store)
+kb_add_test(test_ui)
 kb_add_test(test_version)
 
 # The config protocol over stdin/stdout with the firmware's default keymap
@@ -54,3 +56,8 @@ kb_add_test(test_version)
 add_executable(kb_host_device tests/kb_host_device.c ${CMAKE_CURRENT_SOURCE_DIR}/../src/default_keymap.c)
 target_link_libraries(kb_host_device PRIVATE kb_core)
 target_include_directories(kb_host_device PRIVATE tests ${CMAKE_CURRENT_SOURCE_DIR}/../src)
+
+# The screen simulator: the screen UI on the host, frames as raw RGB24 on
+# stdout (firmware/core/sim/README.md).
+add_executable(ui_sim sim/ui_sim.c)
+target_link_libraries(ui_sim PRIVATE kb_core)

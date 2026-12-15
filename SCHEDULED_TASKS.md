@@ -11,6 +11,12 @@ Last updated: 2026-11-11 (screen board and FFC display port; display and case-mo
 
 ## Firmware and app, testable before boards arrive (in phase order)
 
+- **Colour touch screen on real hardware.** With the Waveshare 2.8" LCD on the wired board: check the ST7789 colour order and inversion (`waveshare-2in8-touch-lcd.overlay`), the CST328 reads in `touch_ui.c` (registers from Waveshare's demo; status, coordinates, axis swap and flips via `touchscreen-swapped-x-y`, `inverted-x/y`), the frame rate, and that a card answered by touch reaches Claude Code, Codex and Antigravity through `doghouse-agent` on Windows and macOS. Check two hook processes polling at once (each opens the board; sequence numbers start at random).
+- **Keep the screen's own settings.** Theme, screen brightness, the lights effect, speed and colour, and the AI cards switch live in RAM only. Add them to the settings schema (version bump and a migration) and to the protocol so Doghouse can set them too.
+- **Lights effects on the per-key RGB.** The Lights tab picks an effect, brightness, speed and colour, but nothing drives the LEDs from it yet. Hook it to the per-key RGB driver on the wired board.
+- **Colour UI on the RP2350B.** The wired board's MCU has no Zephyr port in this repo yet; port the board, then give it a touch overlay (LCD SPI1 GPIO26/27/28/30/32, backlight GPIO42, touch I2C1 GPIO46/47).
+- **A local bridge daemon (optional).** `doghouse-agent` opens the keyboard for each hook call. A small resident helper (or the Doghouse desktop app) holding the board and queueing cards would answer faster and share the board cleanly with the app.
+
 - **Encoder on real hardware (bring-up).** Check that one click is one step with `CONFIG_KB_ENCODER_STEPS_PER_DETENT=4` and that clockwise is clockwise; if not, change the setting or swap A and B in the devicetree.
 - **Matrix test mode and a Doghouse key tester.** Protocol v1 has the `matrix_stream` capability bit but no command for it. Add one (a new command isn't a breaking change), stream raw matrix state while Doghouse's key tester is open, and light up pressed keys. The bring-up plan's smoke test and every-key check want it.
 - **Firmware update on real hardware.** Run Doghouse's About → Update firmware… against a board (or an nRF52840 dongle running the Adafruit bootloader): the drive picker must accept the DACHSHUND drive's root, the write must complete before the bootloader resets, and the board must come back over WebHID by itself. Check Windows and macOS.

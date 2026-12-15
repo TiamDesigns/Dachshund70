@@ -1,0 +1,8 @@
+description: |
+  Hynitron CST328 capacitive touch controller (the Waveshare 2.8" Capacitive
+  Touch LCD's), read by firmware/src/touch_ui.c by polling: the Dachshund70
+  Wired doesn't wire its interrupt. Its reset is shared with the LCD's.
+
+compatible: "hynitron,cst328"
+
+include: i2c-device.yaml

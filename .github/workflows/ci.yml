@@ -165,6 +165,10 @@ jobs:
             app: firmware
             board: dachshund70/nrf52840
             display: sharp-ls027b7dh01-portrait
+          - variant: keyboard + waveshare-2in8-touch-lcd
+            app: firmware
+            board: dachshund70/nrf52840
+            display: waveshare-2in8-touch-lcd
           - variant: dongle
             app: dongle
             board: nrf52840dongle/nrf52840

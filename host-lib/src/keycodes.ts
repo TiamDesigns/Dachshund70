@@ -21,6 +21,7 @@ export type KeycodeCategory =
   | "connection"
   | "mouse"
   | "macros"
+  | "screen"
   | "special";
 
 export const KEYCODE_CATEGORIES: readonly { id: KeycodeCategory; label: string }[] = [
@@ -33,6 +34,7 @@ export const KEYCODE_CATEGORIES: readonly { id: KeycodeCategory; label: string }
   { id: "connection", label: "Connection" },
   { id: "mouse", label: "Mouse" },
   { id: "macros", label: "Macros & dances" },
+  { id: "screen", label: "Screen & AI" },
   { id: "special", label: "Special" },
 ];
 
@@ -156,6 +158,11 @@ const STATIC_KEYCODES: KeycodeInfo[] = [
   k("DM_RSTP", "Stop", "Stop recording", "macros"),
   k("DM_PLY1", "Play 1", "Play dynamic macro 1", "macros"),
   k("DM_PLY2", "Play 2", "Play dynamic macro 2", "macros"),
+
+  k("UI_OK", "OK", "Screen: allow or pick the highlighted option (or give the knob to the screen)", "screen"),
+  k("UI_BACK", "Back", "Screen: deny an approval, or step back", "screen"),
+  k("UI_NEXT", "Next", "Screen: next option or tab", "screen"),
+  k("UI_PREV", "Prev", "Screen: previous option or tab", "screen"),
 
   k("KC_NO", "", "Nothing", "special"),
   k("KC_TRNS", "▽", "Transparent: use the key below on a lower layer", "special"),

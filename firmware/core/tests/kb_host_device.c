@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "default_keymap.h"
+#include "kb/agent.h"
 #include "kb/output.h"
 #include "kb/protocol.h"
 #include "kb/settings.h"
@@ -208,7 +209,18 @@ static void op_get_timing(struct kb_proto_get_timing_resp *out, bool reset, void
     }
 }
 
+/* A simulated clock for the agent cards: 50 ms per request. */
+static uint32_t host_now;
+static struct kb_agent agent;
+
+static uint32_t op_now_ms(void *ctx)
+{
+    (void)ctx;
+    return host_now;
+}
+
 static const struct kb_protocol_ops ops = {
+    .now_ms = op_now_ms,
     .get_power = op_get_power,
     .get_timing = op_get_timing,
     .get_connection = op_get_connection,
@@ -253,7 +265,8 @@ int main(void)
                         KB_PROTO_CAP_ADVANCED_KEYS | KB_PROTO_CAP_MACROS | KB_PROTO_CAP_ENCODERS |
                         KB_PROTO_CAP_SETTINGS | KB_PROTO_CAP_INDICATORS | KB_PROTO_CAP_BLUETOOTH |
                         KB_PROTO_CAP_BATTERY | KB_PROTO_CAP_TIMING | KB_PROTO_CAP_DONGLE |
-                        KB_PROTO_CAP_FEATURE_SWITCHES,
+                        KB_PROTO_CAP_FEATURE_SWITCHES | KB_PROTO_CAP_AGENT_CARDS,
+        .agent = &agent,
         .encoders = 1,
         .ble_profiles = BLE_PROFILES,
         .macro_buffer_size = KB_MACRO_BUFFER,
@@ -265,9 +278,29 @@ int main(void)
 
     sim_init(&flash);
     op_reboot(false, NULL);
+    kb_agent_init(&agent);
 
     char line[4 * KB_PROTO_REPORT_SIZE];
     while (fgets(line, sizeof(line), stdin)) {
+        host_now += 50;
+        /* Test hooks, standing in for the screen: "!answer N" picks option N
+         * on the front card, "!dismiss" sends it back, "!wait MS" moves the
+         * clock. Each prints an empty line.
+         */
+        if (line[0] == '!') {
+            const struct kb_agent_card *front = kb_agent_front(&agent);
+            unsigned int n = 0;
+            if (sscanf(line, "!answer %u", &n) == 1 && front) {
+                (void)kb_agent_answer(&agent, front->id, (uint8_t)n, host_now);
+            } else if (strncmp(line, "!dismiss", 8) == 0 && front) {
+                (void)kb_agent_dismiss(&agent, front->id, host_now);
+            } else if (sscanf(line, "!wait %u", &n) == 1) {
+                host_now += n;
+            }
+            printf("\n");
+            fflush(stdout);
+            continue;
+        }
         uint8_t req[KB_PROTO_REPORT_SIZE];
         size_t len = 0;
         for (size_t i = 0; line[i] && line[i + 1] && len < sizeof(req); i += 2) {

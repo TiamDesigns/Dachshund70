@@ -18,7 +18,36 @@ every panel below.
 | `oled-sh1107-128x128` | 1.12" SH1107, 128×128 | I2C 0x3C | 12 × 8 |
 | `eink-2in13-v4` | Waveshare 2.13" e-Paper V4 (GDEY0213B74, SSD1680), 250×122 | SPI | 25 × 7 |
 | `eink-2in13-v4-portrait` | The same panel on end, 120×248 | SPI | 12 × 15 |
-| `sharp-ls027b7dh01-portrait` | 2.7" Sharp memory LCD LS027B7DH01, 400×240, on end: 240×400 (the case's screen) | SPI | 24 × 25 |
+| `sharp-ls027b7dh01-portrait` | 2.7" Sharp memory LCD LS027B7DH01, 400×240, on end: 240×400 | SPI | 24 × 25 |
+| `waveshare-2in8-touch-lcd` | Waveshare 2.8" Capacitive Touch LCD (ST7789T3, CST328), 240×320 colour IPS: the case's screen | SPI | colour UI, see below |
+
+## Colour touch UI
+
+With `waveshare-2in8-touch-lcd` the firmware runs the Doghouse colour UI
+(`firmware/core/include/kb/ui.h`, drawn by `firmware/src/touch_ui.c`) instead
+of the text grid below. It has four tabs: Home (layer, words per minute,
+lights, locks and the connection), Lights (effect, brightness, speed, colour),
+Settings (debounce, tapping term, N-key rollover, sleep, screen brightness,
+theme, AI cards) and Inbox (recent AI notifications). Cream and Den
+(dark) themes.
+
+AI agent cards come from the PC over the config protocol (`agent_begin`,
+`agent_text`, `agent_show`, `agent_poll`, `agent_cancel`). The Doghouse
+bridge (`host-lib`, `doghouse-agent`) sends them from Claude Code, Codex and
+Antigravity hooks. A card can be a notification, an approval (Deny / Allow,
+plus Always allow) or a choice between up to four options. Answer it by
+touch, or turn the knob and press a key mapped to `UI_OK` (`UI_BACK` denies).
+While a card is up the knob moves the selection instead of sending its
+keycodes. A card that isn't answered in time goes back to the PC's own
+prompt.
+
+The UI is drawn in bands of 240×`CONFIG_KB_TOUCH_UI_BAND_ROWS` RGB565 pixels,
+so it needs no frame buffer. On the Dachshund70 (nRF52840) J4 has no I2C, so
+the overlay wires the LCD only (backlight on J4-8) and the UI works with the
+knob and keys. The CST328 touch controller is polled over I2C when the
+overlay gives the `dachshund,touch-ui` node a `touch` phandle (the wired
+RP2350B board, once it has a Zephyr port). The simulator in
+`firmware/core/sim/` renders the same UI on a PC.
 
 The portrait overlays choose a `dachshund,display-rotate` node
 (`firmware/src/display_rotate.c`) as the display. It reports the panel's size

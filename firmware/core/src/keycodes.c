@@ -39,6 +39,10 @@ static bool action_keycode(kb_keycode_t kc)
     case DM_RSTP:
     case DM_PLY1:
     case DM_PLY2:
+    case UI_OK:
+    case UI_BACK:
+    case UI_NEXT:
+    case UI_PREV:
         return true;
     default:
         return kc >= BT_SEL(0) && kc < BT_SEL(0) + KB_BT_PROFILE_MAX;

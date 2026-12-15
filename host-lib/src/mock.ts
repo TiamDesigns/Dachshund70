@@ -22,6 +22,7 @@ import { isMatrixPositionUsed, type KeyboardDefinition } from "./keyboard-defini
 import { checkIndicatorColours, defaultIndicatorColours } from "./indicators.js";
 import { BLE_PROFILE_COUNT, isValidKeycode } from "./keycodes.js";
 import { checkSettings } from "./settings.js";
+import { newAgentCardId, normalizeAgentCard, type AgentCard, type AgentPoll, type AgentStatus } from "./agent.js";
 import {
   BoardError,
   type AdvancedKeys,
@@ -85,6 +86,19 @@ export interface MockBoardOptions {
 
 /** How long the mock takes to find a dongle in pairing mode. */
 const MOCK_PAIRING_MS = 2000;
+
+/** Cards the simulated screen holds, like KB_AGENT_MAX_CARDS. */
+const MOCK_AGENT_CARDS = 4;
+
+/** A card on the mock's simulated screen. */
+export interface MockAgentCard {
+  id: number;
+  card: ReturnType<typeof normalizeAgentCard>;
+  state: "waiting" | "answered" | "dismissed" | "expired";
+  choice: number;
+  shownAt: number;
+  expiresAt: number;
+}
 
 export class MockBoard implements Board {
   readonly info: BoardInfo;
@@ -434,6 +448,124 @@ export class MockBoard implements Board {
       this.live.macros = decodeMacros(encodeMacros(macros));
       this.emit({ type: "changed" });
     });
+  }
+
+  /** The simulated screen's cards: up to four, like the firmware. */
+  private agent = new Map<number, MockAgentCard>();
+  private agentEnabled = true;
+  private readonly agentListeners = new Set<(cards: MockAgentCard[]) => void>();
+
+  getAgentStatus(): Promise<AgentStatus> {
+    return this.call(() => {
+      this.expireAgentCards();
+      const pending = [...this.agent.values()].filter((c) => c.state === "waiting" && c.card.kind !== "notify");
+      return { enabled: this.agentEnabled, pending: pending.length, maxCards: MOCK_AGENT_CARDS };
+    });
+  }
+
+  showAgentCard(card: AgentCard, id = newAgentCardId()): Promise<number> {
+    return this.call(() => {
+      if (!this.agentEnabled) throw new BoardError("not-supported", "AI cards are switched off on the screen");
+      let normal: ReturnType<typeof normalizeAgentCard>;
+      try {
+        normal = normalizeAgentCard(card);
+      } catch (err) {
+        throw new BoardError("invalid-value", (err as Error).message);
+      }
+      this.expireAgentCards();
+      this.agent.delete(id);
+      if (this.agent.size >= MOCK_AGENT_CARDS) {
+        // Make room like the firmware: notifications first, then the oldest answered card.
+        const victim =
+          [...this.agent.values()].find((c) => c.card.kind === "notify") ??
+          [...this.agent.values()].find((c) => c.state !== "waiting");
+        if (!victim) throw new BoardError("busy", "the screen is full of unanswered cards");
+        this.agent.delete(victim.id);
+      }
+      const now = Date.now();
+      this.agent.set(id, {
+        id,
+        card: normal,
+        state: "waiting",
+        choice: 0,
+        shownAt: now,
+        expiresAt: now + normal.timeoutS * 1000,
+      });
+      this.emitAgent();
+      return id;
+    });
+  }
+
+  pollAgentCard(id: number): Promise<AgentPoll> {
+    return this.call(() => {
+      this.expireAgentCards();
+      const c = this.agent.get(id);
+      if (!c) return { state: "unknown", choice: 0 };
+      if (c.state !== "waiting") this.agent.delete(id); // a final state is reported once
+      return { state: c.state, choice: c.choice };
+    });
+  }
+
+  cancelAgentCard(id: number): Promise<void> {
+    return this.call(() => {
+      if (!this.agent.delete(id)) throw new BoardError("out-of-range", `no card ${id}`);
+      this.emitAgent();
+    });
+  }
+
+  /** Dev hook: the cards on the simulated screen, newest last. */
+  agentCards(): MockAgentCard[] {
+    this.expireAgentCards();
+    return [...this.agent.values()].map((c) => ({ ...c }));
+  }
+
+  /** Dev hook: answer a card as if tapped on the screen (dismiss sends it back to the computer). */
+  answerAgentCard(id: number, choice: number | "dismiss"): void {
+    const c = this.agent.get(id);
+    if (!c || c.state !== "waiting" || c.card.kind === "notify") throw new BoardError("out-of-range", `no open card ${id}`);
+    if (choice === "dismiss") {
+      c.state = "dismissed";
+    } else {
+      if (!Number.isInteger(choice) || choice < 0 || choice >= c.card.options.length) {
+        throw new BoardError("out-of-range", `option ${choice}`);
+      }
+      c.state = "answered";
+      c.choice = choice;
+    }
+    this.emitAgent();
+  }
+
+  /** Dev hook: the screen's "AI cards" switch. */
+  setAgentEnabled(enabled: boolean): void {
+    this.agentEnabled = enabled;
+    if (!enabled) {
+      for (const c of this.agent.values()) if (c.state === "waiting") c.state = "dismissed";
+      this.emitAgent();
+    }
+  }
+
+  /** Dev hook: called with the cards whenever one is shown, answered or cancelled. */
+  onAgentCards(listener: (cards: MockAgentCard[]) => void): () => void {
+    this.agentListeners.add(listener);
+    return () => this.agentListeners.delete(listener);
+  }
+
+  private expireAgentCards(): void {
+    const now = Date.now();
+    let changed = false;
+    for (const c of [...this.agent.values()]) {
+      if (c.state === "waiting" && now >= c.expiresAt) {
+        if (c.card.kind === "notify") this.agent.delete(c.id);
+        else c.state = "expired";
+        changed = true;
+      }
+    }
+    if (changed) this.emitAgent();
+  }
+
+  private emitAgent(): void {
+    const cards = [...this.agent.values()].map((c) => ({ ...c }));
+    for (const listener of this.agentListeners) listener(cards);
   }
 
   subscribe(listener: (event: BoardEvent) => void): () => void {

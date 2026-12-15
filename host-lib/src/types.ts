@@ -5,6 +5,7 @@
  * (hid-board.ts) implements Board over the config protocol for real boards;
  * MockBoard (mock.ts) simulates one.
  */
+import type { AgentCard, AgentPoll, AgentStatus } from "./agent.js";
 import type { MatrixPosition } from "./keyboard-definition.js";
 
 /** How the host reaches the board. */
@@ -387,6 +388,17 @@ export interface Board {
   getMacros?(): Promise<MacroStep[][]>;
   /** Replace every macro at once. "storage-full" if they don't fit the board's buffer. */
   setMacros?(macros: MacroStep[][]): Promise<void>;
+
+  /**
+   * AI agent cards on the board's screen (agent.ts; askOnScreen wraps these).
+   * Absent on boards without a colour screen.
+   */
+  getAgentStatus?(): Promise<AgentStatus>;
+  /** Upload and show a card; returns its id. Throws "not-supported" while cards are off, "busy" when the queue is full. */
+  showAgentCard?(card: AgentCard, id?: number): Promise<number>;
+  pollAgentCard?(id: number): Promise<AgentPoll>;
+  /** Take a card off the screen (answered on the computer). */
+  cancelAgentCard?(id: number): Promise<void>;
 
   subscribe(listener: (event: BoardEvent) => void): () => void;
 }

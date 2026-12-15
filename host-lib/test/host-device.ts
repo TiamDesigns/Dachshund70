@@ -47,6 +47,11 @@ export class HostDeviceTransport implements Transport {
     this.child.stdin.write(Buffer.from(report).toString("hex") + "\n");
   }
 
+  /** A screen stand-in hook of kb_host_device: "answer N", "dismiss" or "wait MS". */
+  screen(command: string): void {
+    this.child.stdin.write(`!${command}\n`);
+  }
+
   onReport(listener: (report: Uint8Array) => void): () => void {
     return this.events.onReport(listener);
   }

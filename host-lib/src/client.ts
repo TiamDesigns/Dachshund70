@@ -40,7 +40,8 @@ export function statusError(status: number): BoardError {
 export class ProtocolClient {
   private readonly timeoutMs: number;
   private readonly retries: number;
-  private sequence = 0;
+  // A random start, so two programs sharing the board (the app and a hook) rarely reuse a number.
+  private sequence = Math.floor(Math.random() * 256);
   private queue: Promise<unknown> = Promise.resolve();
   private closed = false;
   private waiting: ((frame: ResponseFrame | null) => void) | null = null;

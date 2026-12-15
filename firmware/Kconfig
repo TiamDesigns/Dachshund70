@@ -202,12 +202,53 @@ menuconfig KB_SCREEN
 	bool "Status screen on the J4 display header"
 	default $(dt_chosen_enabled,$(DT_CHOSEN_ZEPHYR_DISPLAY))
 	select DISPLAY
-	select CHARACTER_FRAMEBUFFER
+	select CHARACTER_FRAMEBUFFER if !KB_TOUCH_UI
 	help
 	  On by default when a panel overlay from firmware/displays/ is in
 	  the build (it sets the zephyr,display chosen node).
 
 if KB_SCREEN
+
+config KB_TOUCH_UI
+	bool "Colour touch screen UI (settings, lights, AI agent cards)"
+	default y
+	depends on DT_HAS_DACHSHUND_TOUCH_UI_ENABLED
+	select GPIO
+	select I2C if DT_HAS_HYNITRON_CST328_ENABLED
+	help
+	  The Doghouse colour UI from firmware/core (kb/ui.h) instead of the
+	  text status screen. On when the panel overlay has a
+	  dachshund,touch-ui node (displays/waveshare-2in8-touch-lcd.overlay).
+	  Adds the agent_cards protocol commands.
+
+if KB_TOUCH_UI
+
+config KB_TOUCH_UI_BAND_ROWS
+	int "Rows drawn per band"
+	default 20
+	range 4 320
+	help
+	  The frame is drawn in bands of 240 x this many RGB565 pixels
+	  (480 bytes a row). 20 rows is 9.6 KiB of RAM.
+
+config KB_TOUCH_UI_STACK_SIZE
+	int "UI thread stack size"
+	default 3072
+
+config KB_TOUCH_UI_PRIORITY
+	int "UI thread priority"
+	default 10
+	help
+	  Below the scan and output threads, so drawing never delays a key.
+
+config KB_TOUCH_UI_POLL_MS
+	int "Touch poll interval while idle, in ms"
+	default 25
+	range 10 200
+	help
+	  The touch controller's interrupt line isn't wired, so it's polled.
+
+endif # KB_TOUCH_UI
 
 config KB_SCREEN_TEXT
 	string "Custom text shown under the status widgets"
@@ -269,7 +310,8 @@ config KB_DISPLAY_ROTATE_INIT_PRIORITY
 
 config HEAP_MEM_POOL_ADD_SIZE_KB_SCREEN
 	int
-	default 8192
+	default 8192 if !KB_TOUCH_UI
+	default 0
 	help
 	  The character framebuffer allocates the frame buffer from the heap.
 
