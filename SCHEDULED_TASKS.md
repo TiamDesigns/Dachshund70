@@ -2,7 +2,7 @@
 
 Open work to pick up in later prompts. Each task is written so it can be pasted into a prompt. When a task is finished, delete it here in the same change, and record what was done in `PROGRESS.md`.
 
-Last updated: 2026-11-11 (screen board and FFC display port; display and case-model tasks).
+Last updated: 2026-12-15 (screen UI v02: a confirm key for agent cards).
 
 ## Before ordering boards
 
@@ -12,6 +12,7 @@ Last updated: 2026-11-11 (screen board and FFC display port; display and case-mo
 ## Firmware and app, testable before boards arrive (in phase order)
 
 - **Colour touch screen on real hardware.** With the Waveshare 2.8" LCD on the wired board: check the ST7789 colour order and inversion (`waveshare-2in8-touch-lcd.overlay`), the CST328 reads in `touch_ui.c` (registers from Waveshare's demo; status, coordinates, axis swap and flips via `touchscreen-swapped-x-y`, `inverted-x/y`), the frame rate, and that a card answered by touch reaches Claude Code, Codex and Antigravity through `doghouse-agent` on Windows and macOS. Check two hook processes polling at once (each opens the board; sequence numbers start at random).
+- **A confirm key for agent cards.** The PEC09 encoder has no push switch, so cards are confirmed by touch or by the UI_OK key, and the default keymap has no UI_OK. Either put UI_OK (and UI_BACK) on a key of the Fn layer, or let Enter act as UI_OK and Esc as UI_BACK while a card is up. In that case, ignore Enter for the first ~600 ms after a card appears, so a keystroke already on its way can't answer it (risky cards already need two presses).
 - **Keep the screen's own settings.** Theme, screen brightness, the lights effect, speed and colour, and the AI cards switch live in RAM only. Add them to the settings schema (version bump and a migration) and to the protocol so Doghouse can set them too.
 - **Lights effects on the per-key RGB.** The Lights tab picks an effect, brightness, speed and colour, but nothing drives the LEDs from it yet. Hook it to the per-key RGB driver on the wired board.
 - **Colour UI on the RP2350B.** The wired board's MCU has no Zephyr port in this repo yet; port the board, then give it a touch overlay (LCD SPI1 GPIO26/27/28/30/32, backlight GPIO42, touch I2C1 GPIO46/47).

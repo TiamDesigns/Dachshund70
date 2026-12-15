@@ -7,6 +7,8 @@
  *   ui_sim script.txt [fps] > frames.rgb
  *   ui_sim script.txt 30 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 240x320 -r 30 -i - out.mp4
  *   ui_sim --still t_ms script.txt > frame.rgb     (one frame at t_ms)
+ *   UI_SIM_FROM=t_ms ui_sim script.txt 24 > ...    (skip the frames before t_ms,
+ *                                                   e.g. to warm up a scene)
  *
  * Script: one event per line, "<t_ms> <command> [args]"; '#' starts a comment.
  *   splash <ms>
@@ -344,6 +346,7 @@ int main(int argc, char **argv)
     int fps = argc > ai + 1 ? atoi(argv[ai + 1]) : 30;
     if (fps <= 0) fps = 30;
 
+    long from = getenv("UI_SIM_FROM") ? atol(getenv("UI_SIM_FROM")) : 0;
     uint32_t end = 0;
     for (int i = 0; i < event_count; i++) {
         if (!strncmp(events[i].line, "end", 3)) end = events[i].t;
@@ -373,7 +376,7 @@ int main(int argc, char **argv)
             kb_agent_tick(&agent, now);
             (void)kb_ui_tick(&ui, now);
         }
-        if (still >= 0 && (long)ft < still) {
+        if ((still >= 0 && (long)ft < still) || (long)ft < from) {
             continue;
         }
         struct kb_gfx g;

@@ -6,6 +6,25 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Screen UI redesign, v02 (2026-12-15)
+
+- Tiam asked for a much better screen UI, built on UI/UX fundamentals. A design review of v01 found 10 problems, including: the risky Allow button was the loudest thing on the card, Den's Allow button had 2.3:1 contrast, button order changed between cards, the countdown was a 13 px chip, a header was repeated on every page, and touch targets were too small. The redesign follows `firmware/core/sim/DESIGN.md`.
+- `ui.c` was rewritten:
+  - A new type scale (14/17/24/40, mono 13) and colour tokens checked for contrast.
+  - A slim status strip and large page titles, and a 52 px tab bar.
+  - Home: a words-per-minute number and line, tiles and chips, and a dachshund that trots at your typing pace.
+  - Lights: 44 px controls, pill sliders and a pulsing edit glow.
+  - Settings: grouped and scrollable, with toggles, a theme segmented control and an inline − / + stepper.
+  - Inbox: rows with outcome icons.
+  - Full-screen agent cards: a countdown bar, Deny | Allow always in the same place, diff colouring, and a knob hint.
+  - Risky approvals start on Deny and need an 800 ms hold, or OK twice.
+  - Results are tinted, with a ripple and a pop. Toasts are held back while a card is up.
+  - Motion is staggered and eased throughout.
+- `kb_gfx_line` was added (an anti-aliased line, for the sparkline). There are new icons (minus, plus, warn, knob, bell, usb, trotting dog) and new fonts. `ui_sim` gained `UI_SIM_FROM`.
+- Two new tests cover the risky hold / press twice and the settings stepper; tests were updated for the new layout. Core 22/22 pass.
+- Renders are in project files `screen-ui/v02/` (mockups, demo video, screen video, PNGs). The ad clips are in `screen-ui/ad-v02/` (scripts `sim/scripts/ad-*.txt`).
+- Not tested on hardware. The PEC09 has no push, so confirming by key needs UI_OK on a key (see `SCHEDULED_TASKS.md`).
+
 ### Colour touch screen UI and AI agent cards (2026-12-15)
 
 - Tiam asked for a screen that shows keyboard settings and lights, and also notifications from coding agents (Claude Code, Codex, Antigravity) that you can approve, deny or answer on the keyboard, themed for Doghouse Boards. Target panel: the Waveshare 2.8" Capacitive Touch LCD (240 × 320 ST7789T3, CST328 touch) of mainboard rev 3.1.

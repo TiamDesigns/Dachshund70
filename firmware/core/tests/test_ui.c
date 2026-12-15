@@ -8,7 +8,7 @@
 #include <string.h>
 
 /* The vertical centre of a Settings row. */
-#define CONTENT_ROW(i) ((int16_t)(36 + 36 + (i) * 29 + 14))
+#define CONTENT_ROW(i) kb_ui_settings_row_y(&ui, (i))
 
 static uint16_t screen[KB_UI_W * KB_UI_H];
 static uint16_t band[KB_UI_W * 40];
@@ -64,7 +64,7 @@ static void test_text_measure_and_wrap(void)
     KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, s, (int16_t)(two_words + 2)), 2);
     KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, "a\nb\nc", 200), 3);
     /* A word longer than the line breaks mid-word. */
-    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_mono, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 100), 3);
+    KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_mono, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 100), 4);
     KB_CHECK_EQ(kb_gfx_wrap_count(&kb_font_body, "", 100), 0);
 }
 
@@ -197,12 +197,96 @@ static void test_expiry_and_cancel_close_the_card(void)
     run(&now, 400);
     KB_CHECK_EQ(ui.card.id, 7);
     kb_ui_key(&ui, KB_UI_KEY_OK, now);
-    run(&now, 1500);
+    run(&now, 2200);
     KB_CHECK(ui.card_open);
     KB_CHECK_EQ(ui.card.id, 8);
     /* Tapping an option of a question answers it. */
     tap(&now, 120, 270);
     KB_CHECK_EQ(kb_agent_poll(&agent, 8, &choice), KB_AGENT_STATE_ANSWERED);
+}
+
+static void test_risky_needs_a_hold_or_two_presses(void)
+{
+    uint32_t now;
+    uint8_t choice;
+    setup(&now);
+    KB_CHECK_EQ(kb_agent_begin(&agent, 20, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE,
+                               KB_AGENT_FLAG_MONO | KB_AGENT_FLAG_DANGER, 60, 2, 1),
+                0);
+    kb_agent_text(&agent, 20, KB_AGENT_FIELD_TITLE, 0, (const uint8_t *)"Run?", 4);
+    kb_agent_text(&agent, 20, KB_AGENT_FIELD_OPTION0, 0, (const uint8_t *)"Allow", 5);
+    kb_agent_text(&agent, 20, KB_AGENT_FIELD_OPTION0 + 1, 0, (const uint8_t *)"Deny", 4);
+    KB_CHECK_EQ(kb_agent_show(&agent, 20, now), 0);
+    run(&now, 600);
+    KB_CHECK_EQ(ui.card_sel, 1); /* starts on Deny */
+
+    /* A quick tap on Allow does nothing, and focus goes back to Deny. */
+    tap(&now, 176, 282);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
+    KB_CHECK_EQ(ui.card_sel, 1);
+
+    /* OK on Allow arms it; a second OK allows. */
+    kb_ui_knob(&ui, 1, now);
+    KB_CHECK_EQ(ui.card_sel, 0);
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
+    run(&now, 3200); /* the arming runs out */
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 0);
+    run(&now, 1800);
+    KB_CHECK(!ui.card_open);
+
+    /* Holding Allow for most of a second allows. */
+    KB_CHECK_EQ(kb_agent_begin(&agent, 21, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE,
+                               KB_AGENT_FLAG_DANGER, 60, 2, 1),
+                0);
+    kb_agent_text(&agent, 21, KB_AGENT_FIELD_TITLE, 0, (const uint8_t *)"Push?", 5);
+    kb_agent_text(&agent, 21, KB_AGENT_FIELD_OPTION0, 0, (const uint8_t *)"Allow", 5);
+    kb_agent_text(&agent, 21, KB_AGENT_FIELD_OPTION0 + 1, 0, (const uint8_t *)"Deny", 4);
+    KB_CHECK_EQ(kb_agent_show(&agent, 21, now), 0);
+    run(&now, 600);
+    kb_ui_touch(&ui, true, 176, 282, now);
+    run(&now, 500);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_WAITING);
+    run(&now, 400);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 0);
+    kb_ui_touch(&ui, false, 176, 282, now);
+    run(&now, 1800);
+}
+
+static void test_settings_stepper(void)
+{
+    uint32_t now;
+    setup(&now);
+    kb_ui_show_page(&ui, KB_UI_SETTINGS, now);
+    run(&now, 400);
+    int16_t y = CONTENT_ROW(KB_UI_SET_TAPPING);
+    tap(&now, 100, y);
+    KB_CHECK(ui.editing);
+    run(&now, 300);
+    tap(&now, 200, (int16_t)(y + 40)); /* + under the row */
+    KB_CHECK_EQ(ui.set.tapping_term_ms, 210);
+    tap(&now, 40, (int16_t)(y + 40));
+    tap(&now, 40, (int16_t)(y + 40));
+    KB_CHECK_EQ(ui.set.tapping_term_ms, 190);
+    tap(&now, 100, y); /* closes */
+    KB_CHECK(!ui.editing);
+    /* The theme's segmented control picks a side. */
+    kb_ui_knob(&ui, 1, now);
+    for (int i = 0; i < 8 && ui.focus[KB_UI_SETTINGS] != KB_UI_SET_THEME; i++) {
+        kb_ui_knob(&ui, 1, now);
+    }
+    run(&now, 600);
+    tap(&now, 200, CONTENT_ROW(KB_UI_SET_THEME));
+    KB_CHECK_EQ(ui.set.theme, KB_UI_THEME_DEN);
+    tap(&now, 200, CONTENT_ROW(KB_UI_SET_THEME));
+    KB_CHECK_EQ(ui.set.theme, KB_UI_THEME_DEN);
+    tap(&now, 150, CONTENT_ROW(KB_UI_SET_THEME));
+    KB_CHECK_EQ(ui.set.theme, KB_UI_THEME_CREAM);
 }
 
 static void test_notifications(void)
@@ -253,6 +337,18 @@ static void test_tabs_settings_and_lights(void)
     kb_ui_key(&ui, KB_UI_KEY_BACK, now);
     KB_CHECK(!ui.editing);
 
+    /* Scroll the list up to reach the rest. */
+    kb_ui_touch(&ui, true, 120, 240, now);
+    run(&now, 20);
+    kb_ui_touch(&ui, true, 120, 160, now);
+    run(&now, 20);
+    kb_ui_touch(&ui, true, 120, 40, now);
+    run(&now, 20);
+    kb_ui_touch(&ui, false, 120, 40, now);
+    run(&now, 300);
+    KB_CHECK(ui.scroll[KB_UI_SETTINGS] > 0);
+    KB_CHECK(kb_ui_settings_row_y(&ui, KB_UI_SET_AGENT) < 260);
+
     /* Turning AI cards off on the screen switches the agent off. */
     tap(&now, 100, CONTENT_ROW(KB_UI_SET_AGENT));
     KB_CHECK(!ui.set.agent_cards);
@@ -272,9 +368,9 @@ static void test_tabs_settings_and_lights(void)
     KB_CHECK_EQ(ui.page, KB_UI_LIGHTS);
     run(&now, 400);
     uint8_t effect = ui.set.effect;
-    tap(&now, 215, 36 + 120);
+    tap(&now, 215, 127);
     KB_CHECK_EQ(ui.set.effect, (effect + 1) % KB_UI_EFFECT_COUNT);
-    tap(&now, 30 + 36 * 4, 36 + 228);
+    tap(&now, 30 + 36 * 4, 250);
     KB_CHECK_EQ(ui.set.hue, 4);
     KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_LIGHTS);
     run(&now, 300);
@@ -314,6 +410,8 @@ int main(void)
     KB_RUN(test_approve_by_touch);
     KB_RUN(test_approve_by_knob_and_keys);
     KB_RUN(test_expiry_and_cancel_close_the_card);
+    KB_RUN(test_risky_needs_a_hold_or_two_presses);
+    KB_RUN(test_settings_stepper);
     KB_RUN(test_notifications);
     KB_RUN(test_tabs_settings_and_lights);
     KB_RUN(test_splash_and_idle);

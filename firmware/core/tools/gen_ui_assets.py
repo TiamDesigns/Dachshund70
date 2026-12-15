@@ -34,12 +34,12 @@ FIRST, LAST = 32, 130
 
 # name, file, size in pixels, weight
 FONTS_SPEC = [
-    ("small", "Fredoka-Variable.ttf", 13, 500),
-    ("body", "Fredoka-Variable.ttf", 16, 500),
-    ("body_bold", "Fredoka-Variable.ttf", 16, 600),
-    ("title", "Fredoka-Variable.ttf", 22, 600),
-    ("big", "Fredoka-Variable.ttf", 34, 600),
-    ("mono", "JetBrainsMono-Variable.ttf", 12, 500),
+    ("caption", "Fredoka-Variable.ttf", 14, 500),  # metadata, hints, tab labels
+    ("body", "Fredoka-Variable.ttf", 17, 500),     # values, option text
+    ("label", "Fredoka-Variable.ttf", 17, 600),    # row labels, buttons, names
+    ("title", "Fredoka-Variable.ttf", 24, 600),    # page and card titles
+    ("display", "Fredoka-Variable.ttf", 40, 600),  # WPM, splash wordmark
+    ("mono", "JetBrainsMono-Variable.ttf", 13, 500),
 ]
 
 

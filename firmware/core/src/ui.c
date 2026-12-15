@@ -1,3 +1,8 @@
+/*
+ * The Doghouse screen UI. Design notes (grid, type scale, colour tokens,
+ * components and motion) are in firmware/core/sim/DESIGN.md; the numbers
+ * here follow it.
+ */
 #include "kb/ui.h"
 
 #include <stdio.h>
@@ -10,15 +15,36 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
-/* Layout */
-#define STATUS_H   36
-#define TAB_Y      274
+/* Layout: a 4 px grid, 12 px side margins, 216 px content width. */
+#define M          12
+#define CW         (KB_UI_W - 2 * M)
+#define STRIP_H    24
+#define TITLE_Y    26
+#define CONTENT_Y  60
+#define TAB_Y      268
 #define TAB_H      (KB_UI_H - TAB_Y)
-#define CONTENT_Y  STATUS_H
-#define SHEET_TOP  40
+#define BTN_H      52 /* buttons on cards */
+#define ROW_H      44 /* list rows */
+#define HEAD_H     30 /* list section headers */
+#define STEP_H     52 /* the stepper under a row being edited */
+
+/* Motion (ms) */
+#define PAGE_MS       240u
+#define CARD_IN_MS    300u
+#define CARD_OUT_MS   200u
+#define STAGGER_MS    45u
+#define FOCUS_MS      140u
+#define EDIT_MS       180u
+#define PRESS_MS      100u
+#define RESULT_MS     1250u
+#define HOLD_MS       800u
+#define ARM_MS        3000u
+#define TOAST_MS      4200u
+#define TOAST_IN_MS   260u
+#define TOAST_OUT_MS  200u
 #define KNOB_FOCUS_MS 8000u
-#define TOAST_MS   4200u
-#define RESULT_MS  950u
+#define WPM_SAMPLE_MS 2000u
+#define DOG_IDLE_MS   5000u
 
 /* Hit targets: kind << 8 | index */
 enum {
@@ -33,30 +59,52 @@ enum {
     HIT_SETTING,
     HIT_SETTING_DEC,
     HIT_SETTING_INC,
+    HIT_THEME_CREAM,
+    HIT_THEME_DEN,
     HIT_TOAST,
     HIT_INBOX_ROW,
+    HIT_HOME_LIGHTS,
 };
 #define HIT(kind, i) ((int16_t)(((kind) << 8) | (i)))
 #define HIT_KIND(h)  ((h) >> 8)
 #define HIT_INDEX(h) ((h) & 0xFF)
 
+/* Colour tokens. Text pairs are checked for WCAG AA (4.5:1) at 14-17 px. */
 struct palette {
-    uint32_t bg, surface, surface2, surface3, border, text, muted, faint;
-    uint32_t accent, accent_text, accent_soft, ochre, ochre_soft, sage, sage_soft, danger,
-        danger_soft, rug, scrim;
+    uint32_t bg, surface, surface2, surface3, border;
+    uint32_t text, muted, faint;
+    uint32_t accent, on_accent, accent_soft;
+    uint32_t ochre, ochre_text, ochre_soft;
+    uint32_t sage, sage_soft, danger, danger_soft;
+    uint32_t on_fill; /* text and icons on sage, danger and agent fills */
+    uint32_t rug, scrim, shadow;
 };
 
 static const struct palette cream = {
-    0xF3EADC, 0xFBF6EE, 0xEFE3D1, 0xE6D5BD, 0xD9C6AB, 0x3A2A1F, 0x6B5544, 0x86705C,
-    0xA84A26, 0xFFFAF3, 0xF2D8C6, 0xC4922F, 0xF3E2BB, 0x56693F, 0xDFE5CF, 0xA23A29,
-    0xF3D3CB, 0xE8CF9F, 0x2A1F19,
+    .bg = 0xF3EADC, .surface = 0xFBF6EE, .surface2 = 0xEFE3D1, .surface3 = 0xE6D5BD,
+    .border = 0xD9C6AB, .text = 0x3A2A1F, .muted = 0x6B5544, .faint = 0x735D4B,
+    .accent = 0xA84A26, .on_accent = 0xFFFAF3, .accent_soft = 0xF2D8C6,
+    .ochre = 0xC4922F, .ochre_text = 0x8A6414, .ochre_soft = 0xF3E2BB,
+    .sage = 0x56693F, .sage_soft = 0xDFE5CF, .danger = 0xA23A29, .danger_soft = 0xF6DDD5,
+    .on_fill = 0xFFFAF3, .rug = 0xE8CF9F, .scrim = 0x2A1F19, .shadow = 0x3A2A1F,
 };
 
 static const struct palette den = {
-    0x1C1511, 0x261D17, 0x30251D, 0x3B2E24, 0x47382C, 0xF2E6D6, 0xC0AA94, 0xA38D7A,
-    0xD9774B, 0x1C1511, 0x4A2C1E, 0xD8AD54, 0x4A3A1C, 0x9CB27A, 0x2F3A22, 0xE0715C,
-    0x4A221B, 0x4A3A2B, 0x000000,
+    .bg = 0x1C1511, .surface = 0x261D17, .surface2 = 0x30251D, .surface3 = 0x3B2E24,
+    .border = 0x47382C, .text = 0xF2E6D6, .muted = 0xC0AA94, .faint = 0xA38D7A,
+    .accent = 0xD9774B, .on_accent = 0x1C1511, .accent_soft = 0x4A2C1E,
+    .ochre = 0xD8AD54, .ochre_text = 0xD8AD54, .ochre_soft = 0x4A3A1C,
+    .sage = 0x9CB27A, .sage_soft = 0x2F3A22, .danger = 0xE0715C, .danger_soft = 0x4A221B,
+    .on_fill = 0x1C1511, .rug = 0x4A3A2B, .scrim = 0x000000, .shadow = 0x000000,
 };
+
+/* The terminal box looks the same in both themes. */
+#define TERM_BG     0x221914
+#define TERM_INK    0xF2E6D6
+#define TERM_ADD    0x9CCB7A
+#define TERM_DEL    0xF08A78
+#define TERM_PROMPT 0xD9774B
+#define TERM_DIM    0xA38D7A
 
 static const struct palette *pal(const struct kb_ui *ui)
 {
@@ -87,9 +135,25 @@ static const char *const setting_labels[KB_UI_SET_COUNT] = {
     "Debounce", "Tapping term", "N-key rollover", "Sleep after", "Screen", "Theme", "AI cards",
 };
 
+/* Settings are listed in enum order, in three sections. */
+static const char *section_before(uint8_t row)
+{
+    switch (row) {
+    case KB_UI_SET_DEBOUNCE: return "TYPING";
+    case KB_UI_SET_SLEEP: return "DISPLAY & POWER";
+    case KB_UI_SET_AGENT: return "AI TOOLS";
+    default: return NULL;
+    }
+}
+
 static bool setting_is_toggle(uint8_t row)
 {
     return row == KB_UI_SET_NKRO || row == KB_UI_SET_AGENT;
+}
+
+static bool setting_is_stepper(uint8_t row)
+{
+    return !setting_is_toggle(row) && row != KB_UI_SET_THEME;
 }
 
 void kb_ui_setting_text(const struct kb_ui *ui, uint8_t row, char *buf, size_t size)
@@ -156,10 +220,15 @@ static int ease_out(int t)
     return 256 - (u * u / 256) * u / 256;
 }
 
-/* Ease-out with a little overshoot (back), 0-~280. */
+/* Ease-in cubic, 0-256 (exits). */
+static int ease_in(int t)
+{
+    return (t * t / 256) * t / 256;
+}
+
+/* Ease-out with overshoot (back, c1 = 1.70158), 0-~280. */
 static int ease_back(int t)
 {
-    /* 1 + c3 (t-1)^3 + c1 (t-1)^2, c1 = 1.70158 */
     long u = t - 256;
     long v = 256 + 691L * u * u / 256 * u / 256 / 256 + 436L * u * u / 256 / 256;
     return (int)v;
@@ -170,16 +239,29 @@ static int lerp(int a, int b, int t)
     return a + (b - a) * t / 256;
 }
 
+/* A slow 0-255-0 pulse with the given period. */
+static int pulse(uint32_t now, uint32_t period)
+{
+    int ph = (int)((now % period) * 512u / period);
+    return ph < 256 ? ph : 511 - ph;
+}
+
 /* ---- Agent bookkeeping ---- */
 
 static uint32_t source_colour(const struct palette *p, uint8_t source)
 {
     switch (source) {
     case KB_AGENT_SRC_CLAUDE: return 0xC4643A;
-    case KB_AGENT_SRC_CODEX: return p == &den ? 0x6B5A4C : 0x3A2A1F;
-    case KB_AGENT_SRC_ANTIGRAVITY: return 0x56693F;
+    case KB_AGENT_SRC_CODEX: return p == &den ? 0x8C7A6A : 0x3A2A1F;
+    case KB_AGENT_SRC_ANTIGRAVITY: return p == &den ? 0x7F9A5C : 0x56693F;
     default: return p->ochre;
     }
+}
+
+static uint32_t source_ink(const struct palette *p, uint8_t source)
+{
+    (void)source;
+    return p == &den ? 0x1C1511 : 0xFFFAF3;
 }
 
 static const struct kb_image *source_icon(uint8_t source)
@@ -238,6 +320,7 @@ static void finish_card(struct kb_ui *ui, uint8_t outcome, uint8_t choice)
     }
     ui->result = outcome;
     ui->result_choice = choice;
+    ui->holding = false;
     anim_start(&ui->result_anim, ui->now, RESULT_MS);
     ui->dirty = true;
 }
@@ -246,6 +329,36 @@ static void finish_card(struct kb_ui *ui, uint8_t outcome, uint8_t choice)
 static bool option_is_deny(const struct kb_agent_card *c, uint8_t i)
 {
     return c->kind == KB_AGENT_APPROVE && c->option_count > 1 && i == c->option_count - 1;
+}
+
+/* On a risky approval every option but Deny needs a hold or a second press. */
+static bool option_needs_confirm(const struct kb_agent_card *c, uint8_t i)
+{
+    return c->kind == KB_AGENT_APPROVE && (c->flags & KB_AGENT_FLAG_DANGER) &&
+           !option_is_deny(c, i);
+}
+
+/*
+ * The options in the order the knob visits them: reading order on screen.
+ * Approvals keep Deny | Allow on the bottom row on every card, with any
+ * extra options (Always allow) as full-width rows above them.
+ */
+static int card_order(const struct kb_agent_card *c, uint8_t order[KB_AGENT_MAX_OPTIONS])
+{
+    int n = MIN(c->option_count, KB_AGENT_MAX_OPTIONS);
+    if (c->kind == KB_AGENT_APPROVE && n >= 2) {
+        int k = 0;
+        for (int i = 1; i < n - 1; i++) {
+            order[k++] = (uint8_t)i;
+        }
+        order[k++] = (uint8_t)(n - 1);
+        order[k++] = 0;
+    } else {
+        for (int i = 0; i < n; i++) {
+            order[i] = (uint8_t)i;
+        }
+    }
+    return n;
 }
 
 static void answer(struct kb_ui *ui, uint8_t choice)
@@ -266,6 +379,17 @@ static void send_back(struct kb_ui *ui)
     if (kb_agent_dismiss(ui->agent, ui->card.id, ui->now) == 0) {
         finish_card(ui, 3, 0);
     }
+}
+
+static void select_option(struct kb_ui *ui, uint8_t sel)
+{
+    if (sel != ui->card_sel) {
+        ui->card_sel_prev = ui->card_sel;
+        ui->card_sel = sel;
+        anim_start(&ui->sel_anim, ui->now, FOCUS_MS);
+    }
+    ui->armed_until = ui->now;
+    ui->dirty = true;
 }
 
 static void sync_agent(struct kb_ui *ui)
@@ -290,7 +414,8 @@ static void sync_agent(struct kb_ui *ui)
                 h->outcome = 3;
             }
             ui->closing = true;
-            anim_start(&ui->close_anim, ui->now, 260);
+            ui->holding = false;
+            anim_start(&ui->close_anim, ui->now, CARD_OUT_MS);
         } else if (c->state == KB_AGENT_STATE_EXPIRED) {
             finish_card(ui, 4, 0);
         }
@@ -301,20 +426,26 @@ static void sync_agent(struct kb_ui *ui)
         if (front) {
             ui->card = *front;
             ui->card_open = true;
-            ui->card_sel = front->selected;
+            ui->card_sel = ui->card_sel_prev = front->selected;
+            ui->sel_anim.start = ui->now;
+            ui->sel_anim.dur = 1;
             ui->card_scroll = 0;
             ui->result = 0;
             ui->closing = false;
-            anim_start(&ui->card_anim, ui->now, 380);
+            ui->holding = false;
+            ui->armed_until = ui->now;
+            ui->toast_open = false;
+            anim_start(&ui->card_anim, ui->now, CARD_IN_MS + 5 * STAGGER_MS + 200);
             history_add(ui, front);
             ui->dirty = true;
         }
     }
 
     const struct kb_agent_card *n = kb_agent_newest_notify(a);
-    if (n && !notify_seen(ui, n->id)) {
+    if (n && !notify_seen(ui, n->id) && !(ui->card_open && !ui->closing)) {
         ui->seen_notify[ui->seen_next] = (uint16_t)(n->id + 1u);
-        ui->seen_next = (uint8_t)((ui->seen_next + 1u) % (sizeof(ui->seen_notify) / sizeof(ui->seen_notify[0])));
+        ui->seen_next =
+            (uint8_t)((ui->seen_next + 1u) % (sizeof(ui->seen_notify) / sizeof(ui->seen_notify[0])));
         ui->toast = *n;
         ui->toast_open = true;
         anim_start(&ui->toast_anim, ui->now, TOAST_MS);
@@ -326,6 +457,111 @@ static void sync_agent(struct kb_ui *ui)
     }
 }
 
+/* ---- List geometry (settings and inbox scroll) ---- */
+
+/* Height of the stepper opened under the row being edited, 0 to STEP_H. */
+static int edit_open_h(const struct kb_ui *ui)
+{
+    if (!ui->editing || !setting_is_stepper(ui->focus[KB_UI_SETTINGS])) {
+        return 0;
+    }
+    return STEP_H * ease_out(progress(&ui->edit_anim, ui->now)) / 256;
+}
+
+/* A settings row's top, from the top of the unscrolled list. */
+static int set_row_top(const struct kb_ui *ui, uint8_t row)
+{
+    int y = 0;
+    for (uint8_t i = 0; i <= row && i < KB_UI_SET_COUNT; i++) {
+        if (section_before(i)) {
+            y += HEAD_H;
+        }
+        if (i == row) {
+            break;
+        }
+        y += ROW_H;
+        if (ui->editing && i == ui->focus[KB_UI_SETTINGS]) {
+            y += edit_open_h(ui);
+        }
+    }
+    return y;
+}
+
+static int set_row_h(const struct kb_ui *ui, uint8_t row)
+{
+    return ROW_H + (ui->editing && row == ui->focus[KB_UI_SETTINGS] ? edit_open_h(ui) : 0);
+}
+
+static int list_height(const struct kb_ui *ui, uint8_t page)
+{
+    if (page == KB_UI_SETTINGS) {
+        return set_row_top(ui, KB_UI_SET_COUNT - 1) + set_row_h(ui, KB_UI_SET_COUNT - 1) + 12;
+    }
+    int count = 0;
+    for (int i = 0; i < KB_UI_HISTORY; i++) {
+        count += ui->history[i].used;
+    }
+    return count * 58 + 8;
+}
+
+static int max_scroll(const struct kb_ui *ui, uint8_t page)
+{
+    return MAX(0, list_height(ui, page) - (TAB_Y - CONTENT_Y));
+}
+
+int16_t kb_ui_settings_row_y(const struct kb_ui *ui, uint8_t row)
+{
+    return (int16_t)(CONTENT_Y + set_row_top(ui, row) - ui->scroll[KB_UI_SETTINGS] + ROW_H / 2);
+}
+
+/* Scroll so a list item (top y, height h, unscrolled) is in view. */
+static void scroll_into_view(struct kb_ui *ui, uint8_t page, int top, int h)
+{
+    int view = TAB_Y - CONTENT_Y - 16; /* keep clear of the bottom fade */
+    int s = ui->scroll_to[page];
+    if (top - 8 < s) {
+        s = top - 8;
+    } else if (top + h > s + view) {
+        s = top + h - view;
+    }
+    ui->scroll_to[page] = (int16_t)CLAMP(s, 0, max_scroll(ui, page) + STEP_H);
+}
+
+static void focus_changed(struct kb_ui *ui, uint8_t page, uint8_t old)
+{
+    ui->focus_prev = old;
+    anim_start(&ui->focus_anim, ui->now, FOCUS_MS);
+    if (page == KB_UI_SETTINGS) {
+        uint8_t r = ui->focus[page];
+        int top = set_row_top(ui, r) - (section_before(r) && r == 0 ? HEAD_H : 0);
+        scroll_into_view(ui, page, top, ROW_H + (ui->editing ? STEP_H : 0));
+    } else if (page == KB_UI_INBOX) {
+        scroll_into_view(ui, page, ui->focus[page] * 58, 52);
+    }
+}
+
+static void set_focus(struct kb_ui *ui, uint8_t page, uint8_t row)
+{
+    uint8_t old = ui->focus[page];
+    ui->focus[page] = row;
+    if (old != row) {
+        focus_changed(ui, page, old);
+    }
+}
+
+static void set_editing(struct kb_ui *ui, bool on)
+{
+    if (on != ui->editing) {
+        ui->editing = on;
+        anim_start(&ui->edit_anim, ui->now, EDIT_MS);
+        if (on && ui->page == KB_UI_SETTINGS) {
+            uint8_t r = ui->focus[KB_UI_SETTINGS];
+            scroll_into_view(ui, KB_UI_SETTINGS, set_row_top(ui, r), ROW_H + STEP_H);
+        }
+    }
+    ui->dirty = true;
+}
+
 /* ---- Public API ---- */
 
 void kb_ui_init(struct kb_ui *ui, struct kb_agent *agent, uint32_t now_ms)
@@ -333,6 +569,7 @@ void kb_ui_init(struct kb_ui *ui, struct kb_agent *agent, uint32_t now_ms)
     memset(ui, 0, sizeof(*ui));
     ui->agent = agent;
     ui->now = now_ms;
+    ui->last_tick = now_ms;
     ui->dirty = true;
     ui->press_target = -1;
     snprintf(ui->status.board, sizeof(ui->status.board), "Dachshund70");
@@ -351,10 +588,14 @@ void kb_ui_init(struct kb_ui *ui, struct kb_agent *agent, uint32_t now_ms)
     ui->set.brightness = 70;
     ui->set.speed = 40;
     ui->set.hue = 0;
-    ui->splash.start = now_ms;
-    ui->splash.dur = 1;
-    ui->page_anim.start = now_ms;
-    ui->page_anim.dur = 1;
+    ui->dog_pos = 40u << 10;
+    ui->wpm_sample_at = now_ms;
+    struct kb_ui_anim *idle[] = {&ui->splash, &ui->page_anim, &ui->focus_anim, &ui->edit_anim,
+                                 &ui->sel_anim, &ui->press_anim, &ui->hold_anim};
+    for (size_t i = 0; i < sizeof(idle) / sizeof(idle[0]); i++) {
+        idle[i]->start = now_ms;
+        idle[i]->dur = 1;
+    }
 }
 
 void kb_ui_splash(struct kb_ui *ui, uint16_t ms, uint32_t now_ms)
@@ -389,23 +630,43 @@ void kb_ui_show_page(struct kb_ui *ui, uint8_t page, uint32_t now_ms)
     ui->prev_page = ui->page;
     ui->page = page;
     ui->editing = false;
-    anim_start(&ui->page_anim, now_ms, 300);
+    anim_start(&ui->page_anim, now_ms, PAGE_MS);
     if (page == KB_UI_INBOX) {
         ui->unread = 0;
     }
     ui->dirty = true;
 }
 
+static void sample_wpm(struct kb_ui *ui, uint32_t now)
+{
+    while ((int32_t)(now - ui->wpm_sample_at) >= (int32_t)WPM_SAMPLE_MS) {
+        ui->wpm_sample_at += WPM_SAMPLE_MS;
+        uint8_t v = (uint8_t)MIN(ui->status.wpm, 255u);
+        bool changed = v != 0;
+        for (size_t i = 0; i + 1 < sizeof(ui->wpm_hist); i++) {
+            changed |= ui->wpm_hist[i] != 0;
+            ui->wpm_hist[i] = ui->wpm_hist[i + 1];
+        }
+        ui->wpm_hist[sizeof(ui->wpm_hist) - 1] = v;
+        if (changed && ui->page == KB_UI_HOME) {
+            ui->dirty = true;
+        }
+    }
+}
+
 bool kb_ui_tick(struct kb_ui *ui, uint32_t now_ms)
 {
+    uint32_t dt = MIN(now_ms - ui->last_tick, 100u);
+    ui->last_tick = now_ms;
     ui->now = now_ms;
     sync_agent(ui);
+    sample_wpm(ui, now_ms);
 
     bool animating = false;
 
     if (ui->result && !anim_running(&ui->result_anim, now_ms) && !ui->closing) {
         ui->closing = true;
-        anim_start(&ui->close_anim, now_ms, 280);
+        anim_start(&ui->close_anim, now_ms, CARD_OUT_MS);
     }
     if (ui->closing && !anim_running(&ui->close_anim, now_ms)) {
         ui->card_open = false;
@@ -418,14 +679,49 @@ bool kb_ui_tick(struct kb_ui *ui, uint32_t now_ms)
         ui->toast_open = false;
         ui->dirty = true;
     }
+    /* Hold to allow a risky request. */
+    if (ui->holding && ui->card_open && !ui->result) {
+        if (!anim_running(&ui->hold_anim, now_ms)) {
+            ui->holding = false;
+            answer(ui, ui->card_sel);
+        }
+        animating = true;
+    }
+
+    /* The trotting dog keeps pace with the typing. */
+    if (ui->status.wpm > 0) {
+        ui->dog_pos += dt * (uint32_t)(18u + ui->status.wpm / 2u) * 1024u / 1000u;
+        ui->dog_idle_at = now_ms;
+        animating |= ui->page == KB_UI_HOME && !ui->card_open;
+    }
+
+    /* Lists ease towards their scroll target. */
+    for (int pg = KB_UI_SETTINGS; pg <= KB_UI_INBOX; pg++) {
+        int target = CLAMP(ui->scroll_to[pg], 0, max_scroll(ui, (uint8_t)pg));
+        ui->scroll_to[pg] = (int16_t)target;
+        int cur = ui->scroll[pg];
+        if (cur != target) {
+            int step = (target - cur) * (int)MIN(256u, dt * 256u / 90u) / 256;
+            if (step == 0) {
+                step = target > cur ? 1 : -1;
+            }
+            ui->scroll[pg] = (int16_t)(cur + step);
+            animating = true;
+        }
+    }
 
     animating |= anim_running(&ui->splash, now_ms);
     animating |= anim_running(&ui->page_anim, now_ms);
-    animating |= ui->card_open; /* countdown bar and seconds */
+    animating |= anim_running(&ui->focus_anim, now_ms);
+    animating |= anim_running(&ui->edit_anim, now_ms);
+    animating |= ui->card_open; /* countdown */
     animating |= ui->toast_open;
     animating |= anim_running(&ui->press_anim, now_ms);
     if (ui->page == KB_UI_LIGHTS && ui->set.effect != 0 && ui->set.effect != 5) {
         animating = true; /* the live preview */
+    }
+    if (ui->page == KB_UI_INBOX && kb_agent_pending(ui->agent)) {
+        animating = true; /* the waiting dot pulses */
     }
 
     bool redraw = ui->dirty || animating;
@@ -433,38 +729,123 @@ bool kb_ui_tick(struct kb_ui *ui, uint32_t now_ms)
     return redraw;
 }
 
-/* ---- Drawing ---- */
+/* ---- Drawing helpers ---- */
 
 static void draw_badge(struct kb_gfx *g, const struct palette *p, uint8_t source, int16_t cx,
                        int16_t cy, int16_t r, uint8_t alpha)
 {
     kb_gfx_circle(g, cx, cy, r, source_colour(p, source), alpha);
     const struct kb_image *ic = source_icon(source);
-    kb_gfx_image(g, ic, (int16_t)(cx - ic->w / 2), (int16_t)(cy - ic->h / 2), 0xFFFAF3, alpha);
+    kb_gfx_image(g, ic, (int16_t)(cx - ic->w / 2), (int16_t)(cy - ic->h / 2), source_ink(p, source),
+                 alpha);
 }
 
-static void draw_status_bar(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p)
+/* Text with extra letter spacing (section headers, the splash). */
+static int16_t text_spaced(struct kb_gfx *g, const struct kb_font *f, int16_t x, int16_t y,
+                           const char *s, int sp, uint32_t rgb, uint8_t a)
 {
-    kb_gfx_image(g, &kb_icon_logo_28, 10, 4, 0, 255);
-    kb_gfx_text(g, &kb_font_body_bold, 44, 8, "Doghouse", SIZE_MAX, p->text, 255);
+    for (; *s; s++) {
+        x = (int16_t)(kb_gfx_text(g, f, x, y, s, 1, rgb, a) + sp);
+    }
+    return x;
+}
 
-    int16_t x = KB_UI_W - 12;
+static int16_t spaced_width(const struct kb_font *f, const char *s, int sp)
+{
+    int w = 0;
+    for (; *s; s++) {
+        w += kb_gfx_text_width(f, s, 1) + sp;
+    }
+    return (int16_t)(w - sp);
+}
+
+static void text_right(struct kb_gfx *g, const struct kb_font *f, int16_t right, int16_t y,
+                       const char *s, uint32_t rgb, uint8_t a)
+{
+    kb_gfx_text(g, f, (int16_t)(right - kb_gfx_text_width(f, s, SIZE_MAX)), y, s, SIZE_MAX, rgb, a);
+}
+
+/* Wrapped text, each line centred on cx. */
+static void text_center_wrapped(struct kb_gfx *g, const struct kb_font *f, int16_t cx, int16_t y,
+                                const char *s, int16_t max_w, int max_lines, uint32_t rgb,
+                                uint8_t a)
+{
+    for (int l = 0; l < max_lines && *s; l++) {
+        const char *next;
+        size_t n = kb_gfx_wrap(f, s, max_w, &next);
+        if (next == s) {
+            break;
+        }
+        int16_t w = kb_gfx_text_width(f, s, n);
+        kb_gfx_text(g, f, (int16_t)(cx - w / 2), (int16_t)(y + l * f->line), s, n, rgb, a);
+        s = next;
+    }
+}
+
+/* y of text of font f centred in a box from y to y + h. */
+static int16_t text_mid(const struct kb_font *f, int16_t y, int16_t h)
+{
+    /* Centre the x-height band: Fredoka's caps sit low in the line. */
+    return (int16_t)(y + (h - f->ascent) / 2 - f->ascent / 6);
+}
+
+static void focus_ring(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y, int16_t w,
+                       int16_t h, int16_t r)
+{
+    kb_gfx_round_outline(g, (int16_t)(x - 4), (int16_t)(y - 4), (int16_t)(w + 8), (int16_t)(h + 8),
+                         (int16_t)(r + 4), 2, p->accent, 255);
+}
+
+/* Fade a list into the background above the tab bar. */
+static void bottom_fade(struct kb_gfx *g, const struct palette *p)
+{
+    for (int i = 0; i < 8; i++) { /* and a short one under the title */
+        kb_gfx_fill(g, 0, (int16_t)(CONTENT_Y + i), KB_UI_W, 1, p->bg, (uint8_t)(255 - i * 32));
+    }
+    for (int i = 0; i < 18; i++) {
+        kb_gfx_fill(g, 0, (int16_t)(TAB_Y - 18 + i), KB_UI_W, 1, p->bg, (uint8_t)(i * 255 / 18));
+    }
+}
+
+static void draw_page_title(struct kb_gfx *g, const struct palette *p, int dx, const char *title,
+                            const char *aside)
+{
+    kb_gfx_text(g, &kb_font_title, (int16_t)(dx + M), TITLE_Y, title, SIZE_MAX, p->text, 255);
+    if (aside) {
+        text_right(g, &kb_font_caption, (int16_t)(dx + KB_UI_W - M), (int16_t)(TITLE_Y + 9), aside,
+                   p->faint, 255);
+    }
+}
+
+/* ---- Chrome: status strip and tab bar ---- */
+
+static const uint32_t layer_colours[4] = {0xB4532D, 0x667A4C, 0xC4922F, 0x7A5C8A};
+
+static void draw_status_strip(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p)
+{
+    kb_gfx_circle(g, M + 4, 12, 4, layer_colours[ui->status.layer_index & 3u], 255);
+    kb_gfx_text(g, &kb_font_caption, M + 14, 3, ui->status.layer, SIZE_MAX, p->muted, 255);
+
+    int16_t x = KB_UI_W - M;
     if (ui->status.transport != KB_TRANSPORT_NONE) {
         const char *t = ui->status.transport == KB_TRANSPORT_USB   ? "USB"
-                        : ui->status.transport == KB_TRANSPORT_BLE ? "BT"
-                                                                    : "2.4G";
-        x = (int16_t)(x - kb_gfx_text_width(&kb_font_small, t, SIZE_MAX));
-        kb_gfx_text(g, &kb_font_small, x, 11, t, SIZE_MAX, p->muted, 255);
+                        : ui->status.transport == KB_TRANSPORT_BLE ? "Bluetooth"
+                                                                    : "2.4 GHz";
+        x = (int16_t)(x - kb_gfx_text_width(&kb_font_caption, t, SIZE_MAX));
+        kb_gfx_text(g, &kb_font_caption, x, 3, t, SIZE_MAX, p->muted, 255);
+        if (ui->status.transport == KB_TRANSPORT_USB) {
+            x = (int16_t)(x - 18);
+            kb_gfx_image(g, &kb_icon_usb, x, 4, p->muted, 255);
+        }
     }
     if (ui->status.locks & KB_LOCK_CAPS) {
-        x = (int16_t)(x - 30);
-        kb_gfx_round_rect(g, x, 9, 24, 18, 6, p->accent, 255);
-        kb_gfx_text_center(g, &kb_font_small, (int16_t)(x + 12), 10, "A", p->accent_text, 255);
+        x = (int16_t)(x - 28);
+        kb_gfx_round_rect(g, x, 4, 22, 17, 6, p->accent, 255);
+        kb_gfx_text_center(g, &kb_font_caption, (int16_t)(x + 11), 3, "A", p->on_accent, 255);
     }
     if (kb_ui_wants_knob(ui, ui->now) && !ui->card_open) {
         x = (int16_t)(x - 22);
-        kb_gfx_round_outline(g, x, 10, 16, 16, 8, 2, p->accent, 255);
-        kb_gfx_circle(g, (int16_t)(x + 8), 18, 3, p->accent, 255);
+        kb_gfx_image(g, &kb_icon_knob, x, 4, p->accent, 255);
     }
 }
 
@@ -478,85 +859,124 @@ static void draw_tab_bar(const struct kb_ui *ui, struct kb_gfx *g, const struct 
     kb_gfx_fill(g, 0, TAB_Y, KB_UI_W, TAB_H, p->surface, 255);
     kb_gfx_fill(g, 0, TAB_Y, KB_UI_W, 1, p->border, 255);
 
-    /* The active pill slides between tabs. */
+    /* The pill slides to the new tab, and stretches on the way. */
     int t = ease_out(progress(&ui->page_anim, ui->now));
-    int pill_x = lerp(ui->prev_page * 60 + 8, ui->page * 60 + 8, t);
-    kb_gfx_round_rect(g, (int16_t)pill_x, TAB_Y + 5, 44, 26, 13, p->accent_soft, 255);
+    int from = ui->prev_page * 60 + 6, to = ui->page * 60 + 6;
+    int pill_x = lerp(from, to, t);
+    int stretch = (t < 256 ? (128 - (t > 128 ? t - 128 : 128 - t)) * 16 / 128 : 0);
+    kb_gfx_round_rect(g, (int16_t)(pill_x - stretch / 2), TAB_Y + 6, (int16_t)(48 + stretch), 28,
+                      14, p->accent_soft, 255);
 
     for (int i = 0; i < KB_UI_PAGE_COUNT; i++) {
         int16_t cx = (int16_t)(i * 60 + 30);
         bool active = i == ui->page;
-        uint32_t c = active ? p->accent : p->faint;
-        kb_gfx_image(g, tab_icons[i], (int16_t)(cx - 10), TAB_Y + 8, c, 255);
-        kb_gfx_text_center(g, &kb_font_small, cx, TAB_Y + 31, tab_names[i],
+        kb_gfx_image(g, tab_icons[i], (int16_t)(cx - 12), TAB_Y + 8, active ? p->accent : p->faint,
+                     255);
+        kb_gfx_text_center(g, &kb_font_caption, cx, TAB_Y + 33, tab_names[i],
                            active ? p->text : p->faint, 255);
-        if (i == KB_UI_INBOX && (ui->unread || kb_agent_pending(ui->agent))) {
-            unsigned n = ui->unread;
-            kb_gfx_circle(g, (int16_t)(cx + 11), TAB_Y + 9, 7, p->accent, 255);
-            if (n) {
-                char b[4];
-                snprintf(b, sizeof(b), "%u", MIN(n, 9u));
-                kb_gfx_text_center(g, &kb_font_small, (int16_t)(cx + 11), TAB_Y + 1, b,
-                                   p->accent_text, 255);
-            }
+        if (i == KB_UI_INBOX && ui->unread) {
+            char b[4];
+            snprintf(b, sizeof(b), "%u", MIN(ui->unread, 9u));
+            kb_gfx_circle(g, (int16_t)(cx + 13), TAB_Y + 9, 9, p->surface, 255);
+            kb_gfx_circle(g, (int16_t)(cx + 13), TAB_Y + 9, 8, p->accent, 255);
+            kb_gfx_text_center(g, &kb_font_caption, (int16_t)(cx + 13), TAB_Y + 1, b, p->on_accent,
+                               255);
         }
     }
 }
 
+/* ---- Home ---- */
+
 static void tile(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y, int16_t w,
-                 const char *label, const char *value, uint32_t dot)
+                 int16_t h, const char *label, const char *value, uint32_t dot, bool tappable,
+                 bool pressed)
 {
-    kb_gfx_shadow(g, x, y, w, 52, 12, 3, 0x3A2A1F, 12);
-    kb_gfx_round_rect(g, x, y, w, 52, 12, p->surface, 255);
-    kb_gfx_text(g, &kb_font_small, (int16_t)(x + 10), (int16_t)(y + 8), label, SIZE_MAX, p->muted,
-                255);
-    int16_t vx = (int16_t)(x + 10);
+    int16_t yy = (int16_t)(y + (pressed ? 2 : 0));
+    kb_gfx_shadow(g, x, yy, w, h, 14, 3, p->shadow, pressed ? 6 : 14);
+    kb_gfx_round_rect(g, x, yy, w, h, 14, pressed ? p->surface2 : p->surface, 255);
+    kb_gfx_text(g, &kb_font_caption, (int16_t)(x + 12), (int16_t)(yy + 8), label, SIZE_MAX,
+                p->muted, 255);
+    int16_t vx = (int16_t)(x + 12);
     if (dot) {
-        kb_gfx_circle(g, (int16_t)(vx + 4), (int16_t)(y + 35), 4, dot, 255);
-        vx = (int16_t)(vx + 12);
+        kb_gfx_circle(g, (int16_t)(vx + 5), (int16_t)(yy + 41), 5, dot, 255);
+        vx = (int16_t)(vx + 16);
     }
-    kb_gfx_text_fit(g, &kb_font_body_bold, vx, (int16_t)(y + 25), value,
-                    (int16_t)(w - (vx - x) - 6), p->text, 255);
+    kb_gfx_text_fit(g, &kb_font_label, vx, (int16_t)(yy + 29), value,
+                    (int16_t)(w - (vx - x) - (tappable ? 26 : 8)), p->text, 255);
+    if (tappable) {
+        kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(x + w - 24), (int16_t)(yy + 30), p->faint, 255);
+    }
 }
 
-static const uint32_t layer_colours[4] = {0xB4532D, 0x667A4C, 0xC4922F, 0x7A5C8A};
+static void sparkline(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int16_t x,
+                      int16_t y, int16_t w, int16_t h)
+{
+    const int n = (int)sizeof(ui->wpm_hist);
+    int top = 60;
+    for (int i = 0; i < n; i++) {
+        top = MAX(top, ui->wpm_hist[i]);
+    }
+    top = (top + 19) / 20 * 20;
+    /* Baseline and a faint mid line */
+    kb_gfx_fill(g, x, (int16_t)(y + h), w, 1, p->border, 255);
+    for (int16_t dx = 0; dx < w; dx += 6) {
+        kb_gfx_fill(g, (int16_t)(x + dx), (int16_t)(y + h / 2), 3, 1, p->border, 200);
+    }
+    int32_t px[30], py[30];
+    for (int i = 0; i < n; i++) {
+        px[i] = (int32_t)(x * 16 + i * (w - 4) * 16 / (n - 1) + 32);
+        py[i] = (int32_t)((y + h) * 16 - ui->wpm_hist[i] * (h - 4) * 16 / top);
+    }
+    /* Soft fill under the line */
+    for (int16_t c = 0; c < w - 4; c++) {
+        int fx = c * (n - 1) * 256 / (w - 4);
+        int i = MIN(fx / 256, n - 2), f = fx % 256;
+        int vy = (int)((py[i] + (py[i + 1] - py[i]) * f / 256) / 16);
+        if (vy < y + h) {
+            kb_gfx_vgradient(g, (int16_t)(x + 2 + c), (int16_t)vy, 1, (int16_t)(y + h - vy),
+                             kb_gfx_mix(p->surface, p->accent, 70), p->surface, 255);
+        }
+    }
+    for (int i = 0; i + 1 < n; i++) {
+        kb_gfx_line(g, px[i], py[i], px[i + 1], py[i + 1], 2, p->accent, 255);
+    }
+    kb_gfx_circle(g, (int16_t)(px[n - 1] / 16), (int16_t)(py[n - 1] / 16), 4, p->surface, 255);
+    kb_gfx_circle(g, (int16_t)(px[n - 1] / 16), (int16_t)(py[n - 1] / 16), 3, p->accent, 255);
+}
 
 static void draw_home(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int dx)
 {
-    int16_t y = CONTENT_Y;
-    kb_gfx_round_rect(g, (int16_t)(dx + 50), (int16_t)(y + 80), 140, 14, 7, p->rug, 255);
-    const struct kb_image *dog = ui->status.wpm == 0 && ui->now > 60000u ? &kb_icon_dog_sleep_120
-                                                                        : &kb_icon_dog_120;
-    kb_gfx_image(g, dog, (int16_t)(dx + 60), (int16_t)(y + 26), 0, 255);
+    draw_page_title(g, p, dx, ui->status.board, NULL);
 
-    kb_gfx_text_center(g, &kb_font_title, (int16_t)(dx + 120), (int16_t)(y + 100),
-                       ui->status.board, p->text, 255);
-    char owner[40];
-    if (ui->status.owner[0]) {
-        snprintf(owner, sizeof(owner), "%s's board", ui->status.owner);
-    } else {
-        snprintf(owner, sizeof(owner), "Doghouse Boards");
-    }
-    kb_gfx_text_center(g, &kb_font_small, (int16_t)(dx + 120), (int16_t)(y + 128), owner, p->muted,
-                       255);
-
+    /* Words per minute: the big number, and the last minute as a line. */
+    int16_t x = (int16_t)(dx + M), y = 62;
+    kb_gfx_shadow(g, x, y, CW, 78, 16, 3, p->shadow, 14);
+    kb_gfx_round_rect(g, x, y, CW, 78, 16, p->surface, 255);
     char wpm[8];
     snprintf(wpm, sizeof(wpm), "%u", ui->status.wpm);
-    tile(g, p, (int16_t)(dx + 10), (int16_t)(y + 148), 72, "Layer", ui->status.layer,
-         layer_colours[ui->status.layer_index & 3u]);
-    tile(g, p, (int16_t)(dx + 88), (int16_t)(y + 148), 56, "WPM", wpm, 0);
-    tile(g, p, (int16_t)(dx + 150), (int16_t)(y + 148), 80, "Lights",
-         kb_ui_effect_name(ui->set.effect), hues[ui->set.hue % KB_UI_HUE_COUNT]);
+    kb_gfx_text(g, &kb_font_display, (int16_t)(x + 14), (int16_t)(y + 4), wpm, SIZE_MAX, p->text,
+                255);
+    kb_gfx_text(g, &kb_font_caption, (int16_t)(x + 16), (int16_t)(y + 52), "words / min",
+                SIZE_MAX, p->muted, 255);
+    sparkline(ui, g, p, (int16_t)(x + 108), (int16_t)(y + 14), 96, 46);
+
+    /* Layer (display only) and Lights (opens the Lights page) */
+    bool pressed = ui->touching && ui->press_target == HIT(HIT_HOME_LIGHTS, 0);
+    tile(g, p, x, 148, 104, 58, "Layer", ui->status.layer,
+         layer_colours[ui->status.layer_index & 3u], false, false);
+    tile(g, p, (int16_t)(x + 112), 148, 104, 58, "Lights", kb_ui_effect_name(ui->set.effect),
+         ui->set.effect == 5 ? p->border : hues[ui->set.hue % KB_UI_HUE_COUNT], true, pressed);
 
     /* Chips */
     char rate[24];
-    snprintf(rate, sizeof(rate), "USB %c %u Hz", (char)KB_CHAR_U2022, ui->status.poll_hz);
-    int16_t cy = (int16_t)(y + 210);
-    int16_t cx = (int16_t)(dx + 10);
-    int16_t w = (int16_t)(kb_gfx_text_width(&kb_font_small, rate, SIZE_MAX) + 20);
-    kb_gfx_round_rect(g, cx, cy, w, 22, 11, p->surface2, 255);
-    kb_gfx_text(g, &kb_font_small, (int16_t)(cx + 10), (int16_t)(cy + 3), rate, SIZE_MAX, p->muted,
-                255);
+    snprintf(rate, sizeof(rate), "%u Hz", ui->status.poll_hz);
+    int16_t cy = 214;
+    int16_t cx = x;
+    int16_t w = (int16_t)(kb_gfx_text_width(&kb_font_caption, rate, SIZE_MAX) + 34);
+    kb_gfx_round_rect(g, cx, cy, w, 26, 13, p->surface2, 255);
+    kb_gfx_image(g, &kb_icon_bolt, (int16_t)(cx + 6), (int16_t)(cy + 3), p->ochre, 255);
+    kb_gfx_text(g, &kb_font_caption, (int16_t)(cx + 26), (int16_t)(cy + 4), rate, SIZE_MAX,
+                p->muted, 255);
     cx = (int16_t)(cx + w + 6);
     static const struct {
         uint8_t bit;
@@ -564,19 +984,41 @@ static void draw_home(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
     } locks[] = {{KB_LOCK_CAPS, "Caps"}, {KB_LOCK_NUM, "Num"}};
     for (size_t i = 0; i < 2; i++) {
         bool on = ui->status.locks & locks[i].bit;
-        int16_t lw = (int16_t)(kb_gfx_text_width(&kb_font_small, locks[i].name, SIZE_MAX) + 20);
-        kb_gfx_round_rect(g, cx, cy, lw, 22, 11, on ? p->accent : p->surface2, 255);
-        kb_gfx_text(g, &kb_font_small, (int16_t)(cx + 10), (int16_t)(cy + 3), locks[i].name,
-                    SIZE_MAX, on ? p->accent_text : p->faint, 255);
+        int16_t lw = (int16_t)(kb_gfx_text_width(&kb_font_caption, locks[i].name, SIZE_MAX) + 24);
+        if (on) {
+            kb_gfx_round_rect(g, cx, cy, lw, 26, 13, p->accent, 255);
+        } else {
+            kb_gfx_round_outline(g, cx, cy, lw, 26, 13, 1, p->border, 255);
+        }
+        kb_gfx_text(g, &kb_font_caption, (int16_t)(cx + 12), (int16_t)(cy + 4), locks[i].name,
+                    SIZE_MAX, on ? p->on_accent : p->faint, 255);
         cx = (int16_t)(cx + lw + 6);
     }
+
+    /* The dog trots along the rug while you type, and naps when you stop. */
+    kb_gfx_round_rect(g, (int16_t)(dx + M), 262, CW, 3, 1, p->rug, 255);
+    int lane = KB_UI_W + 44;
+    int16_t gx = (int16_t)(dx + (int)((ui->dog_pos >> 10) % (uint32_t)lane) - 44);
+    bool idle = ui->status.wpm == 0 && ui->now - ui->dog_idle_at > DOG_IDLE_MS;
+    const struct kb_image *dog = idle ? &kb_icon_dog_sleep_44
+                                 : ((ui->dog_pos >> 10) / 7u) % 2u ? &kb_icon_dog_trot_b
+                                                                   : &kb_icon_dog_trot_a;
+    int16_t hop = (int16_t)(!idle && ((ui->dog_pos >> 10) / 7u) % 2u ? 1 : 0);
+    kb_gfx_image(g, dog, gx, (int16_t)(240 - hop), 0, 255);
+    if (idle) {
+        int z = pulse(ui->now, 2400);
+        kb_gfx_text(g, &kb_font_caption, (int16_t)(gx + 42), (int16_t)(236 - z / 64), "z", SIZE_MAX,
+                    p->faint, (uint8_t)(120 + z / 2));
+    }
 }
+
+/* ---- Lights ---- */
 
 /* The lights preview colour of key (col, row). */
 static uint32_t effect_colour(const struct kb_ui *ui, int col, int row)
 {
     uint32_t base = hues[ui->set.hue % KB_UI_HUE_COUNT];
-    uint32_t t = ui->now * (uint32_t)(20 + ui->set.speed * 3) / 100u; /* phase in ms-ish */
+    uint32_t t = ui->now * (uint32_t)(20 + ui->set.speed * 3) / 100u;
     uint32_t c = base;
     switch (ui->set.effect) {
     case 0: break;
@@ -586,7 +1028,7 @@ static uint32_t effect_colour(const struct kb_ui *ui, int col, int row)
         c = kb_gfx_mix(0x000000, base, (uint8_t)(60 + v * 195 / 255));
         break;
     }
-    case 2: { /* ember: warm wave across */
+    case 2: { /* ember: a warm wave across */
         int ph = (int)(((t / 3u) + (uint32_t)col * 40u + (uint32_t)row * 25u) % 512u);
         int v = ph < 256 ? ph : 511 - ph;
         c = kb_gfx_mix(0xB4381E, 0xF5B347, (uint8_t)v);
@@ -609,7 +1051,7 @@ static uint32_t effect_colour(const struct kb_ui *ui, int col, int row)
         break;
     }
     case 4: { /* ripple from the centre */
-        int dxk = col - 5, dyk = row - 1;
+        int dxk = col - 6, dyk = row - 1;
         int d = (int)kb_gfx_isqrt((uint32_t)(dxk * dxk * 4 + dyk * dyk * 9)) * 30;
         int ph = (int)((t / 2u + 10000u - (uint32_t)d) % 400u);
         int v = ph < 120 ? 255 - ph * 2 : 0;
@@ -621,136 +1063,248 @@ static uint32_t effect_colour(const struct kb_ui *ui, int col, int row)
     return kb_gfx_mix(0x1A1310, c, (uint8_t)(40 + ui->set.brightness * 215 / 100));
 }
 
-static void focus_ring(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y, int16_t w,
-                       int16_t h, int16_t r)
+/* Lights rows: 0 effect, 1 brightness, 2 speed, 3 colour */
+static struct kb_rect lights_rect(uint8_t row, int dx)
 {
-    kb_gfx_round_outline(g, (int16_t)(x - 3), (int16_t)(y - 3), (int16_t)(w + 6),
-                         (int16_t)(h + 6), (int16_t)(r + 3), 2, p->accent, 255);
+    switch (row) {
+    case 0: return (struct kb_rect){(int16_t)(dx + M), 104, CW, 46};
+    case 1: return (struct kb_rect){(int16_t)(dx + M), 158, CW, 34};
+    case 2: return (struct kb_rect){(int16_t)(dx + M), 198, CW, 34};
+    default: return (struct kb_rect){(int16_t)(dx + M), 236, CW, 28};
+    }
 }
 
-static void slider(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y, int16_t w,
-                   uint8_t value, bool focused, bool editing)
+static void slider(struct kb_gfx *g, const struct palette *p, struct kb_rect r, const char *label,
+                   uint8_t value, bool editing)
 {
-    kb_gfx_round_rect(g, x, (int16_t)(y - 3), w, 6, 3, p->surface3, 255);
-    int16_t fill = (int16_t)(w * value / 100);
-    kb_gfx_round_rect(g, x, (int16_t)(y - 3), MAX(fill, 6), 6, 3, p->accent, 255);
-    int16_t kx = (int16_t)(x + fill);
-    kb_gfx_shadow(g, (int16_t)(kx - 9), (int16_t)(y - 9), 18, 18, 9, 3, 0x3A2A1F, 40);
-    kb_gfx_circle(g, kx, y, 9, editing ? p->accent : p->surface, 255);
-    kb_gfx_round_outline(g, (int16_t)(kx - 9), (int16_t)(y - 9), 18, 18, 9, 2,
-                         focused ? p->accent : p->border, 255);
+    kb_gfx_round_rect(g, r.x, r.y, r.w, r.h, r.h / 2, p->surface2, 255);
+    int16_t fill = (int16_t)MAX(r.h, r.w * value / 100);
+    kb_gfx_round_rect(g, r.x, r.y, fill, r.h, r.h / 2, p->accent, editing ? 150 : 95);
+    /* A grip at the end of the fill */
+    kb_gfx_round_rect(g, (int16_t)(r.x + fill - 12), (int16_t)(r.y + 8), 4, (int16_t)(r.h - 16), 2,
+                      p->accent, 255);
+    int16_t ty = text_mid(&kb_font_caption, r.y, r.h);
+    kb_gfx_text(g, &kb_font_caption, (int16_t)(r.x + 14), ty, label, SIZE_MAX, p->text, 255);
+    char v[8];
+    snprintf(v, sizeof(v), "%u%%", value);
+    text_right(g, &kb_font_caption, (int16_t)(r.x + r.w - 14), ty, v, p->text, 255);
+}
+
+/* A focus highlight that slides between two rectangles. */
+static struct kb_rect slide_rect(struct kb_rect a, struct kb_rect b, int t)
+{
+    return (struct kb_rect){(int16_t)lerp(a.x, b.x, t), (int16_t)lerp(a.y, b.y, t),
+                            (int16_t)lerp(a.w, b.w, t), (int16_t)lerp(a.h, b.h, t)};
 }
 
 static void draw_lights(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int dx)
 {
-    int16_t y = CONTENT_Y;
-    bool knob = kb_ui_wants_knob(ui, ui->now);
+    bool knob = kb_ui_wants_knob(ui, ui->now) && ui->page == KB_UI_LIGHTS;
     uint8_t f = ui->focus[KB_UI_LIGHTS];
-
-    kb_gfx_text(g, &kb_font_title, (int16_t)(dx + 16), (int16_t)(y + 4), "Lights", SIZE_MAX,
-                p->text, 255);
-    kb_gfx_text(g, &kb_font_small, (int16_t)(dx + 98), (int16_t)(y + 12), "per-key RGB",
-                SIZE_MAX, p->faint, 255);
+    draw_page_title(g, p, dx, "Lights", "per-key RGB");
 
     /* Mini keyboard preview */
-    int16_t px0 = (int16_t)(dx + 12), py0 = (int16_t)(y + 36);
-    kb_gfx_round_rect(g, px0, py0, 216, 58, 12, 0x2A1F19, 255);
+    int16_t px0 = (int16_t)(dx + M), py0 = 60;
+    kb_gfx_round_rect(g, px0, py0, CW, 38, 10, 0x2A1F19, 255);
     for (int row = 0; row < 3; row++) {
-        for (int col = 0; col < 10; col++) {
-            int16_t kx = (int16_t)(px0 + 9 + col * 20 + (row == 1 ? 4 : row == 2 ? 8 : 0));
-            if (row > 0 && col == 9) {
+        int off = row == 1 ? 4 : row == 2 ? 8 : 0;
+        for (int col = 0; col < 12; col++) {
+            if (row > 0 && col == 11) {
                 continue;
             }
-            int16_t ky = (int16_t)(py0 + 7 + row * 16);
+            int16_t kx = (int16_t)(px0 + 7 + off + col * 17);
+            int16_t ky = (int16_t)(py0 + 5 + row * 10);
             uint32_t c = effect_colour(ui, col, row);
-            kb_gfx_round_rect(g, kx, ky, 17, 13, 3, c, 255);
-            kb_gfx_round_rect(g, (int16_t)(kx + 2), (int16_t)(ky + 1), 13, 8, 2,
-                              kb_gfx_mix(c, 0xFFFFFF, 50), 255);
+            kb_gfx_round_rect(g, kx, ky, 15, 8, 2, c, 255);
+            kb_gfx_fill(g, (int16_t)(kx + 3), (int16_t)(ky + 1), 9, 2, kb_gfx_mix(c, 0xFFFFFF, 60),
+                        255);
         }
     }
 
     /* Effect picker */
-    int16_t ey = (int16_t)(y + 104);
-    kb_gfx_round_rect(g, (int16_t)(dx + 12), ey, 216, 36, 12, p->surface, 255);
-    if (knob && f == 0) {
-        focus_ring(g, p, (int16_t)(dx + 12), ey, 216, 36, 12);
+    struct kb_rect e = lights_rect(0, dx);
+    kb_gfx_round_rect(g, e.x, e.y, e.w, e.h, 14, p->surface, 255);
+    bool prev_p = ui->touching && ui->press_target == HIT(HIT_EFFECT_PREV, 0);
+    bool next_p = ui->touching && ui->press_target == HIT(HIT_EFFECT_NEXT, 0);
+    if (prev_p) {
+        kb_gfx_round_rect(g, e.x, e.y, 44, e.h, 14, p->surface2, 255);
     }
-    kb_gfx_image(g, &kb_icon_chev_l, (int16_t)(dx + 20), (int16_t)(ey + 8), p->muted, 255);
-    kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(dx + 200), (int16_t)(ey + 8), p->muted, 255);
-    kb_gfx_text_center(g, &kb_font_body_bold, (int16_t)(dx + 120), (int16_t)(ey + 8),
+    if (next_p) {
+        kb_gfx_round_rect(g, (int16_t)(e.x + e.w - 44), e.y, 44, e.h, 14, p->surface2, 255);
+    }
+    kb_gfx_image(g, &kb_icon_chev_l, (int16_t)(e.x + 12), (int16_t)(e.y + 13), p->muted, 255);
+    kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(e.x + e.w - 32), (int16_t)(e.y + 13), p->muted, 255);
+    kb_gfx_text_center(g, &kb_font_label, (int16_t)(e.x + e.w / 2), (int16_t)(e.y + 3),
                        kb_ui_effect_name(ui->set.effect), p->text, 255);
-
-    char v[8];
-    static const char *const names[2] = {"Brightness", "Speed"};
-    uint8_t vals[2] = {ui->set.brightness, ui->set.speed};
-    for (int i = 0; i < 2; i++) {
-        int16_t ly = (int16_t)(y + 148 + i * 38);
-        kb_gfx_text(g, &kb_font_small, (int16_t)(dx + 16), ly, names[i], SIZE_MAX, p->muted, 255);
-        snprintf(v, sizeof(v), "%u%%", vals[i]);
-        int16_t vw = kb_gfx_text_width(&kb_font_small, v, SIZE_MAX);
-        kb_gfx_text(g, &kb_font_small, (int16_t)(dx + 224 - vw), ly, v, SIZE_MAX, p->text, 255);
-        slider(g, p, (int16_t)(dx + 22), (int16_t)(ly + 24), 196, vals[i], knob && f == 1 + i,
-               knob && f == 1 + i && ui->editing);
+    for (int i = 0; i < KB_UI_EFFECT_COUNT; i++) {
+        bool on = i == ui->set.effect;
+        int16_t ex = (int16_t)(e.x + e.w / 2 - (KB_UI_EFFECT_COUNT - 1) * 5 + i * 10);
+        if (on) {
+            kb_gfx_round_rect(g, (int16_t)(ex - 5), (int16_t)(e.y + 33), 10, 5, 2, p->accent, 255);
+        } else {
+            kb_gfx_circle(g, ex, (int16_t)(e.y + 35), 2, p->border, 255);
+        }
     }
+
+    bool editing = knob && ui->editing;
+    slider(g, p, lights_rect(1, dx), "Brightness", ui->set.brightness, editing && f == 1);
+    slider(g, p, lights_rect(2, dx), "Speed", ui->set.speed, editing && f == 2);
 
     /* Colour swatches */
-    int16_t sy = (int16_t)(y + 228);
+    int16_t sy = 250;
     for (int i = 0; i < KB_UI_HUE_COUNT; i++) {
-        int16_t cx = (int16_t)(dx + 30 + i * 36);
+        int16_t cx = (int16_t)(dx + M + 18 + i * 36);
         bool sel = i == ui->set.hue;
         if (sel) {
-            kb_gfx_round_outline(g, (int16_t)(cx - 13), (int16_t)(sy - 13), 26, 26, 13, 2,
-                                 knob && f == 3 ? p->accent : p->text, 255);
+            kb_gfx_circle(g, cx, sy, 16, p->text, 255);
+            kb_gfx_circle(g, cx, sy, 14, p->bg, 255);
         }
-        kb_gfx_circle(g, cx, sy, 9, hues[i], 255);
+        kb_gfx_circle(g, cx, sy, 12, hues[i], 255);
+        if (sel) {
+            kb_gfx_image(g, &kb_icon_check, (int16_t)(cx - 11), (int16_t)(sy - 11), 0xFFFAF3, 255);
+        }
+    }
+
+    if (knob) {
+        int t = ease_out(progress(&ui->focus_anim, ui->now));
+        struct kb_rect r = slide_rect(lights_rect(ui->focus_prev, dx), lights_rect(f, dx), t);
+        int16_t rad = (int16_t)(r.h / 2 > 14 ? 14 : r.h / 2);
+        if (f == 3 && t >= 256) { /* the colour row: ring the picked swatch */
+            int16_t cx = (int16_t)(dx + M + 18 + ui->set.hue * 36);
+            r = (struct kb_rect){(int16_t)(cx - 15), (int16_t)(sy - 15), 30, 30};
+            rad = 15;
+        }
+        if (editing) { /* editing: a soft glow round the ring, and arrows */
+            int glow = 150 + pulse(ui->now, 1200) * 105 / 255;
+            kb_gfx_round_outline(g, (int16_t)(r.x - 7), (int16_t)(r.y - 7), (int16_t)(r.w + 14),
+                                 (int16_t)(r.h + 14), (int16_t)(rad + 7), 4, p->accent,
+                                 (uint8_t)(glow * 70 / 255));
+        }
+        focus_ring(g, p, r.x, r.y, r.w, r.h, rad);
     }
 }
+
+/* ---- Settings ---- */
 
 static void toggle(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y, bool on)
 {
-    kb_gfx_round_rect(g, x, y, 36, 20, 10, on ? p->sage : p->surface3, 255);
-    kb_gfx_circle(g, (int16_t)(on ? x + 26 : x + 10), (int16_t)(y + 10), 8, 0xFFFCF7, 255);
+    kb_gfx_round_rect(g, x, y, 44, 26, 13, on ? p->sage : p->border, 255);
+    kb_gfx_shadow(g, (int16_t)(on ? x + 20 : x + 2), (int16_t)(y + 2), 22, 22, 11, 2, 0x000000, 30);
+    kb_gfx_circle(g, (int16_t)(on ? x + 31 : x + 13), (int16_t)(y + 13), 11, 0xFFFCF7, 255);
 }
 
-static void draw_settings(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
-                          int dx)
+static void segmented(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int16_t x,
+                      int16_t y)
 {
-    int16_t y = CONTENT_Y;
-    bool knob = kb_ui_wants_knob(ui, ui->now);
-    uint8_t f = ui->focus[KB_UI_SETTINGS];
+    kb_gfx_round_rect(g, x, y, 112, 30, 10, p->surface2, 255);
+    int16_t sx = (int16_t)(x + 2 + (ui->set.theme ? 54 : 0));
+    kb_gfx_shadow(g, sx, (int16_t)(y + 2), 54, 26, 8, 2, p->shadow, 20);
+    kb_gfx_round_rect(g, sx, (int16_t)(y + 2), 54, 26, 8, p->surface, 255);
+    static const char *const names[2] = {"Cream", "Den"};
+    for (int i = 0; i < 2; i++) {
+        bool on = (int)ui->set.theme == i;
+        kb_gfx_text_center(g, on ? &kb_font_label : &kb_font_body, (int16_t)(x + 29 + i * 54),
+                           (int16_t)(y + 3), names[i], on ? p->text : p->faint, 255);
+    }
+}
 
-    kb_gfx_text(g, &kb_font_title, (int16_t)(dx + 16), (int16_t)(y + 4), "Settings", SIZE_MAX,
-                p->text, 255);
-    for (int i = 0; i < KB_UI_SET_COUNT; i++) {
-        int16_t ry = (int16_t)(y + 36 + i * 29);
-        bool focused = knob && f == i;
-        if (focused) {
-            kb_gfx_round_rect(g, (int16_t)(dx + 8), ry, 224, 28, 9,
-                              ui->editing ? p->accent_soft : p->surface2, 255);
-        } else if (i > 0) {
-            kb_gfx_fill(g, (int16_t)(dx + 16), ry, 208, 1, p->border, 160);
+static void square_button(struct kb_gfx *g, const struct palette *p, int16_t x, int16_t y,
+                          int16_t w, int16_t h, const struct kb_image *ic, bool pressed)
+{
+    int16_t yy = (int16_t)(y + (pressed ? 2 : 0));
+    kb_gfx_round_rect(g, x, yy, w, h, 12, pressed ? p->surface3 : p->surface2, 255);
+    kb_gfx_round_outline(g, x, yy, w, h, 12, 1, p->border, 255);
+    kb_gfx_image(g, ic, (int16_t)(x + (w - ic->w) / 2), (int16_t)(yy + (h - ic->h) / 2), p->text,
+                 255);
+}
+
+static void draw_settings(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int dx)
+{
+    bool knob = kb_ui_wants_knob(ui, ui->now) && ui->page == KB_UI_SETTINGS;
+    uint8_t f = ui->focus[KB_UI_SETTINGS];
+    int top = CONTENT_Y - ui->scroll[KB_UI_SETTINGS];
+    struct kb_rect old_clip = g->clip;
+    kb_gfx_set_clip(g, (int16_t)MAX(old_clip.x, 0), CONTENT_Y, KB_UI_W, TAB_Y - CONTENT_Y);
+
+    /* The knob's highlight slides between rows. */
+    if (knob) {
+        int t = ease_out(progress(&ui->focus_anim, ui->now));
+        int ya = top + set_row_top(ui, ui->focus_prev), yb = top + set_row_top(ui, f);
+        int16_t hy = (int16_t)lerp(ya, yb, t);
+        int16_t hh = (int16_t)set_row_h(ui, f);
+        kb_gfx_round_rect(g, (int16_t)(dx + 6), hy, KB_UI_W - 12, hh, 12,
+                          ui->editing ? p->accent_soft : p->surface, 255);
+        kb_gfx_round_outline(g, (int16_t)(dx + 6), hy, KB_UI_W - 12, hh, 12, 2, p->accent, 255);
+    }
+
+    for (uint8_t i = 0; i < KB_UI_SET_COUNT; i++) {
+        const char *sec = section_before(i);
+        int ry = top + set_row_top(ui, i);
+        if (sec) {
+            text_spaced(g, &kb_font_caption, (int16_t)(dx + M), (int16_t)(ry - HEAD_H + 10), sec, 1,
+                        p->faint, 255);
+        } else {
+            kb_gfx_fill(g, (int16_t)(dx + M), (int16_t)ry, CW, 1, p->border, 255);
         }
-        kb_gfx_text(g, &kb_font_body, (int16_t)(dx + 16), (int16_t)(ry + 5), setting_labels[i],
+        if (ry > TAB_Y || ry + set_row_h(ui, i) < CONTENT_Y - 4) {
+            continue;
+        }
+        bool focused = knob && f == i;
+        int16_t ty = text_mid(&kb_font_label, (int16_t)ry, ROW_H);
+        kb_gfx_text(g, &kb_font_label, (int16_t)(dx + M + (focused ? 6 : 0)), ty, setting_labels[i],
                     SIZE_MAX, p->text, 255);
-        if (setting_is_toggle((uint8_t)i)) {
+        int16_t right = (int16_t)(dx + KB_UI_W - M - (focused ? 6 : 0));
+        if (setting_is_toggle(i)) {
             bool on = i == KB_UI_SET_NKRO ? ui->set.nkro : ui->set.agent_cards;
-            toggle(g, p, (int16_t)(dx + 188), (int16_t)(ry + 4), on);
+            toggle(g, p, (int16_t)(right - 44), (int16_t)(ry + 9), on);
+            continue;
+        }
+        if (i == KB_UI_SET_THEME) {
+            segmented(ui, g, p, (int16_t)(right - 112), (int16_t)(ry + 7));
             continue;
         }
         char v[16];
-        kb_ui_setting_text(ui, (uint8_t)i, v, sizeof(v));
-        int16_t vw = kb_gfx_text_width(&kb_font_body_bold, v, SIZE_MAX);
-        int16_t vx = (int16_t)(dx + 224 - vw);
-        if (focused && ui->editing) {
-            vx = (int16_t)(dx + 204 - vw);
-            kb_gfx_image(g, &kb_icon_chev_l, (int16_t)(vx - 22), (int16_t)(ry + 4), p->accent, 255);
-            kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(dx + 208), (int16_t)(ry + 4), p->accent,
-                         255);
+        kb_ui_setting_text(ui, i, v, sizeof(v));
+        bool editing = ui->editing && f == i;
+        int16_t vw = kb_gfx_text_width(&kb_font_body, v, SIZE_MAX);
+        kb_gfx_text(g, &kb_font_body, (int16_t)(right - 18 - vw), ty, v, SIZE_MAX,
+                    editing ? p->accent : p->muted, 255);
+        kb_gfx_image(g, &kb_icon_chev_r, (int16_t)(right - 17), (int16_t)(ry + 12),
+                     editing ? p->accent : p->faint, 255);
+        if (editing) {
+            int open = edit_open_h(ui);
+            if (open > 8) {
+                int16_t sy = (int16_t)(ry + ROW_H - 2);
+                uint8_t a = (uint8_t)MIN(255, open * 255 / STEP_H);
+                bool dp = ui->touching && ui->press_target == HIT(HIT_SETTING_DEC, i);
+                bool ip = ui->touching && ui->press_target == HIT(HIT_SETTING_INC, i);
+                kb_gfx_set_clip(g, 0, (int16_t)MAX(CONTENT_Y, sy),
+                                KB_UI_W, (int16_t)MAX(0, MIN(open, TAB_Y - sy)));
+                square_button(g, p, (int16_t)(dx + M + 6), sy, 56, 42, &kb_icon_minus, dp);
+                square_button(g, p, (int16_t)(dx + KB_UI_W - M - 62), sy, 56, 42, &kb_icon_plus,
+                              ip);
+                kb_gfx_text_center(g, &kb_font_title, (int16_t)(dx + 120), (int16_t)(sy + 6), v,
+                                   p->text, a);
+                kb_gfx_set_clip(g, (int16_t)MAX(old_clip.x, 0), CONTENT_Y, KB_UI_W,
+                                TAB_Y - CONTENT_Y);
+            }
         }
-        kb_gfx_text(g, &kb_font_body_bold, vx, (int16_t)(ry + 5), v, SIZE_MAX,
-                    focused ? p->accent : p->muted, 255);
     }
+    bottom_fade(g, p);
+    g->clip = old_clip;
+    /* Scroll position */
+    int ms = max_scroll(ui, KB_UI_SETTINGS);
+    if (ms > 0) {
+        int view = TAB_Y - CONTENT_Y;
+        int th = MAX(20, view * view / (view + ms));
+        int ty = CONTENT_Y + (view - th) * ui->scroll[KB_UI_SETTINGS] / ms;
+        kb_gfx_round_rect(g, (int16_t)(dx + KB_UI_W - 4), (int16_t)ty, 3, (int16_t)th, 1, p->border,
+                          255);
+    }
+    draw_page_title(g, p, dx, "Settings", NULL);
 }
+
+/* ---- Inbox ---- */
 
 static void ago(char *buf, size_t size, uint32_t ms)
 {
@@ -758,74 +1312,99 @@ static void ago(char *buf, size_t size, uint32_t ms)
     if (s < 60u) {
         snprintf(buf, size, "now");
     } else if (s < 3600u) {
-        snprintf(buf, size, "%um", (unsigned)(s / 60u));
+        snprintf(buf, size, "%um ago", (unsigned)(s / 60u));
     } else {
-        snprintf(buf, size, "%uh", (unsigned)(s / 3600u));
-    }
-}
-
-static const char *outcome_text(const struct kb_ui_history *h)
-{
-    switch (h->outcome) {
-    case 1: return h->kind == KB_AGENT_CHOICE ? h->answer : "Allowed";
-    case 2: return "Denied";
-    case 3: return "On your computer";
-    case 4: return "Timed out";
-    default: return h->kind == KB_AGENT_NOTIFY ? NULL : "Waiting";
+        snprintf(buf, size, "%uh ago", (unsigned)(s / 3600u));
     }
 }
 
 static void draw_inbox(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p, int dx)
 {
-    int16_t y = CONTENT_Y;
-    bool knob = kb_ui_wants_knob(ui, ui->now);
-    kb_gfx_text(g, &kb_font_title, (int16_t)(dx + 16), (int16_t)(y + 4), "Inbox", SIZE_MAX, p->text,
-                255);
-
+    bool knob = kb_ui_wants_knob(ui, ui->now) && ui->page == KB_UI_INBOX;
     int count = 0;
     for (int i = 0; i < KB_UI_HISTORY; i++) {
         count += ui->history[i].used;
     }
     if (count == 0) {
-        kb_gfx_round_rect(g, (int16_t)(dx + 50), (int16_t)(y + 108), 140, 14, 7, p->rug, 255);
-        kb_gfx_image(g, &kb_icon_dog_sleep_120, (int16_t)(dx + 60), (int16_t)(y + 54), 0, 255);
-        kb_gfx_text_center(g, &kb_font_title, (int16_t)(dx + 120), (int16_t)(y + 136), "All quiet",
+        draw_page_title(g, p, dx, "Inbox", NULL);
+        kb_gfx_round_rect(g, (int16_t)(dx + 54), 166, 132, 12, 6, p->rug, 255);
+        kb_gfx_image(g, &kb_icon_dog_sleep_120, (int16_t)(dx + 60), 112, 0, 255);
+        int z = pulse(ui->now, 2400);
+        kb_gfx_text(g, &kb_font_label, (int16_t)(dx + 178), (int16_t)(96 - z / 40), "z", SIZE_MAX,
+                    p->faint, 255);
+        kb_gfx_text_center(g, &kb_font_label, (int16_t)(dx + 120), 190, "Nothing to sniff out",
                            p->text, 255);
-        kb_gfx_text_center(g, &kb_font_small, (int16_t)(dx + 120), (int16_t)(y + 166),
-                           "Messages from your AI tools", p->muted, 255);
-        kb_gfx_text_center(g, &kb_font_small, (int16_t)(dx + 120), (int16_t)(y + 182),
-                           "will land here.", p->muted, 255);
+        text_center_wrapped(g, &kb_font_caption, (int16_t)(dx + 120), 216,
+                            "Requests from your AI tools land here.", 200, 2, p->muted, 255);
         return;
     }
-    char n[24];
-    snprintf(n, sizeof(n), "%d recent", count);
-    kb_gfx_text(g, &kb_font_small, (int16_t)(dx + 84), (int16_t)(y + 12), n, SIZE_MAX, p->faint,
-                255);
 
-    for (int i = 0; i < MIN(count, 5); i++) {
+    struct kb_rect old_clip = g->clip;
+    kb_gfx_set_clip(g, (int16_t)MAX(old_clip.x, 0), CONTENT_Y, KB_UI_W, TAB_Y - CONTENT_Y);
+    int top = CONTENT_Y + 4 - ui->scroll[KB_UI_INBOX];
+    for (int i = 0; i < count; i++) {
         const struct kb_ui_history *h = &ui->history[i];
-        int16_t ry = (int16_t)(y + 36 + i * 46);
-        kb_gfx_round_rect(g, (int16_t)(dx + 8), ry, 224, 42, 12, p->surface, 255);
-        if (knob && ui->focus[KB_UI_INBOX] == i) {
-            focus_ring(g, p, (int16_t)(dx + 8), ry, 224, 42, 12);
+        int16_t ry = (int16_t)(top + i * 58);
+        if (ry > TAB_Y || ry + 52 < CONTENT_Y - 4) {
+            continue;
         }
-        draw_badge(g, p, h->source, (int16_t)(dx + 30), (int16_t)(ry + 21), 14, 255);
-        kb_gfx_text_fit(g, &kb_font_body_bold, (int16_t)(dx + 52), (int16_t)(ry + 3), h->title, 172,
+        bool pressed = ui->touching && ui->press_target == HIT(HIT_INBOX_ROW, i);
+        kb_gfx_round_rect(g, (int16_t)(dx + M), ry, CW, 52, 14, pressed ? p->surface2 : p->surface,
+                          255);
+        if (knob && ui->focus[KB_UI_INBOX] == i) {
+            focus_ring(g, p, (int16_t)(dx + M), ry, CW, 52, 14);
+        }
+        draw_badge(g, p, h->source, (int16_t)(dx + M + 22), (int16_t)(ry + 26), 14, 255);
+        kb_gfx_text_fit(g, &kb_font_label, (int16_t)(dx + M + 44), (int16_t)(ry + 5), h->title, 136,
                         p->text, 255);
-        char sub[64], when[8];
+        char sub[64], when[12];
         ago(when, sizeof(when), ui->now - h->at_ms);
-        const char *o = outcome_text(h);
-        if (o) {
-            snprintf(sub, sizeof(sub), "%s %c %s %c %s", kb_agent_source_name(h->source),
-                     (char)KB_CHAR_U2022, o, (char)KB_CHAR_U2022, when);
+        if (h->outcome == 1 && h->kind == KB_AGENT_CHOICE) {
+            snprintf(sub, sizeof(sub), "%s %c %s", h->answer, (char)KB_CHAR_U2022, when);
         } else {
             snprintf(sub, sizeof(sub), "%s %c %s", kb_agent_source_name(h->source),
                      (char)KB_CHAR_U2022, when);
         }
-        uint32_t sc = h->outcome == 2 ? p->danger : (h->outcome == 1 ? p->sage : p->muted);
-        kb_gfx_text_fit(g, &kb_font_small, (int16_t)(dx + 52), (int16_t)(ry + 22), sub, 172, sc,
-                        255);
+        kb_gfx_text_fit(g, &kb_font_caption, (int16_t)(dx + M + 44), (int16_t)(ry + 28), sub, 136,
+                        p->muted, 255);
+
+        /* The outcome, as an icon in its colour */
+        int16_t ox = (int16_t)(dx + KB_UI_W - M - 32);
+        int16_t oy = (int16_t)(ry + 14);
+        switch (h->outcome) {
+        case 1:
+            kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), 12, p->sage_soft, 255);
+            kb_gfx_image(g, &kb_icon_check, (int16_t)(ox + 1), (int16_t)(oy + 1), p->sage, 255);
+            break;
+        case 2:
+            kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), 12, p->danger_soft, 255);
+            kb_gfx_image(g, &kb_icon_cross, (int16_t)(ox + 1), (int16_t)(oy + 1), p->danger, 255);
+            break;
+        case 3:
+            kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), 12, p->surface2, 255);
+            kb_gfx_image(g, &kb_icon_terminal, (int16_t)(ox + 2), (int16_t)(oy + 2), p->muted, 255);
+            break;
+        case 4:
+            kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), 12, p->ochre_soft, 255);
+            kb_gfx_image(g, &kb_icon_clock, (int16_t)(ox + 4), (int16_t)(oy + 4), p->ochre_text, 255);
+            break;
+        default:
+            if (h->kind == KB_AGENT_NOTIFY) {
+                kb_gfx_image(g, &kb_icon_bell, (int16_t)(ox + 2), (int16_t)(oy + 2), p->faint, 255);
+            } else { /* waiting */
+                int ph = pulse(ui->now, 1400);
+                kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), (int16_t)(6 + ph / 64),
+                              p->accent, (uint8_t)(70 - ph / 4));
+                kb_gfx_circle(g, (int16_t)(ox + 12), (int16_t)(oy + 12), 5, p->accent, 255);
+            }
+            break;
+        }
     }
+    bottom_fade(g, p);
+    g->clip = old_clip;
+    char n[24];
+    snprintf(n, sizeof(n), "%d recent", count);
+    draw_page_title(g, p, dx, "Inbox", n);
 }
 
 static void draw_page(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
@@ -839,14 +1418,17 @@ static void draw_page(const struct kb_ui *ui, struct kb_gfx *g, const struct pal
     }
 }
 
-/* Card geometry, shared by drawing and hit testing. */
+/* ---- Agent cards ---- */
+
+/* Card geometry, shared by drawing and hit testing. Screen coordinates. */
 struct card_layout {
-    int16_t sheet_y;
+    int16_t sy; /* the card's top */
+    int16_t banner_y;
     int16_t title_y, title_lines;
     int16_t body_y, body_h, body_lines, line_h;
+    int16_t hint_y;
     int16_t opt_x[KB_AGENT_MAX_OPTIONS], opt_y[KB_AGENT_MAX_OPTIONS];
-    int16_t opt_w[KB_AGENT_MAX_OPTIONS], opt_h;
-    int16_t bar_y;
+    int16_t opt_w[KB_AGENT_MAX_OPTIONS], opt_h[KB_AGENT_MAX_OPTIONS];
 };
 
 static const struct kb_font *body_font(const struct kb_agent_card *c)
@@ -854,326 +1436,513 @@ static const struct kb_font *body_font(const struct kb_agent_card *c)
     return (c->flags & KB_AGENT_FLAG_MONO) ? &kb_font_mono : &kb_font_body;
 }
 
-/* The body's wrap width: the monospaced body leaves room for its "$". */
+/* The body's wrap width: the monospaced body leaves room for its gutter. */
 static int16_t body_width(const struct kb_agent_card *c)
 {
-    return (int16_t)((c->flags & KB_AGENT_FLAG_MONO) ? 182 : 192);
+    return (int16_t)((c->flags & KB_AGENT_FLAG_MONO) ? 184 : 192);
 }
 
-static void card_layout(const struct kb_ui *ui, struct card_layout *L, int16_t sheet_y)
+static void card_layout(const struct kb_ui *ui, struct card_layout *L, int16_t sy)
 {
     const struct kb_agent_card *c = &ui->card;
     memset(L, 0, sizeof(*L));
-    L->sheet_y = sheet_y;
-    /* Everything moves with the sheet as it slides in and out. */
-    int16_t shift = (int16_t)(sheet_y - SHEET_TOP);
-    L->bar_y = (int16_t)(KB_UI_H - 4 + shift);
-    L->title_y = (int16_t)(sheet_y + 60);
-    L->title_lines = (int16_t)MIN(2, MAX(1, kb_gfx_wrap_count(&kb_font_title, c->title, 204)));
+    L->sy = sy;
+    bool danger = c->flags & KB_AGENT_FLAG_DANGER;
+    L->banner_y = (int16_t)(sy + 58);
+    L->title_y = (int16_t)(sy + (danger ? 94 : 62));
+    L->title_lines = (int16_t)MIN(2, MAX(1, kb_gfx_wrap_count(&kb_font_title, c->title, CW)));
 
-    /* Options from the bottom up */
-    int16_t bottom = (int16_t)(KB_UI_H - 14 + shift);
+    int16_t bottom = (int16_t)(sy + KB_UI_H - 12);
     int n = c->option_count;
+    int16_t top_of_opts = bottom;
     if (c->kind == KB_AGENT_CHOICE) {
-        L->opt_h = 32;
         for (int i = n - 1; i >= 0; i--) {
-            bottom = (int16_t)(bottom - L->opt_h);
-            L->opt_x[i] = 14;
-            L->opt_w[i] = 212;
-            L->opt_y[i] = bottom;
-            bottom = (int16_t)(bottom - 5);
+            L->opt_h[i] = 44;
+            top_of_opts = (int16_t)(top_of_opts - 44);
+            L->opt_x[i] = M;
+            L->opt_w[i] = CW;
+            L->opt_y[i] = top_of_opts;
+            top_of_opts = (int16_t)(top_of_opts - 6);
         }
+        top_of_opts = (int16_t)(top_of_opts + 6);
     } else if (n > 0) {
-        L->opt_h = 42;
-        if (n <= 2) {
-            bottom = (int16_t)(bottom - L->opt_h);
-            if (n == 1) {
-                L->opt_x[0] = 14;
-                L->opt_w[0] = 212;
-                L->opt_y[0] = bottom;
-            } else { /* deny left, allow right */
-                L->opt_x[1] = 14;
-                L->opt_w[1] = 102;
-                L->opt_y[1] = bottom;
-                L->opt_x[0] = 124;
-                L->opt_w[0] = 102;
-                L->opt_y[0] = bottom;
+        int16_t row = (int16_t)(bottom - BTN_H);
+        if (n == 1) {
+            L->opt_x[0] = M, L->opt_w[0] = CW, L->opt_y[0] = row, L->opt_h[0] = BTN_H;
+        } else { /* Deny left, Allow right, always in the same place */
+            L->opt_x[n - 1] = M, L->opt_w[n - 1] = 104, L->opt_y[n - 1] = row;
+            L->opt_h[n - 1] = BTN_H;
+            L->opt_x[0] = M + 112, L->opt_w[0] = 104, L->opt_y[0] = row, L->opt_h[0] = BTN_H;
+            /* Extra options (Always allow) as full-width rows above */
+            int16_t y = row;
+            for (int i = n - 2; i >= 1; i--) {
+                y = (int16_t)(y - 8 - 42);
+                L->opt_x[i] = M, L->opt_w[i] = CW, L->opt_y[i] = y, L->opt_h[i] = 42;
             }
-        } else {
-            int16_t row2 = (int16_t)(bottom - L->opt_h);
-            int16_t row1 = (int16_t)(row2 - 8 - L->opt_h);
-            if (n == 3) {
-                L->opt_x[0] = 14; L->opt_w[0] = 212; L->opt_y[0] = row1;
-                L->opt_x[1] = 14; L->opt_w[1] = 102; L->opt_y[1] = row2;
-                L->opt_x[2] = 124; L->opt_w[2] = 102; L->opt_y[2] = row2;
-            } else {
-                L->opt_x[0] = 124; L->opt_w[0] = 102; L->opt_y[0] = row1;
-                L->opt_x[1] = 14; L->opt_w[1] = 102; L->opt_y[1] = row1;
-                L->opt_x[2] = 124; L->opt_w[2] = 102; L->opt_y[2] = row2;
-                L->opt_x[3] = 14; L->opt_w[3] = 102; L->opt_y[3] = row2;
-            }
-            bottom = row1;
+            row = y;
         }
-        bottom = (int16_t)(bottom - 4);
+        top_of_opts = row;
     }
+    L->hint_y = (int16_t)(top_of_opts - 24);
 
-    L->body_y = (int16_t)(L->title_y + L->title_lines * 26 + 8);
-    L->line_h = (int16_t)((c->flags & KB_AGENT_FLAG_MONO) ? 16 : 19);
-    int16_t avail = (int16_t)(bottom - 6 - L->body_y);
+    L->body_y = (int16_t)(L->title_y + L->title_lines * kb_font_title.line + 8);
+    int16_t region_top = L->title_y;
+    L->line_h = (int16_t)((c->flags & KB_AGENT_FLAG_MONO) ? 17 : kb_font_body.line);
+    int16_t avail = (int16_t)(L->hint_y - 6 - L->body_y);
     int need = c->body[0] ? kb_gfx_wrap_count(body_font(c), c->body, body_width(c)) : 0;
-    int fit = MAX(0, (avail - 12) / L->line_h);
+    int fit = MAX(0, (avail - 16) / L->line_h);
+    if (c->kind == KB_AGENT_CHOICE) {
+        fit = MIN(fit, 2);
+    }
     L->body_lines = (int16_t)MIN(need, fit);
-    L->body_h = (int16_t)(L->body_lines ? L->body_lines * L->line_h + 12 : 0);
-    if (!c->body[0]) {
-        L->body_h = 0;
+    L->body_h = (int16_t)(L->body_lines ? L->body_lines * L->line_h + 16 : 0);
+    /* Balance the question and its body in the space above the buttons. */
+    int16_t block = (int16_t)(L->body_y - L->title_y + L->body_h);
+    int16_t spare = (int16_t)(L->hint_y - 10 - region_top - block);
+    if (spare > 0) {
+        int16_t shift = (int16_t)(spare * 2 / 5);
+        L->title_y = (int16_t)(L->title_y + shift);
+        L->body_y = (int16_t)(L->body_y + shift);
     }
 }
 
 static int16_t sheet_y_now(const struct kb_ui *ui)
 {
-    int t = ease_out(progress(&ui->card_anim, ui->now));
-    int y = lerp(KB_UI_H, SHEET_TOP, t);
+    uint32_t el = ui->now - ui->card_anim.start;
+    int t = ease_out((int)MIN(256u, el * 256u / CARD_IN_MS));
+    int y = lerp(KB_UI_H, 0, t);
     if (ui->closing) {
-        int c = ease_out(progress(&ui->close_anim, ui->now));
-        y = lerp(SHEET_TOP, KB_UI_H + 10, c);
+        int c = ease_in(progress(&ui->close_anim, ui->now));
+        y = lerp(0, KB_UI_H + 4, c);
     }
     return (int16_t)y;
 }
 
-static void option_button(struct kb_gfx *g, const struct palette *p, const struct kb_agent_card *c,
-                          uint8_t i, int16_t x, int16_t y, int16_t w, int16_t h, bool sel,
-                          bool knob, bool pressed)
+/* Card contents rise in one after another as the card arrives. */
+static void stagger(const struct kb_ui *ui, int k, int16_t *dy, uint8_t *a)
 {
-    bool deny = option_is_deny(c, i);
-    bool primary = c->kind == KB_AGENT_APPROVE && i == 0;
-    uint32_t fill, text;
+    uint32_t el = ui->now - ui->card_anim.start;
+    int32_t t = (int32_t)el - (int32_t)(CARD_IN_MS * 2 / 3) - k * (int32_t)STAGGER_MS;
+    if (ui->closing || ui->result) {
+        t = 1000;
+    }
+    int pr = t <= 0 ? 0 : (int)MIN(256, t * 256 / 220);
+    int e = ease_out(pr);
+    *dy = (int16_t)(14 * (256 - e) / 256);
+    *a = (uint8_t)MIN(255, pr * 255 / 256);
+}
+
+static uint32_t darker(uint32_t c)
+{
+    return kb_gfx_mix(c, 0x000000, 24);
+}
+
+static void option_button(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
+                          uint8_t i, int16_t x, int16_t y, int16_t w, int16_t h, bool pressed,
+                          uint8_t a)
+{
+    const struct kb_agent_card *c = &ui->card;
     int16_t yy = (int16_t)(y + (pressed ? 2 : 0));
+    bool sel = i == ui->card_sel;
 
     if (c->kind == KB_AGENT_CHOICE) {
-        fill = sel ? p->accent_soft : p->surface2;
-        text = p->text;
-        kb_gfx_round_rect(g, x, yy, w, h, 12, fill, 255);
+        uint32_t fill = sel ? p->accent_soft : p->surface2;
+        kb_gfx_round_rect(g, x, yy, w, h, 14, pressed ? darker(fill) : fill, a);
+        int16_t cy = (int16_t)(yy + h / 2);
+        kb_gfx_circle(g, (int16_t)(x + 22), cy, 10, sel ? p->accent : p->border, a);
+        kb_gfx_circle(g, (int16_t)(x + 22), cy, 8, sel ? p->accent : fill, a);
         if (sel) {
-            kb_gfx_round_outline(g, x, yy, w, h, 12, 2, p->accent, 255);
+            kb_gfx_circle(g, (int16_t)(x + 22), cy, 4, p->on_accent, a);
         }
-        kb_gfx_round_outline(g, (int16_t)(x + 10), (int16_t)(yy + h / 2 - 8), 16, 16, 8, 2,
-                             sel ? p->accent : p->faint, 255);
-        if (sel) {
-            kb_gfx_circle(g, (int16_t)(x + 18), (int16_t)(yy + h / 2), 4, p->accent, 255);
-        }
-        kb_gfx_text_fit(g, &kb_font_body_bold, (int16_t)(x + 34), (int16_t)(yy + h / 2 - 10),
-                        c->options[i], (int16_t)(w - 44), text, 255);
+        kb_gfx_text_fit(g, sel ? &kb_font_label : &kb_font_body, (int16_t)(x + 42),
+                        text_mid(&kb_font_label, yy, h), c->options[i], (int16_t)(w - 54), p->text,
+                        a);
         return;
     }
 
+    bool deny = option_is_deny(c, i);
+    bool confirm = option_needs_confirm(c, i);
+    bool primary = i == 0 && !confirm;
+    const char *label = c->options[i];
+    uint32_t fill, text, icon_c;
+    const struct kb_image *ic = NULL;
+    bool armed = confirm && sel && (int32_t)(ui->armed_until - ui->now) > 0;
+
     if (primary) {
-        fill = (c->flags & KB_AGENT_FLAG_DANGER) ? p->danger : p->sage;
-        text = 0xFFFAF3;
-        kb_gfx_shadow(g, x, yy, w, h, 14, 4, fill, 40);
-        kb_gfx_round_rect(g, x, yy, w, h, 14, fill, 255);
+        fill = p->sage;
+        text = icon_c = p->on_fill;
+        ic = &kb_icon_check;
+        kb_gfx_shadow(g, x, yy, w, h, 14, 4, fill, pressed ? 20 : 50);
+        kb_gfx_round_rect(g, x, yy, w, h, 14, pressed ? darker(fill) : fill, a);
+    } else if (confirm) {
+        text = icon_c = p->danger;
+        label = armed ? "Press again" : (i == 0 ? "Hold to allow" : label);
+        kb_gfx_round_rect(g, x, yy, w, h, 14, armed ? p->danger_soft : p->surface, a);
+        kb_gfx_round_outline(g, x, yy, w, h, 14, 2, p->danger, a);
     } else if (deny) {
-        text = p->danger;
-        kb_gfx_round_rect(g, x, yy, w, h, 14, p->surface, 255);
-        kb_gfx_round_outline(g, x, yy, w, h, 14, 2, p->danger, 255);
-    } else {
+        fill = p->surface2;
         text = p->text;
-        kb_gfx_round_rect(g, x, yy, w, h, 14, p->surface3, 255);
+        icon_c = p->danger;
+        ic = &kb_icon_cross;
+        kb_gfx_round_rect(g, x, yy, w, h, 14, pressed ? darker(fill) : fill, a);
+        kb_gfx_round_outline(g, x, yy, w, h, 14, 1, p->border, a);
+    } else {
+        fill = p->surface2;
+        text = icon_c = p->text;
+        kb_gfx_round_rect(g, x, yy, w, h, 14, pressed ? darker(fill) : fill, a);
+        kb_gfx_round_outline(g, x, yy, w, h, 14, 1, p->border, a);
     }
-    if (sel && knob) {
-        focus_ring(g, p, x, yy, w, h, 14);
-    }
-    const struct kb_image *ic = primary ? &kb_icon_check : (deny ? &kb_icon_cross : NULL);
-    const struct kb_font *f = &kb_font_body_bold;
-    int16_t tw = kb_gfx_text_width(f, c->options[i], SIZE_MAX);
-    if (tw > w - 12) { /* a long label ("Always allow") in a half-width button */
-        f = &kb_font_small;
-        tw = kb_gfx_text_width(f, c->options[i], SIZE_MAX);
+
+    const struct kb_font *f = &kb_font_label;
+    int16_t tw = kb_gfx_text_width(f, label, SIZE_MAX);
+    if (tw > w - 16) {
+        f = &kb_font_caption;
+        tw = kb_gfx_text_width(f, label, SIZE_MAX);
     }
     int16_t total = (int16_t)(tw + (ic ? 26 : 0));
-    if (total > w - 12) {
+    if (total > w - 16) {
         ic = NULL;
         total = tw;
     }
-    int16_t sx = (int16_t)(x + (w - MIN(total, w - 12)) / 2);
+    int16_t sx = (int16_t)(x + (w - MIN(total, w - 16)) / 2);
+    int16_t ty = text_mid(f, yy, h);
     if (ic) {
-        kb_gfx_image(g, ic, sx, (int16_t)(yy + h / 2 - 11), text, 255);
+        kb_gfx_image(g, ic, sx, (int16_t)(yy + (h - ic->h) / 2), icon_c, a);
         sx = (int16_t)(sx + 26);
     }
-    kb_gfx_text_fit(g, f, sx, (int16_t)(yy + h / 2 - (f == &kb_font_small ? 8 : 10)), c->options[i],
-                    (int16_t)(w - 12), text, 255);
+    kb_gfx_text_fit(g, f, sx, ty, label, (int16_t)(w - 16), text, a);
+
+    /* Holding fills the risky button from the left. */
+    if (confirm && ui->holding && sel) {
+        int t = progress(&ui->hold_anim, ui->now);
+        int16_t fw = (int16_t)(w * t / 256);
+        if (fw > 0) {
+            struct kb_rect old = g->clip;
+            int16_t cx0 = (int16_t)MAX(old.x, x), cx1 = (int16_t)MIN(old.x + old.w, x + fw);
+            if (cx1 > cx0) {
+                kb_gfx_set_clip(g, cx0, old.y, (int16_t)(cx1 - cx0), old.h);
+                kb_gfx_round_rect(g, x, yy, w, h, 14, p->danger, 255);
+                kb_gfx_text_fit(g, f, (int16_t)(x + (w - tw) / 2), ty, label, (int16_t)(w - 16),
+                                p->on_fill, 255);
+                g->clip = old;
+            }
+        }
+    }
+}
+
+/* One line of the terminal box: +/- lines of a diff get colour and a bar. */
+static void draw_body(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
+                      const struct card_layout *L, uint8_t a)
+{
+    const struct kb_agent_card *c = &ui->card;
+    bool mono = c->flags & KB_AGENT_FLAG_MONO;
+    const struct kb_font *f = body_font(c);
+    int16_t bx = M, bw = CW;
+    kb_gfx_round_rect(g, bx, L->body_y, bw, L->body_h, 12, mono ? TERM_BG : p->surface2, a);
+    if (mono && p == &den) { /* the dark box needs an edge on a dark card */
+        kb_gfx_round_outline(g, bx, L->body_y, bw, L->body_h, 12, 1, p->border, a);
+    }
+    struct kb_rect old = g->clip;
+    int16_t cy0 = (int16_t)MAX(old.y, L->body_y), cy1 = (int16_t)MIN(old.y + old.h,
+                                                                    L->body_y + L->body_h);
+    if (cy1 <= cy0) {
+        return;
+    }
+    kb_gfx_set_clip(g, bx, cy0, bw, (int16_t)(cy1 - cy0));
+
+    const char *s = c->body;
+    int line = 0, drawn = 0;
+    char kind = 0;
+    bool line_start = true;
+    int16_t tx = (int16_t)(bx + (mono ? 24 : 12));
+    while (*s && drawn < L->body_lines) {
+        const char *next;
+        size_t n = kb_gfx_wrap(f, s, body_width(c), &next);
+        if (next == s) {
+            break;
+        }
+        if (line_start) {
+            kind = mono && (s[0] == '+' || s[0] == '-') ? s[0] : 0;
+        }
+        if (line >= ui->card_scroll) {
+            int16_t ly = (int16_t)(L->body_y + 8 + drawn * L->line_h);
+            uint32_t ink = mono ? TERM_INK : p->text;
+            if (kind == '+') {
+                ink = TERM_ADD;
+                kb_gfx_fill(g, (int16_t)(bx + 6), ly, 2, L->line_h, TERM_ADD, a);
+            } else if (kind == '-') {
+                ink = TERM_DEL;
+                kb_gfx_fill(g, (int16_t)(bx + 6), ly, 2, L->line_h, TERM_DEL, a);
+            } else if (mono && line == 0) {
+                kb_gfx_text(g, &kb_font_mono, (int16_t)(bx + 10), ly, "$", 1, TERM_PROMPT, a);
+            }
+            kb_gfx_text(g, f, tx, ly, s, n, ink, a);
+            drawn++;
+        }
+        line_start = next[-1] == '\n' || n == 0;
+        line++;
+        s = next;
+    }
+    g->clip = old;
+
+    int total = kb_gfx_wrap_count(f, c->body, body_width(c));
+    if (total > L->body_lines && L->body_lines > 0) {
+        /* More below: fade the last line, and show where we are. */
+        if (ui->card_scroll + L->body_lines < total) {
+            uint32_t bgc = mono ? TERM_BG : p->surface2;
+            for (int i = 0; i < 14; i++) {
+                kb_gfx_fill(g, (int16_t)(bx + 10), (int16_t)(L->body_y + L->body_h - 20 + i),
+                            (int16_t)(bw - 20), 1, bgc, (uint8_t)(i * 255 / 14));
+            }
+        }
+        int16_t track = (int16_t)(L->body_h - 16);
+        int16_t th = (int16_t)MAX(12, track * L->body_lines / total);
+        int16_t ty = (int16_t)(L->body_y + 8 +
+                               (track - th) * ui->card_scroll / MAX(1, total - L->body_lines));
+        kb_gfx_round_rect(g, (int16_t)(bx + bw - 7), ty, 3, th, 1, mono ? TERM_DIM : p->faint, a);
+    }
+}
+
+static void draw_result(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p,
+                        int16_t sy)
+{
+    const struct kb_agent_card *c = &ui->card;
+    int t = progress(&ui->result_anim, ui->now);
+    uint32_t el = ui->now - ui->result_anim.start;
+    int e = (int)MIN(256u, el * 256u / 160u); /* tint in over 160 ms */
+    uint32_t col;
+    const struct kb_image *ic;
+    const char *word;
+    char sub[64];
+    const char *agent = kb_agent_source_name(c->source);
+    switch (ui->result) {
+    case 1:
+        col = p->sage;
+        ic = &kb_icon_check_lg;
+        if (c->kind == KB_AGENT_CHOICE) {
+            word = "Sent";
+            snprintf(sub, sizeof(sub), "%s", c->options[ui->result_choice]);
+        } else if (ui->result_choice > 0) {
+            word = "Allowed";
+            snprintf(sub, sizeof(sub), "%s", c->options[ui->result_choice]);
+        } else {
+            word = "Allowed";
+            snprintf(sub, sizeof(sub), "%s will go ahead", agent);
+        }
+        break;
+    case 2:
+        col = p->danger;
+        ic = &kb_icon_cross_lg;
+        word = "Denied";
+        snprintf(sub, sizeof(sub), "%s won't do it", agent);
+        break;
+    case 3:
+        col = p->ochre;
+        ic = &kb_icon_terminal_lg;
+        word = "On your computer";
+        snprintf(sub, sizeof(sub), "Answer it there");
+        break;
+    default:
+        col = p->ochre;
+        ic = &kb_icon_clock_lg;
+        word = "Timed out";
+        snprintf(sub, sizeof(sub), "Answer it on your computer");
+        break;
+    }
+    uint32_t tint = kb_gfx_mix(p->surface, col, p == &den ? 46 : 40);
+    kb_gfx_fill(g, 0, (int16_t)(sy + 4), KB_UI_W, (int16_t)(KB_UI_H - sy - 4), tint,
+                (uint8_t)MIN(255, e));
+
+    int16_t cy = (int16_t)(sy + 128);
+    /* A ripple goes out once, then the disc pops in. */
+    uint32_t rel = el > 60u ? el - 60u : 0u;
+    if (rel < 560u) {
+        int rp = ease_out((int)(rel * 256u / 560u));
+        int16_t rr = (int16_t)(40 + rp * 70 / 256);
+        kb_gfx_round_outline(g, (int16_t)(120 - rr), (int16_t)(cy - rr), (int16_t)(rr * 2),
+                             (int16_t)(rr * 2), rr, 3, col, (uint8_t)((256 - rp) * 160 / 256));
+    }
+    int pop = ease_back((int)MIN(256u, el * 256u / 340u));
+    int16_t r = (int16_t)(38 * pop / 256);
+    if (r > 0) {
+        kb_gfx_circle(g, 120, cy, (int16_t)(r + 8), col, 60);
+        kb_gfx_circle(g, 120, cy, r, col, 255);
+    }
+    if (pop > 150) {
+        /* A little wag on Allowed */
+        int16_t wag = 0;
+        if (ui->result == 1 && el > 340u && el < 740u) {
+            wag = (int16_t)(((el - 340u) / 100u) % 2u ? 2 : -2);
+        }
+        kb_gfx_image(g, ic, (int16_t)(120 - ic->w / 2 + wag), (int16_t)(cy - ic->h / 2), p->on_fill,
+                     255);
+    }
+    int ta = (int)MIN(256u, rel * 256u / 260u);
+    int16_t rise = (int16_t)(10 * (256 - ease_out(ta)) / 256);
+    kb_gfx_text_center(g, &kb_font_title, 120, (int16_t)(cy + 52 + rise), word, p->text,
+                       (uint8_t)MIN(255, ta));
+    text_center_wrapped(g, &kb_font_body, 120, (int16_t)(cy + 86 + rise), sub, CW, 2, p->muted,
+                        (uint8_t)MIN(255, ta));
+    (void)t;
 }
 
 static void draw_card(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p)
 {
     const struct kb_agent_card *c = &ui->card;
     int16_t sy = sheet_y_now(ui);
-    int open = (KB_UI_H - sy) * 256 / (KB_UI_H - SHEET_TOP);
+    int open = (KB_UI_H - sy) * 256 / KB_UI_H;
     open = CLAMP(open, 0, 256);
+    bool danger = c->flags & KB_AGENT_FLAG_DANGER;
+    uint32_t agent_c = source_colour(p, c->source);
 
-    kb_gfx_fill(g, 0, 0, KB_UI_W, KB_UI_H, p->scrim, (uint8_t)(open * 140 / 256));
-    kb_gfx_shadow(g, 0, sy, KB_UI_W, KB_UI_H - sy + 30, 22, 8, 0x000000, 60);
-    kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, (int16_t)(KB_UI_H - sy + 30), 22, p->surface, 255);
-    kb_gfx_round_rect(g, 102, (int16_t)(sy + 8), 36, 4, 2, p->border, 255);
+    kb_gfx_fill(g, 0, 0, KB_UI_W, sy, p->scrim, (uint8_t)(open * 150 / 256));
+    kb_gfx_shadow(g, 0, sy, KB_UI_W, KB_UI_H, 20, 10, 0x000000, 70);
+    kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, (int16_t)(KB_UI_H - sy + 30), (int16_t)(sy > 0 ? 20 : 0),
+                          p->surface, 255);
+    if (danger) { /* a red edge says "careful" before anything is read */
+        kb_gfx_round_rect_top(g, 0, sy, KB_UI_W, 6, 0, p->danger, 255);
+    }
 
     struct card_layout L;
     card_layout(ui, &L, sy);
+    int16_t dy;
+    uint8_t a;
 
-    /* Header: badge, source, detail, seconds left */
-    draw_badge(g, p, c->source, 34, (int16_t)(sy + 36), 17, 255);
-    kb_gfx_text(g, &kb_font_body_bold, 60, (int16_t)(sy + 17), kb_agent_source_name(c->source),
-                SIZE_MAX, p->text, 255);
-    if (c->detail[0]) {
-        kb_gfx_text_fit(g, &kb_font_small, 60, (int16_t)(sy + 37), c->detail, 128, p->muted, 255);
-    }
+    /* Countdown: a bar across the top that drains, then turns ochre and red. */
     int32_t left_ms = (int32_t)(c->deadline_ms - ui->now);
     if (ui->result) {
         left_ms = MAX(0, (int32_t)(c->deadline_ms - ui->result_anim.start));
     }
     int secs = (int)((MAX(0, left_ms) + 999) / 1000);
+    uint32_t total_ms = (uint32_t)c->timeout_s * 1000u;
+    int32_t bw = (int32_t)(KB_UI_W * (int64_t)MAX(0, left_ms) / (int64_t)MAX(1u, total_ms));
+    uint32_t bc = secs <= 5 ? p->danger : (secs <= 10 ? p->ochre : agent_c);
+    kb_gfx_fill(g, 0, sy, KB_UI_W, 4, p->surface3, 255);
+    kb_gfx_fill(g, 0, sy, (int16_t)bw, 4, bc, 255);
+
+    /* Header: who is asking, and the seconds left */
+    stagger(ui, 0, &dy, &a);
+    int16_t hy = (int16_t)(sy + dy);
+    draw_badge(g, p, c->source, M + 20, (int16_t)(hy + 32), 20, a);
+    kb_gfx_text(g, &kb_font_label, 60, (int16_t)(hy + 10), kb_agent_source_name(c->source),
+                SIZE_MAX, p->text, a);
+    if (c->detail[0]) {
+        kb_gfx_text_fit(g, &kb_font_caption, 60, (int16_t)(hy + 33), c->detail, 112, p->muted, a);
+    }
     char s[16];
     snprintf(s, sizeof(s), "%ds", MIN(secs, 999));
-    int16_t swd = kb_gfx_text_width(&kb_font_small, s, SIZE_MAX);
-    int16_t pill_w = (int16_t)(swd + 30);
-    uint32_t warn = secs <= 10 ? p->danger : p->muted;
-    kb_gfx_round_rect(g, (int16_t)(226 - pill_w), (int16_t)(sy + 18), pill_w, 22, 11, p->surface2,
-                      255);
-    kb_gfx_image(g, &kb_icon_clock, (int16_t)(226 - pill_w + 4), (int16_t)(sy + 19), warn, 255);
-    kb_gfx_text(g, &kb_font_small, (int16_t)(226 - swd - 9), (int16_t)(sy + 21), s, SIZE_MAX, warn,
-                255);
+    uint32_t warn = secs <= 5 ? p->danger : (secs <= 10 ? p->ochre_text : p->muted);
+    uint8_t wa = a;
+    if (secs <= 5 && !ui->result) {
+        wa = (uint8_t)(a * (160 + pulse(ui->now, 1000) * 95 / 255) / 255);
+    }
+    int16_t sw = kb_gfx_text_width(&kb_font_label, s, SIZE_MAX);
+    kb_gfx_text(g, &kb_font_label, (int16_t)(KB_UI_W - M - sw), (int16_t)(hy + 10), s, SIZE_MAX,
+                warn, wa);
+    kb_gfx_image(g, &kb_icon_clock, (int16_t)(KB_UI_W - M - sw - 20), (int16_t)(hy + 14), warn, wa);
 
-    /* Title */
-    kb_gfx_text_wrapped(g, &kb_font_title, 18, L.title_y, c->title, 204, 0, L.title_lines, 26,
-                        (c->flags & KB_AGENT_FLAG_DANGER) ? p->danger : p->text, 255);
+    if (danger) {
+        stagger(ui, 1, &dy, &a);
+        int16_t by = (int16_t)(L.banner_y + dy);
+        kb_gfx_round_rect(g, M, by, CW, 28, 10, p->danger_soft, a);
+        kb_gfx_image(g, &kb_icon_warn, M + 9, (int16_t)(by + 5), p->danger, a);
+        kb_gfx_text(g, &kb_font_caption, M + 33, (int16_t)(by + 5), "Risky: check before you allow",
+                    SIZE_MAX, p->text, a);
+    }
+
+    /* The question */
+    stagger(ui, 1 + danger, &dy, &a);
+    kb_gfx_text_wrapped(g, &kb_font_title, M, (int16_t)(L.title_y + dy), c->title, CW, 0,
+                        L.title_lines, kb_font_title.line, p->text, a);
 
     /* Body */
     if (L.body_h > 0) {
-        bool mono = c->flags & KB_AGENT_FLAG_MONO;
-        uint32_t box = mono ? 0x2A1F19 : p->surface2;
-        uint32_t ink = mono ? 0xF2E6D6 : p->text;
-        kb_gfx_round_rect(g, 14, L.body_y, 212, L.body_h, 12, box, 255);
-        if (mono) {
-            kb_gfx_text(g, &kb_font_mono, 24, (int16_t)(L.body_y + 6), "$", 1, 0xD9774B, 255);
-        }
-        kb_gfx_set_clip(g, 14, L.body_y, 212, L.body_h);
-        kb_gfx_text_wrapped(g, body_font(c), (int16_t)(mono ? 34 : 24), (int16_t)(L.body_y + 6),
-                            c->body, body_width(c), ui->card_scroll, L.body_lines,
-                            L.line_h, ink, 255);
-        kb_gfx_reset_clip(g);
-        int total = kb_gfx_wrap_count(body_font(c), c->body, body_width(c));
-        if (total > L.body_lines && L.body_lines > 0) {
-            int16_t track = (int16_t)(L.body_h - 12);
-            int16_t th = (int16_t)MAX(10, track * L.body_lines / total);
-            int16_t ty = (int16_t)(L.body_y + 6 +
-                                   (track - th) * ui->card_scroll / MAX(1, total - L.body_lines));
-            kb_gfx_round_rect(g, 219, ty, 3, th, 1, mono ? 0x8F7A66 : p->faint, 255);
-        }
+        stagger(ui, 2 + danger, &dy, &a);
+        struct card_layout Lb = L;
+        Lb.body_y = (int16_t)(L.body_y + dy);
+        draw_body(ui, g, p, &Lb, a);
     }
 
-    /* Options */
-    bool knob = kb_ui_wants_knob(ui, ui->now);
+    /* Hint for the knob */
+    stagger(ui, 3 + danger, &dy, &a);
+    const char *hint = option_needs_confirm(c, ui->card_sel) ? "Hold Allow, or press OK twice"
+                                                              : "Turn the knob, then press OK";
+    int16_t hw = (int16_t)(kb_gfx_text_width(&kb_font_caption, hint, SIZE_MAX) + 20);
+    int16_t hx = (int16_t)(120 - hw / 2);
+    kb_gfx_image(g, &kb_icon_knob, hx, (int16_t)(L.hint_y + 1 + dy), p->faint, a);
+    kb_gfx_text(g, &kb_font_caption, (int16_t)(hx + 20), (int16_t)(L.hint_y + dy), hint, SIZE_MAX,
+                p->faint, a);
+
+    /* Options, and the knob's ring sliding between them */
+    stagger(ui, 4 + danger, &dy, &a);
     for (uint8_t i = 0; i < c->option_count; i++) {
         bool pressed = ui->touching && ui->press_target == HIT(HIT_CARD_OPT, i);
-        option_button(g, p, c, i, L.opt_x[i], L.opt_y[i], L.opt_w[i], L.opt_h, i == ui->card_sel,
-                      knob, pressed);
+        option_button(ui, g, p, i, L.opt_x[i], (int16_t)(L.opt_y[i] + dy), L.opt_w[i], L.opt_h[i],
+                      pressed, a);
+    }
+    if (c->option_count && !ui->result && a > 200) {
+        uint8_t from = MIN(ui->card_sel_prev, (uint8_t)(c->option_count - 1));
+        uint8_t to = MIN(ui->card_sel, (uint8_t)(c->option_count - 1));
+        int t = ease_out(progress(&ui->sel_anim, ui->now));
+        struct kb_rect ra = {L.opt_x[from], L.opt_y[from], L.opt_w[from], L.opt_h[from]};
+        struct kb_rect rb = {L.opt_x[to], L.opt_y[to], L.opt_w[to], L.opt_h[to]};
+        struct kb_rect r = slide_rect(ra, rb, t);
+        focus_ring(g, p, r.x, (int16_t)(r.y + dy), r.w, r.h, 14);
     }
 
-    /* Countdown bar */
-    uint32_t total_ms = (uint32_t)c->timeout_s * 1000u;
-    int32_t bw = (int32_t)(KB_UI_W * (int64_t)MAX(0, left_ms) / (int64_t)MAX(1u, total_ms));
-    uint32_t bc = secs <= 10 ? p->danger : (secs <= 20 ? p->ochre : p->sage);
-    kb_gfx_fill(g, 0, L.bar_y, KB_UI_W, 4, p->surface3, 255);
-    kb_gfx_fill(g, 0, L.bar_y, (int16_t)bw, 4, bc, 255);
-
-    /* Result stamp */
     if (ui->result) {
-        int t = progress(&ui->result_anim, ui->now);
-        int e = MIN(256, t * 4); /* fade in over the first quarter */
-        kb_gfx_fill(g, 0, (int16_t)(sy + 16), KB_UI_W, (int16_t)(KB_UI_H - sy - 16), p->surface,
-                    (uint8_t)(e * 252 / 256));
-        uint32_t col;
-        const struct kb_image *ic;
-        const char *label;
-        switch (ui->result) {
-        case 1:
-            col = p->sage;
-            ic = &kb_icon_check_lg;
-            label = c->kind == KB_AGENT_CHOICE ? "Sent" : "Allowed";
-            break;
-        case 2:
-            col = p->danger;
-            ic = &kb_icon_cross_lg;
-            label = "Denied";
-            break;
-        case 3:
-            col = p->ochre;
-            ic = &kb_icon_terminal_lg;
-            label = "On your computer";
-            break;
-        default:
-            col = p->ochre;
-            ic = &kb_icon_clock_lg;
-            label = "Timed out";
-            break;
-        }
-        int pop = ease_back(MIN(256, t * 3));
-        int16_t cy = (int16_t)(sy + 112);
-        int16_t r = (int16_t)(36 * pop / 256);
-        if (r > 0) {
-            kb_gfx_circle(g, 120, cy, (int16_t)(r + 10), col, (uint8_t)(e * 50 / 256));
-            kb_gfx_circle(g, 120, cy, r, col, 255);
-        }
-        if (pop > 160) {
-            kb_gfx_image(g, ic, (int16_t)(120 - ic->w / 2), (int16_t)(cy - ic->h / 2), 0xFFFAF3,
-                         255);
-        }
-        kb_gfx_text_center(g, &kb_font_title, 120, (int16_t)(cy + 50), label, p->text,
-                           (uint8_t)MIN(255, e));
-        if (ui->result == 1 && c->kind == KB_AGENT_CHOICE) {
-            kb_gfx_text_center(g, &kb_font_body, 120, (int16_t)(cy + 80),
-                               c->options[ui->result_choice], p->muted, (uint8_t)MIN(255, e));
-        } else if (ui->result >= 3) {
-            kb_gfx_text_center(g, &kb_font_small, 120, (int16_t)(cy + 80),
-                               "Answer it on the computer", p->muted, (uint8_t)MIN(255, e));
-        }
+        draw_result(ui, g, p, sy);
     }
 }
 
 static void draw_toast(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p)
 {
     uint32_t el = ui->now - ui->toast_anim.start;
-    int in = ease_out((int)MIN(256u, el * 256u / 320u));
-    int out = el + 320u > TOAST_MS ? ease_out((int)MIN(256u, (el + 320u - TOAST_MS) * 256u / 320u))
-                                   : 0;
-    int16_t y = (int16_t)(lerp(-76, 8, in) - lerp(0, 84, out));
+    int in = ease_out((int)MIN(256u, el * 256u / TOAST_IN_MS));
+    int out = el + TOAST_OUT_MS > TOAST_MS
+                  ? ease_in((int)MIN(256u, (el + TOAST_OUT_MS - TOAST_MS) * 256u / TOAST_OUT_MS))
+                  : 0;
+    int16_t y = (int16_t)(lerp(-70, 8, in) - lerp(0, 80, out));
     const struct kb_agent_card *c = &ui->toast;
 
-    kb_gfx_shadow(g, 10, y, 220, 62, 16, 6, 0x000000, 50);
-    kb_gfx_round_rect(g, 10, y, 220, 62, 16, p->surface, 255);
-    kb_gfx_round_outline(g, 10, y, 220, 62, 16, 1, p->border, 255);
-    draw_badge(g, p, c->source, 36, (int16_t)(y + 31), 15, 255);
-    kb_gfx_text_fit(g, &kb_font_body_bold, 60, (int16_t)(y + 9), c->title, 160, p->text, 255);
+    kb_gfx_shadow(g, M, y, CW, 60, 16, 8, 0x000000, 60);
+    kb_gfx_round_rect(g, M, y, CW, 60, 16, p->surface, 255);
+    kb_gfx_round_outline(g, M, y, CW, 60, 16, 1, p->border, 255);
+    draw_badge(g, p, c->source, M + 28, (int16_t)(y + 30), 16, 255);
+    kb_gfx_text_fit(g, &kb_font_label, M + 52, (int16_t)(y + 8), c->title, CW - 64, p->text, 255);
     const char *sub = c->body[0] ? c->body : kb_agent_source_name(c->source);
-    kb_gfx_text_fit(g, &kb_font_small, 60, (int16_t)(y + 32), sub, 160, p->muted, 255);
+    kb_gfx_text_fit(g, &kb_font_caption, M + 52, (int16_t)(y + 32), sub, CW - 64, p->muted, 255);
+    /* How long it stays */
+    int left = (int)(CW - 32) * (int)(TOAST_MS - MIN(el, TOAST_MS)) / (int)TOAST_MS;
+    kb_gfx_round_rect(g, M + 16, (int16_t)(y + 54), (int16_t)MAX(2, left), 2, 1,
+                      source_colour(p, c->source), 160);
 }
 
 static void draw_splash(const struct kb_ui *ui, struct kb_gfx *g, const struct palette *p)
 {
     int t = progress(&ui->splash, ui->now);
-    kb_gfx_vgradient(g, 0, 0, KB_UI_W, KB_UI_H, p->bg, kb_gfx_mix(p->bg, p->ochre_soft, 160), 255);
-    int fade_in = MIN(256, t * 5);
-    int fade_out = t > 210 ? (t - 210) * 256 / 46 : 0;
-    uint8_t a = (uint8_t)CLAMP(fade_in - fade_out, 0, 255);
-    int pop = ease_back(MIN(256, t * 4));
-    int16_t ly = (int16_t)(78 + (256 - MIN(pop, 256)) * 20 / 256);
+    uint32_t el = ui->now - ui->splash.start;
+    kb_gfx_vgradient(g, 0, 0, KB_UI_W, KB_UI_H, p->bg, kb_gfx_mix(p->bg, p->ochre_soft, 170), 255);
+    int fade_out = t > 216 ? (t - 216) * 256 / 40 : 0;
+    int pop = ease_back((int)MIN(256u, el * 256u / 420u));
+    uint8_t a = (uint8_t)CLAMP(MIN(256, (int)el * 256 / 160) - fade_out, 0, 255);
+    int16_t ly = (int16_t)(70 + (256 - MIN(pop, 256)) * 24 / 256);
     kb_gfx_image(g, &kb_icon_logo_64, 88, ly, 0, a);
-    kb_gfx_text_center(g, &kb_font_big, 120, 152, "Doghouse", p->text, a);
-    uint8_t a2 = (uint8_t)CLAMP(MIN(256, MAX(0, t - 50) * 5) - fade_out, 0, 255);
-    kb_gfx_text_center(g, &kb_font_body, 120, 194, "B O A R D S", p->accent, a2);
+    int tw = (int)MIN(256u, el > 220u ? (el - 220u) * 256u / 300u : 0u);
+    uint8_t a1 = (uint8_t)CLAMP(tw - fade_out, 0, 255);
+    kb_gfx_text_center(g, &kb_font_display, 120, (int16_t)(146 + 10 * (256 - ease_out(tw)) / 256),
+                       "Doghouse", p->text, a1);
+    int bw = (int)MIN(256u, el > 420u ? (el - 420u) * 256u / 300u : 0u);
+    uint8_t a2 = (uint8_t)CLAMP(bw - fade_out, 0, 255);
+    int sp = 2 + 6 * (256 - ease_out(bw)) / 256; /* the letters settle together */
+    int16_t w = spaced_width(&kb_font_label, "BOARDS", sp);
+    text_spaced(g, &kb_font_label, (int16_t)(120 - w / 2), 198, "BOARDS", sp, p->accent, a2);
     /* A dachshund trots across the rug. */
-    kb_gfx_round_rect(g, 0, 262, KB_UI_W, 4, 2, p->rug, a2);
-    int16_t dx = (int16_t)(-70 + t * 330 / 256);
-    int16_t hop = (int16_t)(((ui->now / 90u) % 2u) ? 0 : 1);
-    kb_gfx_image(g, &kb_icon_dog_64, dx, (int16_t)(229 - hop), 0, a2);
+    kb_gfx_round_rect(g, 24, 266, KB_UI_W - 48, 3, 1, p->rug, a2);
+    int16_t dx = (int16_t)(-50 + (int)el * 300 / (int)MAX(1u, ui->splash.dur));
+    bool b = (el / 110u) % 2u;
+    kb_gfx_image(g, b ? &kb_icon_dog_trot_b : &kb_icon_dog_trot_a, dx, (int16_t)(243 - (b ? 1 : 0)),
+                 0, a2);
 }
 
 void kb_ui_draw(const struct kb_ui *ui, struct kb_gfx *g)
@@ -1186,21 +1955,23 @@ void kb_ui_draw(const struct kb_ui *ui, struct kb_gfx *g)
         return;
     }
 
-    /* Pages, sliding sideways on a tab change */
-    kb_gfx_set_clip(g, 0, CONTENT_Y, KB_UI_W, TAB_Y - CONTENT_Y);
-    int t = progress(&ui->page_anim, ui->now);
-    if (t < 256) {
-        int e = ease_out(t);
-        int off = (256 - e) * KB_UI_W / 256 * ui->page_dir;
-        draw_page(ui, g, p, ui->prev_page, off - KB_UI_W * ui->page_dir);
-        draw_page(ui, g, p, ui->page, off);
-    } else {
-        draw_page(ui, g, p, ui->page, 0);
+    /* A full-screen card hides the pages; skip drawing them once it's up. */
+    bool covered = ui->card_open && sheet_y_now(ui) <= 0;
+    if (!covered) {
+        kb_gfx_set_clip(g, 0, STRIP_H, KB_UI_W, TAB_Y - STRIP_H);
+        int t = progress(&ui->page_anim, ui->now);
+        if (t < 256) {
+            int e = ease_out(t);
+            int off = (256 - e) * KB_UI_W / 256 * ui->page_dir;
+            draw_page(ui, g, p, ui->prev_page, off - KB_UI_W * ui->page_dir);
+            draw_page(ui, g, p, ui->page, off);
+        } else {
+            draw_page(ui, g, p, ui->page, 0);
+        }
+        kb_gfx_reset_clip(g);
+        draw_status_strip(ui, g, p);
+        draw_tab_bar(ui, g, p);
     }
-    kb_gfx_reset_clip(g);
-
-    draw_status_bar(ui, g, p);
-    draw_tab_bar(ui, g, p);
 
     if (ui->card_open) {
         draw_card(ui, g, p);
@@ -1218,12 +1989,18 @@ static void knob_focus(struct kb_ui *ui, uint32_t now)
     ui->dirty = true;
 }
 
-static uint8_t row_count(uint8_t page)
+static uint8_t row_count(const struct kb_ui *ui, uint8_t page)
 {
     switch (page) {
     case KB_UI_LIGHTS: return 4;
     case KB_UI_SETTINGS: return KB_UI_SET_COUNT;
-    case KB_UI_INBOX: return 5;
+    case KB_UI_INBOX: {
+        uint8_t n = 0;
+        for (int i = 0; i < KB_UI_HISTORY; i++) {
+            n = (uint8_t)(n + ui->history[i].used);
+        }
+        return n;
+    }
     default: return 0;
     }
 }
@@ -1299,16 +2076,23 @@ void kb_ui_knob(struct kb_ui *ui, int8_t steps, uint32_t now_ms)
     }
     int dir = steps > 0 ? 1 : -1;
     if (ui->card_open && !ui->result) {
-        int n = ui->card.option_count;
+        uint8_t order[KB_AGENT_MAX_OPTIONS];
+        int n = card_order(&ui->card, order);
         if (n > 0) {
-            ui->card_sel = (uint8_t)((ui->card_sel + n + dir) % n);
+            int pos = 0;
+            for (int i = 0; i < n; i++) {
+                if (order[i] == ui->card_sel) {
+                    pos = i;
+                }
+            }
+            select_option(ui, order[(pos + n + dir) % n]);
         }
-        ui->dirty = true;
+        ui->holding = false;
         return;
     }
     knob_focus(ui, now_ms);
     uint8_t page = ui->page;
-    uint8_t rows = row_count(page);
+    uint8_t rows = row_count(ui, page);
     if (rows == 0) {
         kb_ui_show_page(ui, (uint8_t)((page + KB_UI_PAGE_COUNT + dir) % KB_UI_PAGE_COUNT), now_ms);
         return;
@@ -1327,10 +2111,15 @@ void kb_ui_knob(struct kb_ui *ui, int8_t steps, uint32_t now_ms)
     if (f < 0 || f >= rows) {
         /* Past the first or last row: on to the next tab. */
         kb_ui_show_page(ui, (uint8_t)((page + KB_UI_PAGE_COUNT + dir) % KB_UI_PAGE_COUNT), now_ms);
-        ui->focus[ui->page] = (uint8_t)(dir > 0 ? 0 : MAX(0, row_count(ui->page) - 1));
+        uint8_t first = (uint8_t)(dir > 0 ? 0 : MAX(0, row_count(ui, ui->page) - 1));
+        ui->focus[ui->page] = first;
+        ui->focus_prev = first;
+        if (ui->page == KB_UI_SETTINGS || ui->page == KB_UI_INBOX) {
+            ui->scroll_to[ui->page] = (int16_t)(dir > 0 ? 0 : max_scroll(ui, ui->page));
+        }
         return;
     }
-    ui->focus[page] = (uint8_t)f;
+    set_focus(ui, page, (uint8_t)f);
     ui->dirty = true;
 }
 
@@ -1339,7 +2128,15 @@ void kb_ui_key(struct kb_ui *ui, uint8_t key, uint32_t now_ms)
     ui->now = now_ms;
     if (ui->card_open && !ui->result) {
         switch (key) {
-        case KB_UI_KEY_OK: answer(ui, ui->card_sel); break;
+        case KB_UI_KEY_OK:
+            if (option_needs_confirm(&ui->card, ui->card_sel) &&
+                (int32_t)(ui->armed_until - now_ms) <= 0) {
+                ui->armed_until = now_ms + ARM_MS; /* press again to allow */
+                ui->dirty = true;
+            } else {
+                answer(ui, ui->card_sel);
+            }
+            break;
         case KB_UI_KEY_BACK:
             if (ui->card.kind == KB_AGENT_APPROVE && ui->card.option_count > 1) {
                 answer(ui, (uint8_t)(ui->card.option_count - 1));
@@ -1358,17 +2155,17 @@ void kb_ui_key(struct kb_ui *ui, uint8_t key, uint32_t now_ms)
     case KB_UI_KEY_OK:
         if (!focused) {
             knob_focus(ui, now_ms);
-        } else if (ui->page == KB_UI_SETTINGS && setting_is_toggle(ui->focus[ui->page])) {
+        } else if (ui->page == KB_UI_SETTINGS && !setting_is_stepper(ui->focus[ui->page])) {
             step_setting(ui, ui->focus[ui->page], 1);
             knob_focus(ui, now_ms);
         } else if (ui->page == KB_UI_LIGHTS || ui->page == KB_UI_SETTINGS) {
-            ui->editing = !ui->editing;
+            set_editing(ui, !ui->editing);
             knob_focus(ui, now_ms);
         }
         break;
     case KB_UI_KEY_BACK:
         if (ui->editing) {
-            ui->editing = false;
+            set_editing(ui, false);
         } else {
             ui->knob_until = now_ms;
         }
@@ -1399,61 +2196,74 @@ static int16_t hit_test(const struct kb_ui *ui, int16_t x, int16_t y)
         struct card_layout L;
         card_layout(ui, &L, sheet_y_now(ui));
         for (uint8_t i = 0; i < ui->card.option_count; i++) {
-            if (inside(x, y, L.opt_x[i], (int16_t)(L.opt_y[i] - 3), L.opt_w[i],
-                       (int16_t)(L.opt_h + 6))) {
+            if (inside(x, y, (int16_t)(L.opt_x[i] - 2), (int16_t)(L.opt_y[i] - 3),
+                       (int16_t)(L.opt_w[i] + 4), (int16_t)(L.opt_h[i] + 6))) {
                 return HIT(HIT_CARD_OPT, i);
             }
         }
-        if (L.body_h && inside(x, y, 14, L.body_y, 212, L.body_h)) {
+        if (L.body_h && inside(x, y, M, L.body_y, CW, L.body_h)) {
             return HIT(HIT_CARD_BODY, 0);
         }
         return HIT(HIT_NONE, 0);
     }
-    if (ui->toast_open && inside(x, y, 10, 8, 220, 62)) {
+    if (ui->toast_open && inside(x, y, M, 8, CW, 60)) {
         return HIT(HIT_TOAST, 0);
     }
     if (y >= TAB_Y) {
         return HIT(HIT_TAB, MIN(3, x / 60));
     }
-    int16_t cy = CONTENT_Y;
+    if (y < CONTENT_Y - 4) {
+        return HIT(HIT_NONE, 0);
+    }
     switch (ui->page) {
-    case KB_UI_LIGHTS:
-        if (inside(x, y, 12, (int16_t)(cy + 104), 70, 36)) {
+    case KB_UI_HOME:
+        if (inside(x, y, M + 112, 148, 104, 58)) {
+            return HIT(HIT_HOME_LIGHTS, 0);
+        }
+        break;
+    case KB_UI_LIGHTS: {
+        struct kb_rect e = lights_rect(0, 0);
+        if (inside(x, y, e.x, e.y, 72, e.h)) {
             return HIT(HIT_EFFECT_PREV, 0);
         }
-        if (inside(x, y, 158, (int16_t)(cy + 104), 70, 36)) {
+        if (inside(x, y, (int16_t)(e.x + e.w - 72), e.y, 72, e.h)) {
             return HIT(HIT_EFFECT_NEXT, 0);
         }
         for (int i = 0; i < 2; i++) {
-            if (inside(x, y, 8, (int16_t)(cy + 160 + i * 38), 224, 26)) {
+            struct kb_rect r = lights_rect((uint8_t)(1 + i), 0);
+            if (inside(x, y, 0, (int16_t)(r.y - 3), KB_UI_W, (int16_t)(r.h + 6))) {
                 return HIT(HIT_SLIDER, i);
             }
         }
         for (int i = 0; i < KB_UI_HUE_COUNT; i++) {
-            if (inside(x, y, (int16_t)(12 + i * 36), (int16_t)(cy + 212), 36, 32)) {
+            if (inside(x, y, (int16_t)(M + i * 36), 232, 36, 36)) {
                 return HIT(HIT_HUE, i);
             }
         }
         break;
+    }
     case KB_UI_SETTINGS:
-        for (int i = 0; i < KB_UI_SET_COUNT; i++) {
-            int16_t ry = (int16_t)(cy + 36 + i * 29);
-            if (inside(x, y, 0, ry, KB_UI_W, 29)) {
-                bool editing_row = ui->editing && ui->focus[KB_UI_SETTINGS] == i &&
-                                   kb_ui_wants_knob(ui, ui->now);
-                if (editing_row && x >= 200) {
+        for (uint8_t i = 0; i < KB_UI_SET_COUNT; i++) {
+            int ry = CONTENT_Y - ui->scroll[KB_UI_SETTINGS] + set_row_top(ui, i);
+            int h = set_row_h(ui, i);
+            if (y >= ry && y < ry + h) {
+                if (y >= ry + ROW_H - 2) { /* the open stepper */
+                    if (x < 120) {
+                        return HIT(HIT_SETTING_DEC, i);
+                    }
                     return HIT(HIT_SETTING_INC, i);
                 }
-                if (editing_row && x >= 120) {
-                    return HIT(HIT_SETTING_DEC, i);
+                if (i == KB_UI_SET_THEME && x >= KB_UI_W - M - 112) {
+                    return x < KB_UI_W - M - 56 ? HIT(HIT_THEME_CREAM, i) : HIT(HIT_THEME_DEN, i);
                 }
                 return HIT(HIT_SETTING, i);
             }
         }
         break;
     case KB_UI_INBOX:
-        for (int i = 0; i < 5; i++) {
-            if (inside(x, y, 8, (int16_t)(cy + 36 + i * 46), 224, 42)) {
+        for (int i = 0; i < row_count(ui, KB_UI_INBOX); i++) {
+            int ry = CONTENT_Y + 4 - ui->scroll[KB_UI_INBOX] + i * 58;
+            if (inside(x, y, M, (int16_t)ry, CW, 52)) {
                 return HIT(HIT_INBOX_ROW, i);
             }
         }
@@ -1465,7 +2275,7 @@ static int16_t hit_test(const struct kb_ui *ui, int16_t x, int16_t y)
 
 static void slider_set(struct kb_ui *ui, int idx, int16_t x)
 {
-    int v = CLAMP((x - 22) * 100 / 196, 0, 100);
+    int v = CLAMP((x - M - 6) * 100 / (CW - 12), 0, 100);
     if (idx == 0) {
         ui->set.brightness = (uint8_t)v;
     } else {
@@ -1481,30 +2291,43 @@ static void tap(struct kb_ui *ui, int16_t target, uint32_t now)
     switch (kind) {
     case HIT_TAB: kb_ui_show_page(ui, (uint8_t)i, now); break;
     case HIT_CARD_OPT:
-        ui->card_sel = (uint8_t)i;
+        if (option_needs_confirm(&ui->card, (uint8_t)i)) {
+            break; /* risky: answered by the hold, in kb_ui_tick() */
+        }
+        select_option(ui, (uint8_t)i);
         answer(ui, (uint8_t)i);
         break;
-    case HIT_EFFECT_PREV: step_light(ui, 0, -1); ui->focus[KB_UI_LIGHTS] = 0; break;
-    case HIT_EFFECT_NEXT: step_light(ui, 0, 1); ui->focus[KB_UI_LIGHTS] = 0; break;
+    case HIT_HOME_LIGHTS: kb_ui_show_page(ui, KB_UI_LIGHTS, now); break;
+    case HIT_EFFECT_PREV: step_light(ui, 0, -1); set_focus(ui, KB_UI_LIGHTS, 0); break;
+    case HIT_EFFECT_NEXT: step_light(ui, 0, 1); set_focus(ui, KB_UI_LIGHTS, 0); break;
     case HIT_HUE:
         ui->set.hue = (uint8_t)i;
-        ui->focus[KB_UI_LIGHTS] = 3;
+        set_focus(ui, KB_UI_LIGHTS, 3);
         ui->changes |= KB_UI_CHANGED_LIGHTS;
         ui->dirty = true;
         break;
     case HIT_SETTING:
-        if (setting_is_toggle((uint8_t)i)) {
+        if (!setting_is_stepper((uint8_t)i)) {
             step_setting(ui, (uint8_t)i, 1);
-            ui->focus[KB_UI_SETTINGS] = (uint8_t)i;
+            set_focus(ui, KB_UI_SETTINGS, (uint8_t)i);
+            set_editing(ui, false);
         } else {
             bool same = ui->focus[KB_UI_SETTINGS] == i && ui->editing;
-            ui->focus[KB_UI_SETTINGS] = (uint8_t)i;
-            ui->editing = !same;
-            if (i == KB_UI_SET_THEME && !same) {
-                step_setting(ui, (uint8_t)i, 1);
+            if (ui->editing && !same) {
+                ui->editing = false; /* close the other row at once */
             }
+            set_focus(ui, KB_UI_SETTINGS, (uint8_t)i);
+            set_editing(ui, !same);
         }
         knob_focus(ui, now);
+        break;
+    case HIT_THEME_CREAM:
+    case HIT_THEME_DEN:
+        if ((ui->set.theme == KB_UI_THEME_DEN) != (kind == HIT_THEME_DEN)) {
+            step_setting(ui, KB_UI_SET_THEME, 1);
+        }
+        set_focus(ui, KB_UI_SETTINGS, KB_UI_SET_THEME);
+        set_editing(ui, false);
         break;
     case HIT_SETTING_DEC: step_setting(ui, (uint8_t)i, -1); knob_focus(ui, now); break;
     case HIT_SETTING_INC: step_setting(ui, (uint8_t)i, 1); knob_focus(ui, now); break;
@@ -1512,7 +2335,7 @@ static void tap(struct kb_ui *ui, int16_t target, uint32_t now)
         ui->toast_open = false;
         kb_ui_show_page(ui, KB_UI_INBOX, now);
         break;
-    case HIT_INBOX_ROW: ui->focus[KB_UI_INBOX] = (uint8_t)i; ui->dirty = true; break;
+    case HIT_INBOX_ROW: set_focus(ui, KB_UI_INBOX, (uint8_t)i); ui->dirty = true; break;
     default: break;
     }
 }
@@ -1522,17 +2345,26 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
     ui->now = now_ms;
     x = (int16_t)CLAMP(x, 0, KB_UI_W - 1);
     y = (int16_t)CLAMP(y, 0, KB_UI_H - 1);
+    bool list_page = !ui->card_open && (ui->page == KB_UI_SETTINGS || ui->page == KB_UI_INBOX);
 
     if (down && !ui->touching) {
         ui->touching = true;
+        ui->scrolling = false;
         ui->touch_x0 = ui->touch_x = x;
         ui->touch_y0 = ui->touch_y = y;
         ui->touch_t0 = now_ms;
+        ui->touch_scroll0 = ui->scroll[ui->page];
         ui->press_target = hit_test(ui, x, y);
-        anim_start(&ui->press_anim, now_ms, 120);
+        anim_start(&ui->press_anim, now_ms, PRESS_MS);
         if (HIT_KIND(ui->press_target) == HIT_SLIDER) {
             slider_set(ui, HIT_INDEX(ui->press_target), x);
-            ui->focus[KB_UI_LIGHTS] = (uint8_t)(1 + HIT_INDEX(ui->press_target));
+            set_focus(ui, KB_UI_LIGHTS, (uint8_t)(1 + HIT_INDEX(ui->press_target)));
+        }
+        if (HIT_KIND(ui->press_target) == HIT_CARD_OPT &&
+            option_needs_confirm(&ui->card, (uint8_t)HIT_INDEX(ui->press_target))) {
+            select_option(ui, (uint8_t)HIT_INDEX(ui->press_target));
+            ui->holding = true;
+            anim_start(&ui->hold_anim, now_ms, HOLD_MS);
         }
         ui->dirty = true;
         return;
@@ -1552,6 +2384,17 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
                 ui->touch_y = y;
                 ui->dirty = true;
             }
+        } else if (list_page) {
+            int ddy = y - ui->touch_y0, ddx = x - ui->touch_x0;
+            if (!ui->scrolling && (ddy > 8 || ddy < -8) && (ddy * ddy > ddx * ddx)) {
+                ui->scrolling = true;
+                ui->press_target = -1;
+            }
+            if (ui->scrolling) {
+                int s = CLAMP(ui->touch_scroll0 - ddy, 0, max_scroll(ui, ui->page));
+                ui->scroll[ui->page] = ui->scroll_to[ui->page] = (int16_t)s;
+                ui->dirty = true;
+            }
         }
         ui->touch_x = x;
         return;
@@ -1563,7 +2406,17 @@ void kb_ui_touch(struct kb_ui *ui, bool down, int16_t x, int16_t y, uint32_t now
     int16_t mdx = (int16_t)(x - ui->touch_x0), mdy = (int16_t)(y - ui->touch_y0);
     int16_t target = ui->press_target;
     ui->press_target = -1;
+    if (ui->holding) { /* a released hold doesn't answer; focus goes back to Deny */
+        ui->holding = false;
+        if (ui->card_open && !ui->result) {
+            select_option(ui, ui->card_sel_prev);
+        }
+    }
     ui->dirty = true;
+    if (ui->scrolling) {
+        ui->scrolling = false;
+        return;
+    }
     if (!ui->card_open && (mdx > 50 || mdx < -50) && (mdy < 40 && mdy > -40) &&
         HIT_KIND(target) != HIT_SLIDER) {
         int dir = mdx < 0 ? 1 : -1;
