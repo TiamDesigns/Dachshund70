@@ -16,6 +16,7 @@ for name in names:
     bpy.ops.wm.open_mainfile(filepath=BLEND)
     import importlib, look, shots; importlib.reload(shots2)
     look.cycles(samples=SPP, res=(W, H))
+    bpy.context.scene.cycles.adaptive_threshold = float(os.environ.get('AD_THRESH', '0.03'))
     s = bpy.context.scene
     if DEV == 'gpu':
         p = bpy.context.preferences.addons['cycles'].preferences
