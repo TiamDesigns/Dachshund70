@@ -144,6 +144,16 @@ def clip_events(name):
             elif k in ('result_in', 'tab', 'toggle', 'tab_switch'): out.append(dict(t=t_, kind='ui'))
             elif k == 'value': out.append(dict(t=t_, kind='value'))
             elif k == 'detent': out.append(dict(t=t_, kind='detent', dir=int(e.get('dir', 1))))
+            elif k in ('tap', 'touch', 'press', 'swipe', 'swipe_left', 'swipe_right'):
+                x0 = float(e.get('x', e.get('x0', 120))); y0 = float(e.get('y', e.get('y0', 200)))
+                d = str(e.get('dir', '')).lower()
+                if k == 'swipe_left' or d in ('left', 'deny', '-1'): dx = -110
+                elif k == 'swipe_right' or d in ('right', 'allow', 'accept', '1'): dx = 110
+                else: dx = 0
+                x1 = float(e.get('x1', x0 + dx)); y1 = float(e.get('y1', y0))
+                out.append(dict(t=t_, kind='tap', x=x0, y=y0, x1=x1, y1=y1,
+                                dur=float(e.get('dur', 0.35 if x1 != x0 else 0.0) or 0.0),
+                                hold=float(e.get('hold', 0.0) or 0.0)))
         return out
     if name == 'ai':
         return [dict(t=1.5, kind='card'), dict(t=4.0, kind='detent', dir=1), dict(t=4.6, kind='detent', dir=1),
@@ -233,7 +243,7 @@ def setup(name):
     elif name == 'build':    # everything floats exploded; parts land on the beat while the camera orbits
         R = rig_studio(); s.view_settings.exposure = -1.0
         co, tgt = cam(lens=45, fstop=11)
-        orbit(co, tgt, 8, 22, -55, 30, 1.20, 0.62, 0.55, 0.30, tz=(0.14, 0.02), ease=False)
+        orbit(co, tgt, 8, 22, -55, 30, 1.45, 0.62, 0.60, 0.30, tz=(0.20, 0.02), ease=False)
         handheld(co, 0.0006)
         off = scene.explode_offsets()
         land = dict(bottom=8.5, hub=9.5, ring=10.5, main=11.5, leds=11.5, switches=12.5, plate=13.5,
@@ -323,10 +333,10 @@ def setup(name):
             co, tgt = cam(lens=40, fstop=8)
             orbit(co, tgt, 51, 56, 25, 5, 0.42, 0.38, 0.42, 0.40, centre=KB + Vector((0.05, 0, 0)))
         handheld(co, 0.0005)
-        clip_inputs('ai', *SHOTS[name], pairs)
+        clip_inputs('ai', *SHOTS[name], pairs); touches('ai', *SHOTS[name])
     elif name in ('set1', 'set2'):
         look.rig_dark(); screen_clip('set')
-        evs = clip_inputs('set', *SHOTS[name], pairs)
+        evs = clip_inputs('set', *SHOTS[name], pairs); touches('set', *SHOTS[name])
         # each knob detent in the Lights tab steps the board's effect
         states = [(30, 0, 1.5), (30, 0, 0.3), (14, 1, 0.1), (40, 1, 0.1), (45, 0, 3.0), (20, 0, 0.6), (35, 1, 0.2), (45, 0, 1.0)]
         m = bpy.data.materials['rgb'].node_tree.nodes
@@ -396,7 +406,7 @@ def setup(name):
         for o in bpy.data.objects:
             if o.parent == g['encoder']: o.hide_render = False
         co, tgt = cam(lens=35, fstop=8)
-        orbit(co, tgt, 72, 76, 50, -10, 0.70, 0.52, 0.40, 0.24, tz=(0.09, 0.015), step=0.25)
+        orbit(co, tgt, 72, 76, 50, -10, 0.95, 0.55, 0.50, 0.26, tz=(0.13, 0.015), step=0.25)
         handheld(co, 0.0006); ev(72.0, 'impact'); ev(72.0, 'whoosh', dur=2.0); ev(74.0, 'led_on')
     elif name == 'macro':    # low macro slide over the caps, shallow focus, colour drifting under them
         look.rig_dark(); leds(30.0, 0.0, 0.0); leds_key(F(76), t=0.3); leds_key(F(80), t=-1.0)
@@ -408,7 +418,7 @@ def setup(name):
         co, tgt = cam(lens=40, fstop=8)
         path(co, tgt, [(80, KB + Vector((0.10, -0.18, 0.10)), KB + Vector((0.06, 0.0, 0.0))),
                        (84, KB + Vector((-0.22, -0.55, 0.36)), KB)])
-        seg(co, F(80), 'EXPO', 'EASE_OUT'); seg(tgt, F(80), 'EXPO', 'EASE_OUT')
+        seg(co, F(80), 'SINE', 'EASE_IN_OUT'); seg(tgt, F(80), 'SINE', 'EASE_IN_OUT')
         handheld(co, 0.0005); ev(80.0, 'whoosh', dur=2.0)
     elif name == 'end':      # quiet top-down hold for the end card
         R = rig_studio(); s.view_settings.exposure = -1.0; leds(3.0, 1.0, 0.0)
@@ -417,3 +427,83 @@ def setup(name):
         expo(88.5, 90, -1.0, -6.0); ev(85.0, 'logo')
     EV[:] = sorted([e for e in EV if t0 <= e['t'] < t1 or (e['kind'] == 'key_up' and t0 <= e['t'] < t1 + 0.3)], key=lambda e: e['t'])
     return s.frame_start, s.frame_end
+
+# ---------------------------------------------------------------- touch: a fingertip that taps the screen
+def skin_mats():
+    sk = scene.mat('skin', '#D2A086', rough=0.42, sss=0.6, spec=0.4)
+    b = sk.node_tree.nodes['Principled BSDF']
+    b.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.2); b.inputs['Subsurface Scale'].default_value = 0.0025
+    nl = scene.mat('nail', '#E3B4A4', rough=0.22, sss=0.15, spec=0.5, coat=0.4)
+    return sk, nl
+
+def finger():
+    """an organic index finger built from metaballs; tip pad at the origin, finger running up local +Z"""
+    mb = bpy.data.metaballs.new('finger'); mb.resolution = 0.0008; mb.render_resolution = 0.0005; mb.threshold = 0.6
+    def el(kind, co, r, size_x=None, rot=None):
+        e = mb.elements.new(type=kind); e.co = co; e.radius = r
+        if kind == 'ELLIPSOID': e.size_x = e.size_y = e.size_z = 1.0
+        if size_x is not None: e.size_x = size_x
+        if rot is not None: e.rotation = rot
+    from mathutils import Quaternion
+    q = Quaternion((0, 1, 0), math.pi / 2)            # capsules run along their local X; turn them to Z
+    # an adult index finger is ~16-18 mm wide at the tip pad, wider and a little flattened at each joint
+    el('ELLIPSOID', (0, 0.0, 0.0090), 0.0095, None, None); mb.elements[-1].size_x = 1.0; mb.elements[-1].size_y = 0.82; mb.elements[-1].size_z = 1.15
+    el('CAPSULE', (0, 0.0003, 0.024), 0.0098, 0.011, q)
+    el('ELLIPSOID', (0, 0.0002, 0.036), 0.0108, None, None); mb.elements[-1].size_y = 0.85     # middle knuckle
+    el('CAPSULE', (0, -0.002, 0.052), 0.0106, 0.012, Quaternion((1, 0, 0), -0.10) @ q)
+    el('ELLIPSOID', (0, -0.004, 0.068), 0.0118, None, None); mb.elements[-1].size_y = 0.86     # second knuckle
+    el('CAPSULE', (0, -0.009, 0.100), 0.0122, 0.028, Quaternion((1, 0, 0), -0.20) @ q)
+    el('ELLIPSOID', (0.016, -0.02, 0.150), 0.035, None, None); mb.elements[-1].size_y = 0.45   # start of the hand, off frame
+    ob = bpy.data.objects.new('finger_mb', mb); bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.convert(target='MESH'); f = bpy.context.active_object; f.name = 'finger'
+    bpy.ops.object.shade_smooth()
+    sk, nl = skin_mats(); f.data.materials.append(sk)
+    # nail: a thin curved shell on the back of the last joint
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=(0, 0.0071, 0.0135))
+    n = bpy.context.active_object; n.name = 'nail'; n.scale = (0.0064, 0.0011, 0.0082); n.rotation_euler = (-0.18, 0, 0)
+    bpy.ops.object.shade_smooth(); n.data.materials.append(nl); n.parent = f
+    # skin pores / fine wrinkles
+    tex = bpy.data.textures.new('skin_bump', 'CLOUDS'); tex.noise_scale = 0.0006
+    d = f.modifiers.new('pores', 'DISPLACE'); d.texture = tex; d.strength = 0.00006; d.texture_coords = 'GLOBAL'
+    rig = bpy.data.objects.new('finger_rig', None); bpy.context.scene.collection.objects.link(rig); f.parent = rig
+    return rig
+
+def screen_point(px, py, W=240, H=320):
+    """panel pixel -> world point on the screen glass"""
+    g = G(); bpy.context.view_layer.update()
+    pic = bpy.data.objects['scr_pic']
+    u, v = px / W, py / H
+    loc = Vector(((u - 0.5), (0.5 - v), 0.0))       # scr_pic is a unit plane scaled to the picture size (scale applied)
+    bb = [pic.matrix_world @ Vector(c) for c in pic.bound_box]
+    xs = [p.x for p in bb]; ys = [p.y for p in bb]; zs = [p.z for p in bb]
+    lo = Vector((min(xs), min(ys), max(zs))); hi = Vector((max(xs), max(ys), max(zs)))
+    return Vector((lo.x + (hi.x - lo.x) * u, hi.y - (hi.y - lo.y) * v, hi.z + 0.0013))  # glass top sits ~1.2 mm above the picture
+
+def touches(name, t0, t1):
+    taps = [e for e in clip_events(name) if e['kind'] == 'tap' and t0 - 0.6 <= CLIPS[name] + e['t'] < t1 + 0.6]
+    if not taps: return
+    rig = finger()
+    away = Vector((0.03, -0.09, 0.07))               # finger rests out of shot, toward the viewer and above
+    aim = Vector((0.0, 0.55, -0.83)).normalized()    # pointing down and away, about 34 degrees off the glass
+    rig.rotation_euler = aim.to_track_quat('-Z', 'Y').to_euler()
+    for i, e in enumerate(taps):
+        tt = CLIPS[name] + e['t']; p = screen_point(e.get('x', 120), e.get('y', 200)); hold = max(e.get('hold', 0.0), 3 / 24)
+        q = screen_point(e.get('x1', e.get('x', 120)), e.get('y1', e.get('y', 200))); sd = e.get('dur', 0.0)
+        prev_gap = tt - (CLIPS[name] + taps[i - 1]['t']) if i else 9
+        ev(tt, 'tap')
+        hover = p + Vector((0, -0.012, 0.016))
+        if prev_gap > 1.2: key(rig, F(tt - 0.55), location=p + away)
+        key(rig, F(tt - 0.12), location=hover); key(rig, F(tt), location=p)
+        if sd > 0:   # swipe: slide across the glass, slightly fast in the middle, then lift
+            mid = p.lerp(q, 0.5); key(rig, F(tt + sd * 0.5), location=mid); key(rig, F(tt + sd), location=q)
+            key(rig, F(tt + sd + hold), location=q); p = q; tt = tt + sd
+            ev(tt - sd, 'swipe', dir=1 if q.x > mid.x - 1e-6 else -1, dur=sd)
+        else:
+            key(rig, F(tt + hold), location=p)
+        hover = p + Vector((0, -0.012, 0.016))
+        key(rig, F(tt + hold + 0.14), location=hover); ev(tt + hold, 'release')
+        nxt = (CLIPS[name] + taps[i + 1]['t']) - tt if i + 1 < len(taps) else 9
+        if nxt > 1.2: key(rig, F(tt + hold + 0.6), location=p + away)
+    for fc in fcurves(rig):
+        for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
