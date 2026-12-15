@@ -7,96 +7,96 @@
   720,
   960
  ],
- "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320",
- "notes": "Times in seconds from the clip start. The PEC09 knob has no push: confirm is the UI_OK key (Enter in the ad). Knob turns that the screen uses do not type.",
+ "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320, no fingertips drawn",
+ "coords": "Touch x/y are panel pixels: 240x320, origin top-left (multiply by 3 for the 720x960 frames).",
+ "notes": "Times in seconds from the clip start. tap: finger down at press, up at release (a tap acts on release). drag/swipe: finger goes down at (x, y) at press, travels to (x1, y1) by at_end, lifts at release. Knob turns move the focus; key enter is UI_OK.",
  "events": [
   {
    "t": 0.4,
-   "type": "key",
-   "key": "enter",
-   "keycode": "UI_OK"
+   "type": "tap",
+   "x": 210,
+   "y": 127,
+   "press": 0.4,
+   "release": 0.51
   },
   {
    "t": 0.4,
-   "type": "edit_start",
-   "what": "Effect row glows: knob now changes the effect"
-  },
-  {
-   "t": 0.8,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
-  },
-  {
-   "t": 0.8,
    "type": "value",
-   "what": "effect Rainbow"
+   "what": "effect Rainbow (on release)"
   },
   {
-   "t": 1.6,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
+   "t": 1.1,
+   "type": "tap",
+   "x": 210,
+   "y": 127,
+   "press": 1.1,
+   "release": 1.21
   },
   {
-   "t": 1.6,
+   "t": 1.1,
    "type": "value",
-   "what": "effect Ripple"
+   "what": "effect Ripple (on release)"
   },
   {
-   "t": 2.0,
-   "type": "key",
-   "key": "enter",
-   "keycode": "UI_OK"
+   "t": 1.8,
+   "type": "drag",
+   "x": 130,
+   "y": 175,
+   "x1": 200,
+   "y1": 175,
+   "press": 1.8,
+   "at_end": 2.5,
+   "release": 2.5,
+   "motion": "linear"
   },
   {
-   "t": 2.0,
-   "type": "edit_end",
-   "what": ""
+   "t": 1.8,
+   "type": "slider",
+   "what": "Brightness follows the finger 55% -> 89%"
   },
   {
-   "t": 2.4,
+   "t": 2.8,
    "type": "knob",
    "dir": "cw",
    "detents": 1
   },
   {
-   "t": 2.4,
-   "type": "focus",
-   "what": "Brightness"
-  },
-  {
-   "t": 3.2,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
-  },
-  {
-   "t": 3.2,
+   "t": 2.8,
    "type": "focus",
    "what": "Speed"
   },
   {
-   "t": 3.6,
+   "t": 3.2,
    "type": "knob",
    "dir": "cw",
    "detents": 1
   },
   {
-   "t": 3.6,
+   "t": 3.2,
    "type": "focus",
    "what": "Colour"
   },
   {
-   "t": 3.9,
+   "t": 3.6,
    "type": "key",
    "key": "enter",
    "keycode": "UI_OK"
   },
   {
-   "t": 3.9,
+   "t": 3.6,
    "type": "edit_start",
-   "what": "Colour swatch glows"
+   "what": "Colour row glows"
+  },
+  {
+   "t": 4.0,
+   "type": "knob",
+   "dir": "cw",
+   "detents": 1
+  },
+  {
+   "t": 4.0,
+   "type": "value",
+   "what": "next colour"
   },
   {
    "t": 4.4,
@@ -107,13 +107,13 @@
   {
    "t": 4.4,
    "type": "value",
-   "what": "colour amber"
+   "what": "next colour"
   },
   {
    "t": 4.8,
    "type": "key",
-   "key": "esc",
-   "keycode": "UI_BACK"
+   "key": "enter",
+   "keycode": "UI_OK"
   },
   {
    "t": 4.8,
@@ -121,48 +121,52 @@
    "what": ""
   },
   {
-   "t": 5.0,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
+   "t": 5.2,
+   "type": "tap",
+   "x": 150,
+   "y": 294,
+   "press": 5.2,
+   "release": 5.31
   },
   {
-   "t": 5.0,
+   "t": 5.2,
    "type": "tab_switch",
    "what": "Lights -> Settings (page slides 0.24 s, tab pill slides)"
   },
   {
-   "t": 5.8,
+   "t": 6.0,
    "type": "knob",
    "dir": "cw",
    "detents": 1
   },
   {
-   "t": 5.8,
+   "t": 6.0,
    "type": "focus",
    "what": "Tapping term"
   },
   {
-   "t": 6.4,
+   "t": 6.5,
    "type": "knob",
    "dir": "cw",
    "detents": 1
   },
   {
-   "t": 6.4,
+   "t": 6.5,
    "type": "focus",
    "what": "N-key rollover"
   },
   {
-   "t": 7.0,
-   "type": "key",
-   "key": "enter",
-   "keycode": "UI_OK"
+   "t": 7.2,
+   "type": "tap",
+   "x": 200,
+   "y": 200,
+   "press": 7.2,
+   "release": 7.31
   },
   {
-   "t": 7.0,
+   "t": 7.2,
    "type": "toggle",
-   "what": "N-key rollover switches off"
+   "what": "N-key rollover switches off (on release)"
   }
  ]
 }

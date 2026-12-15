@@ -144,16 +144,17 @@ def clip_events(name):
             elif k in ('result_in', 'tab', 'toggle', 'tab_switch'): out.append(dict(t=t_, kind='ui'))
             elif k == 'value': out.append(dict(t=t_, kind='value'))
             elif k == 'detent': out.append(dict(t=t_, kind='detent', dir=int(e.get('dir', 1))))
-            elif k in ('tap', 'touch', 'press', 'swipe', 'swipe_left', 'swipe_right'):
+            elif k in ('tap', 'touch', 'press', 'swipe', 'drag', 'swipe_left', 'swipe_right'):
                 x0 = float(e.get('x', e.get('x0', 120))); y0 = float(e.get('y', e.get('y0', 200)))
                 d = str(e.get('dir', '')).lower()
                 if k == 'swipe_left' or d in ('left', 'deny', '-1'): dx = -110
                 elif k == 'swipe_right' or d in ('right', 'allow', 'accept', '1'): dx = 110
                 else: dx = 0
                 x1 = float(e.get('x1', x0 + dx)); y1 = float(e.get('y1', y0))
-                out.append(dict(t=t_, kind='tap', x=x0, y=y0, x1=x1, y1=y1,
-                                dur=float(e.get('dur', 0.35 if x1 != x0 else 0.0) or 0.0),
-                                hold=float(e.get('hold', 0.0) or 0.0)))
+                pr = float(e.get('press', t_)); rl = float(e.get('release', pr)); ae = e.get('at_end')
+                dur = (float(ae) - pr) if ae is not None else float(e.get('dur', 0.35 if x1 != x0 else 0.0) or 0.0)
+                hold = max(0.0, rl - pr - dur) if 'release' in e else float(e.get('hold', 0.0) or 0.0)
+                out.append(dict(t=pr, kind='tap', x=x0, y=y0, x1=x1, y1=y1, dur=dur, hold=hold))
         return out
     if name == 'ai':
         return [dict(t=1.5, kind='card'), dict(t=4.0, kind='detent', dir=1), dict(t=4.6, kind='detent', dir=1),

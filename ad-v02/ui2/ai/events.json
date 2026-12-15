@@ -7,8 +7,9 @@
   720,
   960
  ],
- "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320",
- "notes": "Times in seconds from the clip start. The PEC09 knob has no push: confirm is the UI_OK key (Enter in the ad). Knob turns that the screen uses do not type.",
+ "source": "firmware screen renderer (ui_sim), 3x nearest-neighbour from the panel's 240x320, no fingertips drawn",
+ "coords": "Touch x/y are panel pixels: 240x320, origin top-left (multiply by 3 for the 720x960 frames).",
+ "notes": "Times in seconds from the clip start. tap: finger down at press, up at release (a tap acts on release). drag/swipe: finger goes down at (x, y) at press, travels to (x1, y1) by at_end, lifts at release. Knob turns move the focus; key enter is UI_OK.",
  "events": [
   {
    "t": 1.5,
@@ -16,91 +17,49 @@
    "what": "Claude Code question \"Which database?\" slides up (0.30 s), contents settle by 0.75 s"
   },
   {
-   "t": 4.0,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
+   "t": 6.4,
+   "type": "tap",
+   "x": 120,
+   "y": 236,
+   "press": 6.4,
+   "release": 6.51
   },
   {
-   "t": 4.0,
-   "type": "focus",
-   "what": "SQLite"
-  },
-  {
-   "t": 4.6,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
-  },
-  {
-   "t": 4.6,
-   "type": "focus",
-   "what": "DynamoDB"
-  },
-  {
-   "t": 5.3,
-   "type": "knob",
-   "dir": "ccw",
-   "detents": 1
-  },
-  {
-   "t": 5.3,
-   "type": "focus",
-   "what": "SQLite"
-  },
-  {
-   "t": 6.5,
-   "type": "key",
-   "key": "enter",
-   "keycode": "UI_OK"
-  },
-  {
-   "t": 6.5,
+   "t": 6.4,
    "type": "result_in",
-   "what": "\"Sent\" + SQLite: tint, ripple ring, check pops (0.34 s)"
+   "what": "on release (+0.11 s): \"Sent\" + SQLite: tint, ripple ring, the dachshund with a letter hops in (0.30 s)"
   },
   {
-   "t": 7.75,
+   "t": 7.76,
    "type": "card_out",
    "what": "card slides down (0.20 s) to Home"
   },
   {
    "t": 9.0,
    "type": "card_in",
-   "what": "Codex approval \"Run this command?\" slides up"
+   "what": "Codex approval \"Run this command?\" slides up; Deny | paw | Allow track at the bottom"
   },
   {
-   "t": 11.0,
-   "type": "knob",
-   "dir": "cw",
-   "detents": 1
+   "t": 11.7,
+   "type": "swipe",
+   "x": 120,
+   "y": 280,
+   "x1": 214,
+   "y1": 280,
+   "press": 11.7,
+   "at_end": 12.5,
+   "release": 12.5,
+   "motion": "ease-in-out"
   },
   {
-   "t": 11.0,
-   "type": "focus",
-   "what": "Deny"
-  },
-  {
-   "t": 11.6,
-   "type": "knob",
-   "dir": "ccw",
-   "detents": 1
-  },
-  {
-   "t": 11.6,
-   "type": "focus",
-   "what": "Allow"
-  },
-  {
-   "t": 12.5,
-   "type": "key",
-   "key": "enter",
-   "keycode": "UI_OK"
+   "t": 11.7,
+   "type": "paw",
+   "what": "paw follows the finger right; card leans and tints sage, ALLOW stamp fades in"
   },
   {
    "t": 12.5,
    "type": "result_in",
-   "what": "\"Allowed\": check pops and wags"
+   "what": "\"Allowed\": paw reaches the end, happy dachshund hops in and wags"
   },
   {
    "t": 13.75,
