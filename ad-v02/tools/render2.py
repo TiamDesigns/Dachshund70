@@ -20,7 +20,10 @@ for name in names:
     s = bpy.context.scene
     if DEV == 'gpu':
         p = bpy.context.preferences.addons['cycles'].preferences
-        p.compute_device_type = 'HIP'; p.refresh_devices()
+        p.compute_device_type = 'HIP'
+        try: p.use_hiprt = False   # HIP-RT draws black strips inside the clear switch housings
+        except Exception: pass
+        p.refresh_devices()
         for d in p.devices: d.use = (d.type == 'HIP' and '9070' in d.name)
         s.cycles.device = 'GPU'
     f0, f1 = shots2.setup(name)
