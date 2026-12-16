@@ -86,11 +86,11 @@ def energy(l, t, e):
 def light(name, loc, tgt, size, power, color='#FFF4E6', sx=None):
     return look.area(name, tuple(loc), tuple(tgt), size, power, color, sx=sx)
 
-def cyc(color='#CDBDA6', rough=0.8, r=2.0, h=2.0):
+def cyc(color='#CDBDA6', rough=0.8, r=1.9, h=2.4):
     """seamless studio bowl: a cylinder with a curved floor joint, so no horizon in any direction"""
     for o in list(bpy.data.objects):
         if o.name == 'floor': o.hide_render = True
-    m = scene.mat('cyc_' + color, color, rough=rough, spec=0.3, emit=color, estr=0.06)   # faint self-light evens the far wall
+    m = scene.mat('cyc_' + color, color, rough=rough, spec=0.3, emit=color, estr=0.12)   # faint self-light evens the far wall
     bpy.ops.mesh.primitive_cylinder_add(vertices=160, radius=r, depth=h, location=(0, 0, h / 2 - 0.0012))
     o = bpy.context.active_object; o.name = 'cyc'
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
@@ -101,7 +101,7 @@ def cyc(color='#CDBDA6', rough=0.8, r=2.0, h=2.0):
         v = [o.data.vertices[i].co for i in e.vertices]
         e.select = all(abs(c.z + h / 2) < 1e-4 for c in v) and all(c.length > r * 0.9 for c in v)
     bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.bevel(offset=1.0, segments=24, affect='EDGES')
+    bpy.ops.mesh.bevel(offset=1.1, segments=32, affect='EDGES')
     bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=True)
     bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth()
     o.data.materials.append(m); return o
@@ -240,7 +240,7 @@ def setup(name):
         look.rig_black_void(); screen(0.0)
         sw = light('sweep', KNOB + Vector((-0.25, -0.05, 0.10)), KNOB, 0.04, 2.0, '#FFE6C8', sx=0.3)
         light('kicker', KNOB + Vector((0.05, 0.20, 0.08)), KNOB, 0.15, 2.5, '#FFDDB8')
-        key(sw, F(0.3), location=KNOB + Vector((-0.25, -0.06, 0.10))); key(sw, F(3.8), location=KNOB + Vector((0.25, -0.06, 0.10)))
+        key(sw, F(0.3), location=KNOB + Vector((-0.25, -0.06, 0.10))); key(sw, F(3.8), location=KNOB + Vector((0.12, -0.08, 0.12)))
         sw.constraints.new('TRACK_TO').target = g['wheel']
         co, tgt = cam(lens=85, fstop=5.6)
         path(co, tgt, [(0, KNOB + Vector((0.075, -0.115, 0.045)), KNOB + Vector((-0.004, 0.0, 0.002))),
@@ -322,12 +322,12 @@ def setup(name):
             interp(o, 'SINE', 'EASE_IN_OUT')
     elif name == 'spin':     # knob macro: detent steps on the 8ths, 16ths in the last bar
         look.rig_dark()
-        sw = light('streak', KNOB + Vector((-0.1, -0.06, 0.05)), KNOB, 0.02, 1.5, '#FFE2C4', sx=0.25)
+        sw = light('streak', KNOB + Vector((-0.1, -0.06, 0.05)), KNOB, 0.02, 0.8, '#FFE2C4', sx=0.25)
         key(sw, F(32), location=KNOB + Vector((-0.12, -0.05, 0.06))); key(sw, F(36), location=KNOB + Vector((0.12, -0.05, 0.06)))
         co, tgt = cam(lens=90, fstop=6.3)
         orbit(co, tgt, 32, 36, 30, 75, 0.16, 0.12, 0.05, 0.035, centre=KNOB, step=0.25)
         ts = [B(0.5 * i) for i in range(8)] + [B(4 + 0.25 * i) for i in range(16)]
-        detents(ts, [1] * len(ts))
+        detents(ts, [1] * len(ts)); s.view_settings.exposure = -0.9
     elif name == 'orbit':    # fast low orbit, rainbow running
         look.rig_dark(); leds(40.0, 0.0, 0.0); leds_key(F(36), t=0.0); leds_key(F(40), t=-3.0)
         co, tgt = cam(lens=28, fstop=6.3)
@@ -339,12 +339,12 @@ def setup(name):
         if name == 'ai1': ev(40.0, 'screen_on')
         if name == 'ai1':    # push in on the screen as the first card arrives
             co, tgt = cam(lens=60, fstop=4.5)
-            path(co, tgt, [(40, SCREEN + Vector((-0.10, -0.40, 0.30)), SCREEN + Vector((-0.04, 0.0, 0.0))),
+            path(co, tgt, [(40, SCREEN + Vector((-0.06, -0.27, 0.24)), SCREEN + Vector((-0.02, 0.0, 0.0))),
                            (46, SCREEN + Vector((-0.02, -0.16, 0.17)), SCREEN + Vector((0.0, 0.004, 0.0)))])
         elif name == 'ai2':  # low over the right hand: knob, Enter, screen in one frame
-            co, tgt = cam(lens=50, fstop=4)
-            path(co, tgt, [(46, SCREEN + Vector((0.11, -0.16, 0.07)), SCREEN + Vector((-0.03, 0.02, 0.0))),
-                           (51, SCREEN + Vector((0.09, -0.19, 0.09)), SCREEN + Vector((-0.04, 0.025, 0.0)))])
+            co, tgt = cam(lens=55, fstop=6.3)
+            path(co, tgt, [(46, SCREEN + Vector((0.08, -0.15, 0.15)), SCREEN + Vector((-0.01, 0.008, 0.0))),
+                           (51, SCREEN + Vector((0.06, -0.17, 0.16)), SCREEN + Vector((-0.015, 0.01, 0.0)))])
         else:                # high three-quarter, slow arc across the whole board
             co, tgt = cam(lens=40, fstop=8)
             orbit(co, tgt, 51, 56, 25, 5, 0.42, 0.38, 0.42, 0.40, centre=KB + Vector((0.05, 0, 0)))
