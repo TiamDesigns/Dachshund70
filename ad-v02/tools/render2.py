@@ -24,8 +24,11 @@ for name in names:
         try: p.use_hiprt = False   # HIP-RT draws black strips inside the clear switch housings
         except Exception: pass
         p.refresh_devices()
-        for d in p.devices: d.use = (d.type == 'HIP' and '9070' in d.name)
+        cpu = os.environ.get('AD_CPU', '0').strip() == '1'      # also use the CPU cores alongside the GPU
+        for d in p.devices: d.use = (d.type == 'HIP' and '9070' in d.name) or (cpu and d.type == 'CPU')
         s.cycles.device = 'GPU'
+        try: s.cycles.denoising_use_gpu = True                   # OIDN on the GPU instead of the CPU between frames
+        except Exception: pass
     f0, f1 = shots2.setup(name)
     od = os.path.join(OUT, name); os.makedirs(od, exist_ok=True)
     json.dump(dict(shot=name, t=shots2.SHOTS[name], frames=[f0, f1], events=shots2.EV), open(os.path.join(od, 'events.json'), 'w'), indent=1)
