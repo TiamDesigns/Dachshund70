@@ -43,7 +43,9 @@ static void test_gfx_basics(void)
     KB_CHECK_EQ(band[0], 0);
     KB_CHECK_EQ(band[5 * KB_UI_W + 239], 0xFFFF);
     kb_gfx_text(&g, &kb_font_title, -30, 95, "Clipped text", SIZE_MAX, 0xFFFFFF, 255);
-    kb_gfx_image(&g, &kb_icon_dog_120, 180, 120, 0, 255);
+    kb_gfx_image(&g, &kb_icon_av_claude_40, 180, 120, 0, 255);
+    static const uint32_t pal[16] = {0, 0xFFC27A4Au, 0xFF8E5432u, 0xFFE3B585u, 0xFF2A1A10u};
+    kb_gfx_image_pal(&g, &kb_icon_dog_120, 180, 120, pal, false, 255);
 }
 
 static void test_text_measure_and_wrap(void)
@@ -141,15 +143,8 @@ static void test_approve_by_touch(void)
     run(&now, 500);
     KB_CHECK(ui.card_open);
     KB_CHECK(kb_ui_wants_knob(&ui, now));
-    /* A tap on the track only wiggles the paw. */
-    tap(&now, 200, 280);
-    KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_WAITING);
-    /* A short swipe springs back. */
-    swipe(&now, 120, 150, 0);
-    KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_WAITING);
-    run(&now, 400);
-    /* Swiping right allows. */
-    swipe(&now, 120, 210, 0);
+    /* Routine approvals answer with a direct tap on Allow (176, 282). */
+    tap(&now, 176, 282);
     KB_CHECK_EQ(kb_agent_poll(&agent, 1, &choice), KB_AGENT_STATE_ANSWERED);
     KB_CHECK_EQ(choice, 0);
     KB_CHECK_EQ(ui.result, 1);
@@ -242,8 +237,10 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     run(&now, 600);
     KB_CHECK_EQ(ui.card_sel, 1); /* starts on Deny */
 
-    /* A swipe right that lets go at once does nothing on a risky card. */
-    swipe(&now, 120, 215, 0);
+    /* Left-to-right slide on risky track: releasing early or short drag does nothing. */
+    swipe(&now, 34, 100, 0);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
+    swipe(&now, 34, 208, 0);
     KB_CHECK_EQ(kb_agent_poll(&agent, 20, &choice), KB_AGENT_STATE_WAITING);
     KB_CHECK_EQ(ui.card_sel, 1);
     run(&now, 400);
@@ -262,7 +259,7 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     run(&now, 1800);
     KB_CHECK(!ui.card_open);
 
-    /* Swiping right and holding the paw at the end allows. */
+    /* Sliding right (left-to-right guardrail) and holding at the end allows. */
     KB_CHECK_EQ(kb_agent_begin(&agent, 21, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE,
                                KB_AGENT_FLAG_DANGER, 60, 2, 1),
                 0);
@@ -271,12 +268,27 @@ static void test_risky_needs_a_hold_or_two_presses(void)
     kb_agent_text(&agent, 21, KB_AGENT_FIELD_OPTION0 + 1, 0, (const uint8_t *)"Deny", 4);
     KB_CHECK_EQ(kb_agent_show(&agent, 21, now), 0);
     run(&now, 600);
-    swipe(&now, 120, 215, 500);
+    swipe(&now, 34, 208, 500);
     KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_WAITING);
     run(&now, 600);
-    swipe(&now, 120, 215, 900);
+    swipe(&now, 34, 208, 900);
     KB_CHECK_EQ(kb_agent_poll(&agent, 21, &choice), KB_AGENT_STATE_ANSWERED);
     KB_CHECK_EQ(choice, 0);
+    run(&now, 1800);
+    KB_CHECK(!ui.card_open);
+
+    /* Deny on a risky card is an immediate full-width button above the track. */
+    KB_CHECK_EQ(kb_agent_begin(&agent, 22, KB_AGENT_SRC_CODEX, KB_AGENT_APPROVE,
+                               KB_AGENT_FLAG_DANGER, 60, 2, 1),
+                0);
+    kb_agent_text(&agent, 22, KB_AGENT_FIELD_TITLE, 0, (const uint8_t *)"Delete?", 7);
+    kb_agent_text(&agent, 22, KB_AGENT_FIELD_OPTION0, 0, (const uint8_t *)"Allow", 5);
+    kb_agent_text(&agent, 22, KB_AGENT_FIELD_OPTION0 + 1, 0, (const uint8_t *)"Deny", 4);
+    KB_CHECK_EQ(kb_agent_show(&agent, 22, now), 0);
+    run(&now, 600);
+    tap(&now, 120, 222);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 22, &choice), KB_AGENT_STATE_ANSWERED);
+    KB_CHECK_EQ(choice, 1);
     run(&now, 1800);
     KB_CHECK(!ui.card_open);
 }
@@ -326,7 +338,7 @@ static void test_details_and_later(void)
     run(&now, 600);
     KB_CHECK(ui.card_open);
     KB_CHECK_EQ(ui.card.id, 40);
-    swipe(&now, 120, 214, 0);
+    tap(&now, 176, 282);
     KB_CHECK_EQ(kb_agent_poll(&agent, 40, &choice), KB_AGENT_STATE_ANSWERED);
     run(&now, 1800);
     KB_CHECK_EQ(ui.history[0].outcome, 1);
@@ -341,22 +353,29 @@ static void test_details_and_later(void)
     KB_CHECK_EQ(ui.history[0].outcome, 4);
 }
 
-static void test_swipe_left_denies(void)
+static void test_routine_deny_and_defer_by_touch(void)
 {
     uint32_t now;
     uint8_t choice;
     setup(&now);
-    card(30, KB_AGENT_APPROVE, 3, now, 60); /* Allow, Always allow, Deny */
+    card(30, KB_AGENT_APPROVE, 3, now, 60); /* Allow, Always, Deny */
     run(&now, 600);
-    swipe(&now, 120, 170, 0); /* springs back: the next drag starts in the middle */
-    run(&now, 500);
-    swipe(&now, 120, 30, 0);
+    tap(&now, 64, 282); /* Deny button on bottom-left */
     KB_CHECK_EQ(kb_agent_poll(&agent, 30, &choice), KB_AGENT_STATE_ANSWERED);
     KB_CHECK_EQ(choice, 2);
     KB_CHECK_EQ(ui.result, 2);
     run(&now, 1800);
     KB_CHECK(!ui.card_open);
     KB_CHECK_EQ(ui.history[0].outcome, 2);
+
+    /* Tapping the top-right PC defer button sends the card to the computer. */
+    card(31, KB_AGENT_CHOICE, 2, now, 60);
+    run(&now, 600);
+    tap(&now, 210, 24);
+    KB_CHECK_EQ(kb_agent_poll(&agent, 31, &choice), KB_AGENT_STATE_DISMISSED);
+    KB_CHECK_EQ(ui.result, 3);
+    run(&now, 1800);
+    KB_CHECK(!ui.card_open);
 }
 
 static void test_settings_stepper(void)
@@ -470,10 +489,17 @@ static void test_tabs_settings_and_lights(void)
     run(&now, 400);
     uint8_t effect = ui.set.effect;
     tap(&now, 215, 127);
-    KB_CHECK_EQ(ui.set.effect, (effect + 1) % KB_UI_EFFECT_COUNT);
-    tap(&now, 30 + 36 * 4, 250);
+    uint8_t on_effect = ui.set.effect;
+    KB_CHECK_EQ(on_effect, (effect + 1) % KB_UI_EFFECT_COUNT);
+    tap(&now, 30 + 36 * 4, 240);
     KB_CHECK_EQ(ui.set.hue, 4);
     KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_LIGHTS);
+    /* Master Lights Power toggle switches off (5) and restores previous effect. */
+    tap(&now, 206, 40);
+    KB_CHECK_EQ(ui.set.effect, 5);
+    KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_LIGHTS);
+    tap(&now, 206, 40);
+    KB_CHECK_EQ(ui.set.effect, on_effect);
     run(&now, 300);
 
     /* UI_NEXT switches tabs; the knob takes over after UI_OK. */
@@ -504,12 +530,54 @@ static void test_splash_and_idle(void)
     KB_CHECK_EQ(strcmp(kb_ui_effect_name(3), "Rainbow"), 0);
 }
 
+static void test_dog_customizer(void)
+{
+    uint32_t now;
+    setup(&now);
+    /* Tap Biscuit inside the Home WPM card to open the mascot customizer. */
+    tap(&now, 170, 100);
+    KB_CHECK(ui.dog_open);
+    run(&now, 400);
+
+    tap(&now, 30 + 36 * 2, 157);
+    KB_CHECK_EQ(ui.set.dog_coat, 2);
+    tap(&now, 210, 193);
+    KB_CHECK_EQ(ui.set.dog_pattern, 2);
+    tap(&now, 210, 227);
+    KB_CHECK_EQ(ui.set.dog_neck, 2);
+    tap(&now, 210, 261);
+    KB_CHECK_EQ(ui.set.dog_head, 1);
+    tap(&now, 30 + 36 * 4, 297);
+    KB_CHECK_EQ(ui.set.dog_accent, 4);
+    KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_DOG);
+    KB_CHECK_EQ(strcmp(kb_ui_dog_coat_name(ui.set.dog_coat), "Chocolate"), 0);
+    KB_CHECK_EQ(strcmp(kb_ui_dog_pattern_name(ui.set.dog_pattern), "Dapple"), 0);
+    KB_CHECK_EQ(strcmp(kb_ui_dog_neck_name(ui.set.dog_neck), "Bandana"), 0);
+    KB_CHECK_EQ(strcmp(kb_ui_dog_head_name(ui.set.dog_head), "Glasses"), 0);
+
+    tap(&now, 206, 25); /* Shuffle button */
+    KB_CHECK(kb_ui_take_changes(&ui) & KB_UI_CHANGED_DOG);
+
+    /* Knob + UI_OK/UI_BACK parity inside the customizer. */
+    ui.dog_row = 2;
+    kb_ui_key(&ui, KB_UI_KEY_OK, now);
+    KB_CHECK(ui.editing);
+    uint8_t before_neck = ui.set.dog_neck;
+    kb_ui_knob(&ui, 1, now);
+    KB_CHECK(ui.set.dog_neck != before_neck);
+    kb_ui_key(&ui, KB_UI_KEY_BACK, now);
+    KB_CHECK(!ui.editing);
+
+    tap(&now, 44, 25); /* Back pill */
+    KB_CHECK(!ui.dog_open);
+}
+
 int main(void)
 {
     KB_RUN(test_gfx_basics);
     KB_RUN(test_text_measure_and_wrap);
     KB_RUN(test_approve_by_touch);
-    KB_RUN(test_swipe_left_denies);
+    KB_RUN(test_routine_deny_and_defer_by_touch);
     KB_RUN(test_details_and_later);
     KB_RUN(test_approve_by_knob_and_keys);
     KB_RUN(test_expiry_and_cancel_close_the_card);
@@ -518,5 +586,6 @@ int main(void)
     KB_RUN(test_notifications);
     KB_RUN(test_tabs_settings_and_lights);
     KB_RUN(test_splash_and_idle);
+    KB_RUN(test_dog_customizer);
     return KB_TEST_RESULT();
 }

@@ -91,10 +91,13 @@ static inline void blend(uint16_t *dst, uint32_t rgb, unsigned a)
     int sr = (int)((rgb >> 16) & 0xFFu);
     int sg = (int)((rgb >> 8) & 0xFFu);
     int sb = (int)(rgb & 0xFFu);
-    int r = dr + (((sr - dr) * (int)a) >> 8);
-    int gg = dg + (((sg - dg) * (int)a) >> 8);
-    int b = db + (((sb - db) * (int)a) >> 8);
-    *dst = (uint16_t)(((r & 0xF8) << 8) | ((gg & 0xFC) << 3) | (b >> 3));
+    int r = (dr * (255 - (int)a) + sr * (int)a + 127) / 255;
+    int gg = (dg * (255 - (int)a) + sg * (int)a + 127) / 255;
+    int b = (db * (255 - (int)a) + sb * (int)a + 127) / 255;
+    unsigned r5 = (unsigned)MIN(31, (r + 4) >> 3);
+    unsigned g6 = (unsigned)MIN(63, (gg + 2) >> 2);
+    unsigned b5 = (unsigned)MIN(31, (b + 4) >> 3);
+    *dst = (uint16_t)((r5 << 11) | (g6 << 5) | b5);
 }
 
 /* Clip a rectangle to the clip area; false if nothing is left. */
@@ -264,12 +267,39 @@ void kb_gfx_circle(struct kb_gfx *g, int16_t cx, int16_t cy, int16_t r, uint32_t
 void kb_gfx_shadow(struct kb_gfx *g, int16_t x, int16_t y, int16_t w, int16_t h, int16_t r,
                    int16_t spread, uint32_t rgb, uint8_t alpha)
 {
-    if (spread <= 0) {
+    if (spread <= 0 || w <= 0 || h <= 0 || alpha == 0) {
         return;
     }
-    uint8_t step = (uint8_t)MAX(1, alpha / spread);
-    for (int i = spread; i > 0; i--) {
-        rrect(g, x - i, y - i + spread / 2, w + 2 * i, h + 2 * i, r + i, 0xFu, rgb, step);
+    int sy = y + spread / 2;
+    r = (int16_t)MIN(r, MIN(w, h) / 2);
+    int x0 = x - spread, y0 = sy - spread;
+    int x1 = x + w + spread, y1 = sy + h + spread;
+    if (!clip_rect(g, &x0, &y0, &x1, &y1)) {
+        return;
+    }
+    int ix0 = (x + r) * 16, iy0 = (sy + r) * 16;
+    int ix1 = (x + w - r) * 16, iy1 = (sy + h - r) * 16;
+    int r16 = r * 16, spread16 = spread * 16;
+    for (int yy = y0; yy < y1; yy++) {
+        int py16 = yy * 16 + 8;
+        int dy = py16 < iy0 ? iy0 - py16 : (py16 > iy1 ? py16 - iy1 : 0);
+        uint16_t *p = px(g, x0, yy);
+        for (int xx = x0; xx < x1; xx++, p++) {
+            int px16 = xx * 16 + 8;
+            int dx = px16 < ix0 ? ix0 - px16 : (px16 > ix1 ? px16 - ix1 : 0);
+            int d = (int)kb_gfx_isqrt((uint32_t)(dx * dx + dy * dy)) - r16;
+            if (d >= spread16) {
+                continue;
+            }
+            unsigned a;
+            if (d <= 0) {
+                a = alpha;
+            } else {
+                int rem = spread16 - d;
+                a = (unsigned)((int64_t)alpha * rem * rem / ((int64_t)spread16 * spread16));
+            }
+            blend(p, rgb, a);
+        }
     }
 }
 

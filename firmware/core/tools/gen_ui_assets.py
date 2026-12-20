@@ -62,6 +62,9 @@ PAL_KEYS = {
     10: (0, 128, 64),    # glasses
     11: (255, 128, 0),   # goggles strap
     12: (128, 255, 128), # goggles lens
+    13: (0, 64, 128),    # collar tag / accent trim
+    14: (128, 128, 0),   # reserved accessory highlight
+    15: (128, 0, 64),    # reserved accessory shadow
 }
 
 

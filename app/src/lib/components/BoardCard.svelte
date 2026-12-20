@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BREEDS, type BoardSession } from "../app-state.svelte.ts";
+  import { dogStore } from "../dog-state.svelte.ts";
   import BoneBattery from "./BoneBattery.svelte";
   import ConnectionChip from "./ConnectionChip.svelte";
   import Dachshund from "./Dachshund.svelte";
@@ -8,7 +9,7 @@
 </script>
 
 <button class="card" class:selected aria-current={selected ? "true" : undefined} onclick={onselect}>
-  <span class="avatar"><Dachshund width={58} /></span>
+  <span class="avatar"><Dachshund width={58} style={dogStore.get(session.id)} /></span>
   <span class="body">
     <span class="name">
       {session.displayName}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BREEDS, type BoardSession } from "../app-state.svelte.ts";
+  import { dogStore } from "../dog-state.svelte.ts";
   import BoneBattery from "./BoneBattery.svelte";
   import ConnectionChip from "./ConnectionChip.svelte";
   import Dachshund from "./Dachshund.svelte";
@@ -24,7 +25,7 @@
 
 <header class="header">
   <div class="art">
-    <Dachshund width={150} />
+    <Dachshund width={150} style={dogStore.get(session.id)} />
   </div>
 
   <div class="ident">

@@ -47,8 +47,12 @@ enum kb_ui_theme {
     KB_UI_THEME_DEN = 1,
 };
 
-#define KB_UI_EFFECT_COUNT 6 /* Solid, Breathe, Ember, Rainbow, Ripple, Off */
-#define KB_UI_HUE_COUNT    6
+#define KB_UI_EFFECT_COUNT      6 /* Solid, Breathe, Ember, Rainbow, Ripple, Off */
+#define KB_UI_HUE_COUNT         6
+#define KB_UI_DOG_COAT_COUNT    6 /* Chestnut, Black & Tan, Chocolate, Cream, Red, Silver */
+#define KB_UI_DOG_PATTERN_COUNT 5 /* Solid, Tan Points, Dapple, Piebald, Tuxedo */
+#define KB_UI_DOG_NECK_COUNT    4 /* None, Collar, Bandana, Bowtie */
+#define KB_UI_DOG_HEAD_COUNT    4 /* None, Glasses, Goggles, Crown */
 
 /* Settings rows */
 enum kb_ui_setting {
@@ -59,6 +63,7 @@ enum kb_ui_setting {
     KB_UI_SET_SCREEN,
     KB_UI_SET_THEME,
     KB_UI_SET_AGENT,
+    KB_UI_SET_DOG,
     KB_UI_SET_COUNT
 };
 
@@ -89,6 +94,11 @@ struct kb_ui_settings {
     uint8_t brightness;       /* lights, 0-100 */
     uint8_t speed;            /* lights, 0-100 */
     uint8_t hue;              /* lights, 0 to KB_UI_HUE_COUNT - 1 */
+    uint8_t dog_coat;         /* 0 to KB_UI_DOG_COAT_COUNT - 1 */
+    uint8_t dog_pattern;      /* 0 to KB_UI_DOG_PATTERN_COUNT - 1 */
+    uint8_t dog_neck;         /* 0 to KB_UI_DOG_NECK_COUNT - 1 */
+    uint8_t dog_head;         /* 0 to KB_UI_DOG_HEAD_COUNT - 1 */
+    uint8_t dog_accent;       /* 0 to KB_UI_HUE_COUNT - 1 */
 };
 
 /* kb_ui_take_changes() bits */
@@ -96,6 +106,7 @@ struct kb_ui_settings {
 #define KB_UI_CHANGED_LIGHTS   0x02u
 #define KB_UI_CHANGED_SCREEN   0x04u /* backlight or theme */
 #define KB_UI_CHANGED_AGENT    0x08u /* AI cards switched on or off */
+#define KB_UI_CHANGED_DOG      0x10u /* mascot colour, pattern or accessories */
 
 #define KB_UI_HISTORY 6
 
@@ -119,6 +130,7 @@ struct kb_ui {
     struct kb_agent *agent;
     struct kb_ui_status status;
     struct kb_ui_settings set;
+    uint8_t prev_effect; /* remembered non-Off effect for Lights power toggle */
     uint32_t changes;
     uint32_t now;
     bool dirty;
@@ -197,7 +209,11 @@ struct kb_ui {
     int16_t touch_scroll0; /* the list's scroll when the finger went down */
     bool scrolling;        /* this touch scrolls a list */
 
-    /* Home: the running dog. */
+    /* Home & Mascot customizer */
+    bool dog_open;
+    uint8_t dog_row;
+    uint8_t dog_row_prev;
+    struct kb_ui_anim dog_anim;
     uint32_t last_tick;
     uint32_t dog_pos;     /* 1/1024 px */
     uint32_t dog_idle_at; /* when typing stopped */
@@ -229,8 +245,12 @@ int16_t kb_ui_settings_row_y(const struct kb_ui *ui, uint8_t row);
 /* Theme colours, for the firmware's own drawing (0xRRGGBB). */
 uint32_t kb_ui_background(const struct kb_ui *ui);
 
-/* Exposed for tests: the effect names and setting value text. */
+/* Exposed for tests: the effect, mascot and setting value text. */
 const char *kb_ui_effect_name(uint8_t effect);
+const char *kb_ui_dog_coat_name(uint8_t coat);
+const char *kb_ui_dog_pattern_name(uint8_t pattern);
+const char *kb_ui_dog_neck_name(uint8_t neck);
+const char *kb_ui_dog_head_name(uint8_t head);
 void kb_ui_setting_text(const struct kb_ui *ui, uint8_t row, char *buf, size_t size);
 
 #endif /* KB_UI_H_INCLUDED */

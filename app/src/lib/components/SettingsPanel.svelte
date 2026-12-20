@@ -12,6 +12,7 @@
   const DEFAULT_VIEW: BoardSettings = { ...DEFAULT_SETTINGS };
 
   import type { BoardSession } from "../app-state.svelte.ts";
+  import DogCustomizer from "./DogCustomizer.svelte";
   import InfoTip from "./InfoTip.svelte";
   import PresetPicker from "./PresetPicker.svelte";
 
@@ -108,6 +109,8 @@
 </script>
 
 <div class="settings">
+  <DogCustomizer boardId={session.id} />
+
   {#if session.settings}
   <PresetPicker {session} />
 
