@@ -65,10 +65,10 @@ switch footprints and wire them to the same diode.
 |---|---|---|
 | Encoder A | P0.11 | Encoder port J5 pin 2. To GND through the encoder module; internal pull-up. |
 | Encoder B | P0.12 | J5 pin 4. Same as A. The push switch is in the matrix at (0, 14), through J5 pins 1 (COL14) and 5 (ENC_SW) and diode D114. |
-| LED data | P0.06 | SK6812MINI-E chain of 6, in this order: LED 0 layer, LEDs 1–4 battery gauge (25/50/75/100%), LED 5 under Caps Lock. LEDs 0–4 sit in a row above the Right arrow. Driven by SPI MOSI. |
+| LED data | P0.06 | SK6812MINI-E chain of 6, in this order: LED 0 under Caps Lock (on the mainboard), then on the screen board LED 1 layer and LEDs 2–5 battery gauge (25/50/75/100%), which sit in a row above the Right arrow. The data leaves the mainboard on J4 from the Caps Lock LED's DOUT, so a board without the screen board (the Lite) keeps Caps Lock. Driven by SPI MOSI. |
 | LED power enable | P0.08 | Active-high EN of the TPS22917 load switch feeding the LEDs, with a 100 kΩ pull-down so the LEDs stay off through reset and sleep. |
-| Display CLK / DIN | P0.19 / P0.21 | J4 pins 4 and 3. SPI SCK/MOSI for e-paper, or SCL/SDA for an I2C OLED (the display module supplies the pull-ups). |
-| Display CS / DC / RST / BUSY | P0.20 / P0.23 / P0.22 / P0.24 | J4 pins 5–8, for e-paper. The Sharp memory LCD uses them as SCS, EXTCOMIN, DISP and its boost enable (`hardware/Dachshund70-Screen/`). An I2C OLED leaves them unused. J4 pins 1 and 2 are +3V3 and GND. |
+| Display CLK / DIN | P0.19 / P0.21 | The Sharp LS027B7DH01's SCLK and SI, on J4 pins 6 and 7: the 12-pin FFC socket (on the back since rev 1.4) to the screen board. |
+| Display CS / DC / RST / BUSY | P0.20 / P0.23 / P0.22 / P0.24 | SCS (J4 pin 8, active high), EXTCOMIN (pin 9), DISP (pin 10), and the enable of the screen board's 5 V boost (pin 11, 100 kΩ pull-up there, so the 5 V is on unless the firmware drives it low). J4 pins 1–2 are LED_VDD, 3 and 5 GND, 4 the LED data, 12 3V3. The signal names are the old e-paper header's, kept so the firmware's `display_header` and overlays need no change. |
 | Charger status | P0.15 | MCP73831 STAT through a BAT54WS Schottky (cathode at STAT), so it behaves as open-drain: low while charging. Needs the internal pull-up. |
 | Reset | P0.18 | nRESET: reset button to GND and SWD header. Double-tap enters the UF2 bootloader (so does holding Esc at reset). |
 | USB | D+, D−, VBUS | Dedicated module pads. |
@@ -88,7 +88,7 @@ switch footprints and wire them to the same diode.
 - **No pin for battery sensing.** The battery feeds VDDH and the SAADC measures
   VDDH/5 internally, so there is no divider leaking current.
 - **Spare full-speed pins** for later: P0.07, P0.13, P0.14, P0.16, P0.17,
-  P0.25–P0.27, P1.00, P1.08, P1.09. P0.19–P0.24 go to the display port J4 (an FFC socket for the screen board).
+  P0.25–P0.27, P1.00, P1.08, P1.09. P0.19–P0.24 go to the Sharp panel's socket J4 and its boost.
 
 ## Hardware requirements these pins assume
 
@@ -103,8 +103,8 @@ switch footprints and wire them to the same diode.
   about 4.7 V on USB. Their input-high threshold (0.7 × VDD) is then about
   3.3 V, so the data line goes through an SN74LV1T34 buffer powered from
   LED_VDD. Its TTL-level input reads 3.3 V logic at any LED voltage.
-- **Encoder:** Bourns PEC12R-2220F-S0024 (shaft parallel to the board, 24
-  detents, push switch, 20 mm shaft), with a wide roller so it turns like a
+- **Encoder:** Bourns PEC12R-2230F-S0024 (shaft parallel to the board, 24
+  detents, push switch, 30 mm shaft), with a wide roller so it turns like a
   mouse wheel. Since mainboard Rev 1.1 it sits on its own small board,
   `hardware/Dachshund70-Encoder/`, cabled to the mainboard's port J5 (JST
   SH 1.0 mm, 5 pins, on the back to the right of the corner notch, pad row at

@@ -1,0 +1,44 @@
+{
+  "_comment": "FR4 art plate gasket branches, from the plate FEA of 2026-12-07 (round 3: tuned spots, arms <= 20 mm, no relief slots; README 'Flex and gaskets').",
+  "accent_gap": 0.25,
+  "copper_edge_clearance": 0.25,
+  "back_x": [
+    49.0,
+    170.75,
+    275.25
+  ],
+  "back_arms": [
+    [
+      11,
+      20
+    ],
+    [
+      20,
+      20
+    ],
+    [
+      20,
+      12
+    ]
+  ],
+  "front_x": [
+    49.0,
+    178.25,
+    302.25
+  ],
+  "front_arms": [
+    [
+      11,
+      20
+    ],
+    [
+      20,
+      20
+    ],
+    [
+      16,
+      11
+    ]
+  ],
+  "slots": []
+}

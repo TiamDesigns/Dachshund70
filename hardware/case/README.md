@@ -1,5 +1,7 @@
 # Dachshund70 case (rev 2)
 
+> **Rev 3 (2026-11-16, Fusion v70 to v82, in progress):** the brass weight is gone; a 1.2 mm floor with room for 3 mm of foam; plate, PCB and caps 2.0 mm lower in all (the plate 1.0 in its case, then the whole stack 0.4 and 0.6) with a 7.0 mm 703450 cell; retainers, alignment walls and ledges for the encoder and screen are part of the bottom shell; gasket branches on both plate ends; two top shells (A sloped, B flat sides with a G80 thumb slope); heat-set inserts (`drawings/`), 8 hidden M3x10 countersunk case screws, and a split PETG prototype for a 256 mm bed (`print-proto/`). The STEP/DXF files and most of the text below still describe rev 2 until the case is re-exported; see PROGRESS.md.
+
 A gasket-mount aluminium case at 4°, with a brass weight in the bottom, an accent ring at the seam, a
 2.13" e-paper screen and five status LEDs beside the knob, and a rotary knob on the right end. **The case is
 designed in Fusion 360, and the Fusion model is the source of truth**, not the STEP files. The native
@@ -81,7 +83,7 @@ KiCad y = 99.55 − local y.
   flat and hollow under the screen and knob.
 - Battery bay: x 122.7 to 160, y 2.0 to 61.3 (its back wall ends at the cavity wall, so there's no lip), floor at Z 1.0,
   R3 corners and the cavity's own R5.75 at the back right, for an EEMB LP803450 (52.0 × 34.5 × 8.3 plus a 4.5
-  protection board) laid flat, its long side front to back, at x 123.6 to 158.1, y 2.92 to 59.42 (0.9 of play at the
+  protection board; rev 3 uses a 7.0 mm 703450 on a 1.2 floor, see "Rev 3" below) laid flat, its long side front to back, at x 123.6 to 158.1, y 2.92 to 59.42 (0.9 of play at the
   sides for the R3 corners: foam-tape it). The floor stays at 1.0. J1 (the JST-SH on the mainboard's underside) is
   now on the front sidebar at KiCad (333.5, 118.5), 17.6 from the cell; J5 at (329.8, 49.54) is 2.0 over it.
 - Weight: brass, face 185.0 × 76.1 (R4 corners, y −40.4 to 35.7: from the number row's top edge to the Shift row's
@@ -134,9 +136,11 @@ KiCad y = 99.55 − local y.
   screws go in before the ring and the top block.
 - Feet: two rubber rails near the front and back edges, in 1.0 mm pockets: 300 × 5.8 × 2.0 at the front, 269.4 × 5.8 × 2.0
   at the back (it stops at x 119.4, its pocket 3.0 short of the battery bay).
-- LEDs and light guide: the LEDs (D3 to D7, reverse-mount SK6812MINI-E) are an even 5.5 pitch centred on the screen:
-  KiCad x 311.75, 317.25, 322.75, 328.25 and 333.75, y 130.5 (world x 133.5, 139.0, 144.5, 150.0 and 155.5, local y
-  −30.95). The roof's five Ø3 light holes are on the same axes, square to the plate, so each hole is straight over its
+- LEDs and light guide (from rev 1.3 the five LEDs are D1 to D5 on the screen board, at x 314.56 + 7.5 i, y 130.5;
+  the text below describes rev 1.2): the LEDs (D3 to D7, reverse-mount SK6812MINI-E) span the Sharp screen's window at an even
+  8.525 pitch: KiCad x 312.51, 321.035, 329.56, 338.085 and 346.61, y 130.5 (world x 134.26, 142.785, 151.31,
+  159.835 and 168.36). D6 and D7 sit on a small tab of the mainboard (to x 349.3) under the widened sidebar, and the
+  plate has an edge notch for D6 instead of a window. The roof's five Ø3 light holes are on the same axes, square to the plate, so each hole is straight over its
   LED. The guide is opaque black resin, its block 30.6 × 6.05 × 5.0 in the roof pocket and five 3.7 square spigots in
   the plate's 4 × 4 windows (0.15 clear, down to the PCB's top). Each channel is one straight Ø2.1 bore from its LED to
   its hole, so the walls are 0.8 at the spigots and 1.9 or more in the block; its pocket has R1.0 corners and the guide
@@ -210,6 +214,13 @@ LED windows, and the radio's range through the aluminium over the antenna.
 
 ## Display
 
+> From mainboard rev 1.3 (2026-11-17) the Sharp LS027B7DH01 sits on the screen board again
+> (`hardware/Dachshund70-Screen/` rev 3.0, KiCad x 309-349, y 88-135, parts on its back), which also carries the
+> five layer and battery LEDs at the places below (x 314.56 + 7.5 i, y 130.5). A 12-way same-side FFC loops from the
+> mainboard's J4 (top side, right edge, mouth +x, y 109.25-114.75) past the mainboard's edge (x 326) into the screen
+> board's J2 (back, 6 mm further right). The panel's tail folds under the glass's left edge into J1 (314.6, 110.6).
+> The rest of this section still describes the earlier e-paper setup.
+
 A bare 2.13" e-paper panel (GoodDisplay GDEY0213B74, SSD1680, 250 × 122, black on white) standing on end
 beside the knob: 29.2 × 59.2 mm, with a 23.7 × 48.6 mm picture. In portrait that's 120 × 248 pixels, 12 × 15
 cells of text with the 10 × 16 font. Build the firmware with
@@ -229,8 +240,9 @@ cells of text with the 10 × 16 font. Build the firmware with
 - Refresh: e-paper keeps its picture with no power, and a refresh takes about a second, so the firmware redraws
   at most every 3 s (`CONFIG_KB_SCREEN_EPD_MIN_INTERVAL_MS`). That suits the layer, lock, battery and
   connection status it shows.
-- The screen board stays clear of the radio module's antenna (KiCad x > 333, y 67–79 mm); only the panel's
-  glass reaches over the antenna's left end.
+- Antenna: on mainboard rev 1.3 the radio module's antenna is at the right edge, KiCad y about 124–137, and the
+  screen board (x 309–349, y 88–135) sits over it. That is an open issue (`SCHEDULED_TASKS.md`): either the module
+  moves or the screen board's copper over the antenna is cleared and the range is tested.
 - Sizes are nominal: measure your parts and correct the screen pocket in the Fusion model (`build_case2.py`)
   before machining. If the text comes out upside down, set `rotation = <270>` in the overlay.
 - Other screens: Pimoroni's 1.12" 128 × 128 SH1107 OLED (overlay `oled-sh1107-128x128`, 8 text rows) fits the

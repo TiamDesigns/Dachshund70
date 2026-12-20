@@ -1,0 +1,6 @@
+{"_note": "Hand-placed power copper the router keeps: VBUS_IN from both receptacle VBUS pads to the fuse (right pad through the back), fused VBUS to cable pins 1-2. [x1,y1,x2,y2,width,layer(0 F,1 B),net]",
+ "tracks": [[106.55, 107.0, 106.55, 108.5, 0.6, 0, "VBUS_IN"], [106.55, 108.5, 103.4, 108.5, 0.6, 0, "VBUS_IN"],
+            [111.45, 107.0, 111.45, 108.5, 0.6, 0, "VBUS_IN"], [111.45, 108.5, 104.6, 108.5, 0.6, 1, "VBUS_IN"],
+            [103.4, 111.3, 103.4, 112.2, 0.6, 0, "VBUS"], [103.4, 112.2, 106.5, 112.2, 0.6, 0, "VBUS"],
+            [105.5, 112.2, 105.5, 113.675, 0.6, 0, "VBUS"], [106.5, 112.2, 106.5, 113.675, 0.6, 0, "VBUS"]],
+ "vias": [[111.45, 108.5, "VBUS_IN"], [104.6, 108.5, "VBUS_IN"]]}

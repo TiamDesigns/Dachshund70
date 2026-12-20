@@ -10,14 +10,16 @@ The output overwrites Dachshund70-Plate.kicad_pcb; edit the parameters below,
 not the generated board.
 """
 
+import json
 import math
 import os
 
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAINBOARD = os.path.join(HERE, "..", "Dachshund70", "Dachshund70.kicad_pcb")
-OUT = os.path.join(HERE, "Dachshund70-Plate.kicad_pcb")
+# PLATE_MAINBOARD / PLATE_OUT / PLATE_LED_REFS build the same plate for another mainboard (the wired one).
+MAINBOARD = os.environ.get("PLATE_MAINBOARD", os.path.join(HERE, "..", "Dachshund70", "Dachshund70.kicad_pcb"))
+OUT = os.environ.get("PLATE_OUT", os.path.join(HERE, "Dachshund70-Plate.kicad_pcb"))
 
 # Plate stock. MX switches clip into 1.5 mm plates; 1.6 mm FR4 is the usual
 # substitute and the top end of what the gasket socks take (1.2-1.6 mm).
@@ -77,8 +79,18 @@ SOCK_WIDTH = 5.0
 # edge ends at the encoder notch (x = +127.75 here) and the USB-C sits at x = 0,
 # so the three nubs are spread evenly over the edge that is left (the centre
 # one 15 mm left of the connector) instead.
-FRONT_NUBS = (-106.17, 0.0, 106.17)
-BACK_NUBS = (-107.7, -15.0, 77.7)
+FRONT_NUBS = (-114.0, 0.0, 124.0)   # rev 3: outer nubs pushed toward the corners (left: up to the front-left case screw)
+BACK_NUBS = (-114.0, -15.0, 92.0)   # back right: up to the encoder notch; centre stays clear of the USB-C
+# Case rev 3 (Tiam, 2026-11-16: the plate flexed at the ends): one more branched nub
+# on the left edge, centred on it, the same T as the others. The right edge only has
+# plate in front of the sidebar notch (about 18 mm, beside the right arrow), so it
+# gets a one-sided nub instead: a RIGHT_NECK-wide neck by the front corner and one
+# RIGHT_ARM-long arm running back along the edge to a single prong and sock.
+LEFT_NUBS = ()              # rev 3 (Tiam, 2026-11-16): end nubs dropped again; the outer nubs moved out instead
+RIGHT_NUB = False
+RIGHT_NECK = 5.0
+RIGHT_NECK_FROM_FRONT = 1.0  # from the front edge's corner arc to the neck
+RIGHT_ARM = 3.0              # from the neck's side face to the arm's free end (the prong starts there)
 # A prong continues its arm past the arm's end, along the plate edge, centred on the arm's width.
 PRONG_START = NECK_WIDTH / 2 + ARM_LENGTH      # from the nub centre: the arm's end, where the prong and the sock start
 # Distance from the plate edge to the arms' outer face, where the prongs start.
@@ -88,8 +100,27 @@ ARM_OUTER = SLOT + ARM_WIDTH
 # Ø3.6 boss round each of the module's holes (mainboard mm) that reaches 0.575 mm
 # past the notch's left edge, so each relief is Ø3.9 on the hole (0.15 mm clear),
 # open to the edge where the circle would leave a sliver.
-POST_RELIEFS = ((306.625, 41.24), (306.625, 57.84))
+POST_RELIEFS = ((309.66, 41.24), (309.66, 57.84))   # case rev 3 v22: module screws moved with the knob (M x 131.41)
 POST_RELIEF_D = 3.9
+
+# The plate's own outside corners. Case rev 3: R1.5, concentric with the case lip's R1.0
+# inner corner (the lip overlaps the plate edge 0.53 mm), so no gap shows at the corners
+# from above (Tiam, 2026-11-19: R5.5 showed a gap; the top shell's corners were cut back
+# to clear R1.5 instead). The mainboard keeps its R5 corners.
+PLATE_CORNER_RADIUS = 1.5
+
+# PLATE_BRANCHES names a JSON file that overrides the gasket branches and adds flex-cut slots (the FR4 art
+# plate's simulated layout, hardware/Dachshund70-Wired-Plate-FR4/branches.json):
+#   "back_x" / "front_x": nub centres (mainboard mm) on the top / bottom edge, replacing BACK_NUBS / FRONT_NUBS;
+#   "back_arms" / "front_arms": [left, right] arm length (neck side face to the prong) for each nub;
+#   "slots": [x0, y, x1] centrelines of SLOT_WIDTH-wide slots with round ends (flex cuts).
+BRANCHES = json.load(open(os.environ["PLATE_BRANCHES"])) if os.environ.get("PLATE_BRANCHES") else None
+SLOT_WIDTH = 1.0
+if BRANCHES:
+    # The FR4 art plate brings its gold rings closer to the cutouts (Tiam: no visible gap); JLC's minimum is 0.2.
+    ACCENT_GAP = BRANCHES.get("accent_gap", ACCENT_GAP)
+    COPPER_EDGE_CLEARANCE = BRANCHES.get("copper_edge_clearance", COPPER_EDGE_CLEARANCE)
+SLOT_MIN_WEB = 2.0   # slot to plate edge
 
 # Every inside corner of the outline gets at least this radius (tab roots).
 OUTLINE_INSIDE_RADIUS = 0.5
@@ -105,25 +136,29 @@ OUTLINE_OUTSIDE_RADIUS = 0.7
 # Delete cutout (1.45 mm at the two post reliefs) and leaves the whole shaft and
 # a wheel on it clear; the module's own board, below the plate, runs under the web.
 ENCODER_BOX = (308.105, 41.33, 328.595, 55.7)
-NOTCH_LEFT = 305.25
+NOTCH_LEFT = 306.725       # case rev 3 v22 (Tiam, 2026-12-01): 0.5 past the bezel's column edge (M x 127.975), so no gap shows from above
 NOTCH_BELOW_COURTYARD = 1.3
 NOTCH_RADIUS = 2.0
-# The notch runs further forward (down to y = NOTCH_EXT_BOTTOM) from NOTCH_LEFT to
-# NOTCH_EXT_RIGHT: room for the case's encoder cover (its walls reach the PCB) and
-# the boss its front M2 screw goes into, which hangs from the top block through the
-# plate. Round 5 (2026-11-10): the plate floats on its socks and moves +-1 mm, so
-# the forward part now runs on to the right-hand edge (the knob's underside is clear
-# of it) and forward to y 104.5. That keeps the cover's front ear, its screw and
-# the boss 1.5 mm or more from the plate in plan, and leaves no plate under the
-# screen board, whose parts face down toward the plate and would be hit when the
-# plate floats up; the screen board's FFC loops through here to the mainboard's
-# J4 (at y 90-100). The sidebar keeps its plate from y 104.5 on (the LED windows).
-NOTCH_EXT_RIGHT = 347.5     # past the plate's right-hand edge (x 337.5)
-NOTCH_EXT_BOTTOM = 104.5
+# The notch runs on forward, from NOTCH_LEFT to the right-hand edge, down to
+# SIDEBAR_WEB above the right arrow's cutout: the whole sidebar beside the screen
+# and the indicator LEDs has no plate (Tiam, 2026-11-12: that piece had no job
+# once the LEDs moved past the plate's edge). That keeps the encoder cover's front
+# ear, its screw and boss clear of the floating plate, and leaves room for the
+# Sharp panel's tail, which loops down through here into the mainboard's J4
+# (KiCad x 312-316, y 106-115) beside the panel's 5 V boost.
+SIDEBAR_WEB = 2.0           # plate left above the right arrow's switch cutout
+# Case rev 3 v22: the plate's edges follow the bezel openings with a 0.5 mm overlap, no more: the sidebar
+# notch's bottom edge sits 0.5 under the lane above the right arrow (bezel edge M y -39.97), and in the
+# bottom row the plate stops 0.5 past the right arrow's opening (M x 147.025). None = old rule.
+SIDEBAR_BOTTOM = 139.02
+BOTTOM_ROW_RIGHT = 325.775
 
 # Light windows over the reverse-mount indicator LEDs.
-LED_REFS = ("D2", "D3", "D4", "D5", "D6", "D7")
+# From mainboard rev 1.3 the other five (layer, battery) are on the screen board, over the sidebar notch.
+LED_REFS = tuple(r for r in os.environ.get("PLATE_LED_REFS", "D2").split(",") if r)
 LED_WINDOW = 4.0
+# The mainboard outline's right edge (KiCad mm), not counting its LED tab.
+MAIN_RIGHT_EDGE = 337.5
 
 MAX_ERROR = pcbnew.FromMM(0.002)
 ROUND = pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS
@@ -177,6 +212,9 @@ def read_mainboard():
     board = pcbnew.LoadBoard(MAINBOARD)
 
     x0, y0, x1, y1 = bbox_mm(board.GetBoardEdgesBoundingBox())
+    # The plate's right edge is fixed by the case, not by the mainboard: rev 1.2 ran the board on
+    # to x 349.3, and rev 1.3 stops it at x 326 (the keys' edge plus the electronics column).
+    x1 = MAIN_RIGHT_EDGE + 0.025
     # Only the arcs in the outline's four corners count: the mainboard also has
     # an inner cut-out (the encoder cable slot) whose ends are arcs of their own.
     def in_corner(d):
@@ -184,8 +222,10 @@ def read_mainboard():
         return min(abs(cx - x0), abs(cx - x1)) < 8 and min(abs(cy - y0), abs(cy - y1)) < 8
     radii = {round(pcbnew.ToMM(d.GetRadius()), 3) for d in board.GetDrawings()
              if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_ARC and in_corner(d)}
-    if len(radii) != 1:
-        raise SystemExit(f"expected one corner radius on the mainboard outline, got {radii}")
+    if not radii:
+        raise SystemExit("no corner arcs found on the mainboard outline")
+    # rev 1.2 mixes R5 and R6 corners; only the largest is reported
+    radii = {max(radii)}
     # The bounding box includes the line width; the outline itself is 0.025 mm in.
     edge = (round(x0 + 0.025, 3), round(y0 + 0.025, 3), round(x1 - 0.025, 3), round(y1 - 0.025, 3))
 
@@ -253,16 +293,26 @@ def build(mb):
     round_outside_corners(key_holes, CUTOUT_RADIUS)
 
     holes = [key_holes]
+    slots = []
+    for sx0, sy, sx1 in (BRANCHES or {}).get("slots", []):
+        slot = rect(sx0, sy - 0.001, sx1, sy + 0.001)
+        slot.Inflate(mm(SLOT_WIDTH / 2), ROUND, MAX_ERROR)
+        holes.append(slot)
+        slots.append(((sx0, sy, sx1), slot))
 
     def in_switch_cutout(x, y):
         return any(abs(x - sx) < half and abs(y - sy) < half for _, sx, sy in mb["switches"])
 
     w = LED_WINDOW / 2
-    led_windows = []
+    led_windows, led_notches = [], []
     for ref, x, y in mb["leds"]:
         if in_switch_cutout(x, y):
             continue  # under a key: the switch cutout already lets the light through
-        holes.append(rect(x - w, y - w, x + w, y + w))
+        if x + w > x1 - 1.0:
+            # at or past the plate's right edge: a notch in the edge instead of a window
+            led_notches.append(rect(x - w, y - w, x1 + 10, y + w))
+        else:
+            holes.append(rect(x - w, y - w, x + w, y + w))
         led_windows.append(ref)
 
     # Overlapping layouts (the split and 6.25u spacebars) merge into one hole.
@@ -270,39 +320,78 @@ def build(mb):
     round_outside_corners(holes, CUTOUT_RADIUS)
 
     # --- outline -----------------------------------------------------------
-    outline = rounded_rect(x0, y0, x1, y1, mb["corner_radius"])
+    outline = rounded_rect(x0, y0, x1, y1, PLATE_CORNER_RADIUS)
 
     cx = (x0 + x1) / 2
     # Nubs: the top edge is y0 (the keyboard's back), the bottom edge y1 (its front).
-    top_nubs = [cx + f for f in BACK_NUBS]
-    bottom_nubs = [cx + f for f in FRONT_NUBS]
-    top_prongs = [n + s * (PRONG_START + TAB_LENGTH / 2) for n in top_nubs for s in (-1, 1)]       # prong centres
-    bottom_prongs = [n + s * (PRONG_START + TAB_LENGTH / 2) for n in bottom_nubs for s in (-1, 1)]
+    top_nubs = BRANCHES["back_x"] if BRANCHES else [cx + f for f in BACK_NUBS]
+    bottom_nubs = BRANCHES["front_x"] if BRANCHES else [cx + f for f in FRONT_NUBS]
+    top_arms = BRANCHES["back_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(top_nubs)
+    bottom_arms = BRANCHES["front_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(bottom_nubs)
+
+    def prong_start(arms, i, s):   # nub centre to the arm's end, where the prong and the sock start
+        return NECK_WIDTH / 2 + arms[i][0 if s < 0 else 1]
+
+    top_prongs = [n + s * (prong_start(top_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(top_nubs) for s in (-1, 1)]
+    bottom_prongs = [n + s * (prong_start(bottom_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(bottom_nubs)
+                     for s in (-1, 1)]
     reach = PRONG_START
     arm_mid = SLOT + ARM_WIDTH / 2                  # the arm's (and the prong's) centre line, past the plate edge
     tabs = []
     # Overlaps of 0.5-1 mm between the pieces keep the union free of seams.
-    for n in top_nubs:
+    for i, n in enumerate(top_nubs):
         tabs.append(rect(n - NECK_WIDTH / 2, y0 - ARM_OUTER, n + NECK_WIDTH / 2, y0 + 1))              # neck
-        tabs.append(rect(n - reach, y0 - ARM_OUTER, n + reach, y0 - SLOT))                              # both arms
-    for n in bottom_nubs:
+        tabs.append(rect(n - prong_start(top_arms, i, -1), y0 - ARM_OUTER, n + prong_start(top_arms, i, 1), y0 - SLOT))  # arms
+    for i, n in enumerate(bottom_nubs):
         tabs.append(rect(n - NECK_WIDTH / 2, y1 - 1, n + NECK_WIDTH / 2, y1 + ARM_OUTER))
-        tabs.append(rect(n - reach, y1 + SLOT, n + reach, y1 + ARM_OUTER))
+        tabs.append(rect(n - prong_start(bottom_arms, i, -1), y1 + SLOT, n + prong_start(bottom_arms, i, 1), y1 + ARM_OUTER))
     for tx in top_prongs:
         tabs.append(rect(tx - TAB_LENGTH / 2 - 0.5, y0 - arm_mid - TAB_WIDTH / 2, tx + TAB_LENGTH / 2 + 0.5, y0 - arm_mid + TAB_WIDTH / 2))
     for tx in bottom_prongs:
         tabs.append(rect(tx - TAB_LENGTH / 2 - 0.5, y1 + arm_mid - TAB_WIDTH / 2, tx + TAB_LENGTH / 2 + 0.5, y1 + arm_mid + TAB_WIDTH / 2))
+    # Left edge (x0): the same T, turned to run along y.
+    cy = (y0 + y1) / 2
+    left_nubs = [cy + f for f in LEFT_NUBS]
+    left_prongs = [n + s * (PRONG_START + TAB_LENGTH / 2) for n in left_nubs for s in (-1, 1)]
+    for n in left_nubs:
+        tabs.append(rect(x0 - ARM_OUTER, n - NECK_WIDTH / 2, x0 + 1, n + NECK_WIDTH / 2))
+        tabs.append(rect(x0 - ARM_OUTER, n - reach, x0 - SLOT, n + reach))
+    for ty in left_prongs:
+        tabs.append(rect(x0 - arm_mid - TAB_WIDTH / 2, ty - TAB_LENGTH / 2 - 0.5, x0 - arm_mid + TAB_WIDTH / 2, ty + TAB_LENGTH / 2 + 0.5))
+    # Right edge (x1), in front of the sidebar notch: neck by the front corner, one arm back to one prong.
+    neck_front = y1 - PLATE_CORNER_RADIUS - RIGHT_NECK_FROM_FRONT
+    neck_back = neck_front - RIGHT_NECK
+    arm_end = neck_back - RIGHT_ARM
+    right_prong = arm_end - TAB_LENGTH / 2
+    if RIGHT_NUB:
+        tabs.append(rect(x1 - 1, neck_back, x1 + ARM_OUTER, neck_front))
+        tabs.append(rect(x1 + SLOT, arm_end, x1 + ARM_OUTER, neck_front))
+        tabs.append(rect(x1 + arm_mid - TAB_WIDTH / 2, right_prong - TAB_LENGTH / 2, x1 + arm_mid + TAB_WIDTH / 2, arm_end + 0.5))
     outline = union([outline] + tabs)
 
     ex0, ey0, ex1, ey1 = mb["encoder"]
     notch_bottom = round(ey1 + NOTCH_BELOW_COURTYARD, 2)
     if not NOTCH_LEFT < ex0:
         raise SystemExit("encoder courtyard is left of the notch")
+    # The right arrow is the rightmost switch; the sidebar notch stops SIDEBAR_WEB above it.
+    _, ax, ay = max(mb["switches"], key=lambda s: s[1])
+    if ax - half < NOTCH_LEFT:
+        raise SystemExit("the right arrow's cutout starts left of the notch")
+    sidebar_bottom = round(ay - half - SIDEBAR_WEB, 2) if SIDEBAR_BOTTOM is None else SIDEBAR_BOTTOM
+    if sidebar_bottom > ay - half - 1.0:
+        raise SystemExit("the sidebar notch comes too close to the right arrow's cutout")
     # Oversize the notch past the outline so only its inside corner is real.
     notch = union([rect(NOTCH_LEFT, y0 - 10, x1 + 10, notch_bottom),
-                   rect(NOTCH_LEFT, y0 - 10, NOTCH_EXT_RIGHT, NOTCH_EXT_BOTTOM)])
+                   rect(NOTCH_LEFT, y0 - 10, x1 + 10, sidebar_bottom)])
     round_outside_corners(notch, NOTCH_RADIUS)
     outline.BooleanSubtract(notch)
+    if BOTTOM_ROW_RIGHT is not None:
+        if BOTTOM_ROW_RIGHT < ax + half + 1.0:
+            raise SystemExit("the plate's right edge comes too close to the right arrow's cutout")
+        # Stops in the slot between the plate edge and the front nubs' arms, so the arms and prongs stay.
+        outline.BooleanSubtract(rect(BOTTOM_ROW_RIGHT, y0 - 10, x1 + 10, y1 + SLOT / 2))
+    for n in led_notches:
+        outline.BooleanSubtract(n)
     # Relief round each of the encoder module's posts; the one by the top edge is
     # a slot open to that edge (a circle there would leave a 0.1 mm sliver).
     for k, (rx, ry) in enumerate(POST_RELIEFS):
@@ -315,6 +404,13 @@ def build(mb):
 
     round_inside_corners(outline, OUTLINE_INSIDE_RADIUS)
     round_outside_corners(outline, OUTLINE_OUTSIDE_RADIUS)
+    # A flex-cut slot must leave a web of at least SLOT_MIN_WEB to the plate's edge (thinner breaks in routing).
+    for xyx, slot in slots:
+        reach = pcbnew.SHAPE_POLY_SET(slot)
+        reach.Inflate(mm(SLOT_MIN_WEB), ROUND, MAX_ERROR)
+        reach.BooleanSubtract(outline)
+        if reach.OutlineCount():
+            raise SystemExit(f"flex-cut slot {xyx} is closer than {SLOT_MIN_WEB} mm to the plate edge")
 
     plate = pcbnew.SHAPE_POLY_SET(outline)
     plate.BooleanSubtract(holes)
@@ -352,16 +448,29 @@ def build(mb):
 
     socks = []
     # (x start, x end, y centre): the sock's open end at the arm's end, lying along the edge
-    for n in top_nubs:
+    for i, n in enumerate(top_nubs):
         for s in (-1, 1):
-            socks.append((n + s * PRONG_START, n + s * (PRONG_START + SOCK_LENGTH), y0 - arm_mid))
-    for n in bottom_nubs:
+            ps = prong_start(top_arms, i, s)
+            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y0 - arm_mid))
+    for i, n in enumerate(bottom_nubs):
         for s in (-1, 1):
-            socks.append((n + s * PRONG_START, n + s * (PRONG_START + SOCK_LENGTH), y1 + arm_mid))
+            ps = prong_start(bottom_arms, i, s)
+            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y1 + arm_mid))
+    # (y start, y end, x centre) for the socks on the end edges
+    end_socks = []
+    for n in left_nubs:
+        for s in (-1, 1):
+            end_socks.append((n + s * PRONG_START, n + s * (PRONG_START + SOCK_LENGTH), x0 - arm_mid))
+    if RIGHT_NUB:
+        end_socks.append((arm_end, arm_end - SOCK_LENGTH, x1 + arm_mid))
+    if RIGHT_NUB and arm_end - SOCK_LENGTH < sidebar_bottom - 0.01:
+        raise SystemExit("the right-hand sock reaches past the sidebar notch")
 
     return {
+        "end_socks": end_socks, "left_nubs": left_nubs, "left_prongs": left_prongs, "right_prong": right_prong,
+        "right_neck": (neck_back, neck_front),
         "plate": plate, "copper": copper, "mask": mask, "socks": socks,
-        "top_prongs": top_prongs, "bottom_prongs": bottom_prongs, "top_nubs": top_nubs, "bottom_nubs": bottom_nubs, "notch_bottom": notch_bottom, "led_windows": led_windows,
+        "top_prongs": top_prongs, "bottom_prongs": bottom_prongs, "top_nubs": top_nubs, "bottom_nubs": bottom_nubs, "notch_bottom": notch_bottom, "sidebar_bottom": sidebar_bottom, "led_windows": led_windows,
     }
 
 
@@ -423,9 +532,14 @@ def write(mb, geo):
     add_fill(board, geo["mask"], pcbnew.F_Mask)
 
     # Sock outlines on Cmts.User, for designing the case pockets.
+    # Keep each rectangle in a variable: Outline() returns a view into it, and a temporary
+    # SHAPE_POLY_SET can be freed before add_contour reads it (garbage points in the output).
     for xa, xb, yc in geo["socks"]:
-        add_contour(board, rect(min(xa, xb), yc - SOCK_WIDTH / 2, max(xa, xb), yc + SOCK_WIDTH / 2).Outline(0),
-                    pcbnew.Cmts_User, 0.1)
+        sock = rect(min(xa, xb), yc - SOCK_WIDTH / 2, max(xa, xb), yc + SOCK_WIDTH / 2)
+        add_contour(board, sock.Outline(0), pcbnew.Cmts_User, 0.1)
+    for ya, yb, xc in geo["end_socks"]:
+        sock = rect(xc - SOCK_WIDTH / 2, min(ya, yb), xc + SOCK_WIDTH / 2, max(ya, yb))
+        add_contour(board, sock.Outline(0), pcbnew.Cmts_User, 0.1)
 
     # Bottom-side text faces the PCB, so it's never seen. "JLCJLCJLCJLC" tells
     # JLCPCB where to print its order number instead of somewhere on the top.
@@ -441,14 +555,19 @@ def main():
     geo = build(mb)
     write(mb, geo)
     x0, y0, x1, y1 = mb["edge"]
-    print(f"plate outline {x1 - x0:.2f} x {y1 - y0:.2f} mm, corner radius {mb['corner_radius']} mm")
+    print(f"plate outline {x1 - x0:.2f} x {y1 - y0:.2f} mm, corner radius {PLATE_CORNER_RADIUS} mm "
+          f"(mainboard {mb['corner_radius']} mm)")
     print(f"{len(mb['switches'])} switch cutouts, {len(mb['stabs'])} stabilizer cutouts, "
           f"LED windows over {', '.join(geo['led_windows'])}")
     print("nubs, top edge (y = %s): x = " % y0 + ", ".join(f"{x:.2f}" for x in geo["top_nubs"]))
     print("prongs, top edge: x = " + ", ".join(f"{x:.2f}" for x in geo["top_prongs"]))
     print("nubs, bottom edge (y = %s): x = " % y1 + ", ".join(f"{x:.2f}" for x in geo["bottom_nubs"]))
     print("prongs, bottom edge: x = " + ", ".join(f"{x:.2f}" for x in geo["bottom_prongs"]))
-    print(f"encoder notch: x >= {NOTCH_LEFT}, y <= {geo['notch_bottom']} (y <= {NOTCH_EXT_BOTTOM} for x <= {NOTCH_EXT_RIGHT})")
+    print("nub, left edge (x = %s): y = " % x0 + ", ".join(f"{y:.2f}" for y in geo["left_nubs"])
+          + "; prongs y = " + ", ".join(f"{y:.2f}" for y in geo["left_prongs"]))
+    print("nub, right edge (x = %s): neck y %.2f..%.2f, prong centre y %.2f" % (x1, *geo["right_neck"], geo["right_prong"]))
+    print("end socks (y from, y to, x centre): " + "; ".join("%.2f %.2f %.2f" % s for s in geo["end_socks"]))
+    print(f"encoder notch: x >= {NOTCH_LEFT}, y <= {geo['notch_bottom']} (sidebar: y <= {geo['sidebar_bottom']})")
     print(f"wrote {os.path.relpath(OUT)}")
 
 

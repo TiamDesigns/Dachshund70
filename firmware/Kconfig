@@ -122,12 +122,14 @@ config KB_MATRIX_RELEASE_US
 
 config KB_ENCODER_STEPS_PER_DETENT
 	int "Encoder transitions per detent"
-	default 4
+	default 2
 	range 1 4
 	help
-	  4 for an encoder with as many pulses as detents (the
-	  PEC12R-4220F-S0024: 24 and 24), 2 for one with half as many
-	  pulses. If one click turns two steps or none, this is wrong.
+	  2 for an encoder with half as many pulses as detents (the
+	  encoder module's PEC09-2225F-N0012: 24 detents, 12 pulses),
+	  4 for one with as many pulses as detents (the earlier
+	  PEC12R-2220F-S0024). If one click turns two steps or none,
+	  this is wrong.
 
 choice KB_DEBOUNCE_ALGO
 	prompt "Debounce algorithm"

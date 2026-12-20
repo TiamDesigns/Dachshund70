@@ -1,0 +1,26 @@
+(version 1)
+
+# Every key has an SK6812MINI-E (LED1-LED77) under it, mounted through a
+# 3.4 x 3.4 mm light cutout on Edge.Cuts. Its pads sit 0.35 mm from the
+# routed edge, so the board-wide 0.5 mm copper-to-edge rule can't apply there.
+# 0.3 mm is the fabs' usual minimum for routed edges.
+(rule "LED cutout edge clearance"
+  (constraint edge_clearance (min 0.3mm))
+  (condition "B.Reference == 'LED*' || B.memberOfFootprint('LED*')"))
+
+# The USB (J1) and encoder (J5) sockets sit at the board edge with their
+# mouths facing out, so their mounting tabs end about 0.3 mm from the edge.
+(rule "Edge-mount connector tabs"
+  (constraint edge_clearance (min 0.25mm))
+  (condition "A.memberOfFootprint('J1') || A.memberOfFootprint('J5')"))
+
+# J1's and J5's ground pins sit between signal pins at 1.0 mm pitch, where the
+# pour can't fit two thermal spokes; connect them to the pour solid.
+(rule "Connector ground pins solid"
+  (constraint zone_connection solid)
+  (condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J1') || A.memberOfFootprint('J5'))"))
+
+# Ground pads boxed in by tracks, where the pour can't reach them with two thermal spokes; connect them solid.
+(rule "Boxed-in ground pads solid"
+  (constraint zone_connection solid)
+  (condition "A.Type == 'Pad' && A.NetName == 'GND' && (A.memberOfFootprint('J4') || A.memberOfFootprint('C10') || A.memberOfFootprint('LED29') || A.memberOfFootprint('C8') || A.memberOfFootprint('C176') || A.memberOfFootprint('U3') || A.memberOfFootprint('C101') || A.memberOfFootprint('R8') || A.memberOfFootprint('Y1') || A.memberOfFootprint('C17') || A.memberOfFootprint('C27') || A.memberOfFootprint('LED28') || A.memberOfFootprint('C6') || A.memberOfFootprint('C15') || A.memberOfFootprint('C13') || A.memberOfFootprint('C14') || A.memberOfFootprint('C1') || A.memberOfFootprint('U4') || A.memberOfFootprint('C12') || A.memberOfFootprint('C26') || A.memberOfFootprint('C9') || A.memberOfFootprint('C7') || A.memberOfFootprint('C5') || A.memberOfFootprint('C4') || A.memberOfFootprint('C2') || A.memberOfFootprint('C3') || A.memberOfFootprint('C24') || A.memberOfFootprint('C25') || A.memberOfFootprint('C11') || A.memberOfFootprint('U2'))"))
