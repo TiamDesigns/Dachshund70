@@ -1,6 +1,8 @@
 # Dachshund70 USB hub board
 
-Rev 1.1 (2026-12-01). Goes on the back of the case in place of the USB-C daughterboard, for the wired mainboard
+Rev 1.4 (2026-12-17). Swaps the two tall Type-A ports (`J3`, `J4`) from XKB `U231-091N-4BLRA00-S` (`C2880618`) to JLCPCB-stocked **sink-mount** USB 2.0 Type-A receptacles **Jing Extension `905-761A2022S10206` (`C2763019`, 1.10 mm sink depth)**. This drops the Type-A shell centerline from +3.43 mm above `F.Cu` down to **+1.75 mm** above `F.Cu`, vertically center-aligning all 4 rear ports (`J3`, `J4` USB-A and `J5`, `J1` USB-C `HRO TYPE-C-31-M-12` at +1.71 mm) within **0.04 mm** while keeping the 1.60 mm PCB clear underneath (+0.50 mm above `B.Cu`). `J3`/`J4` are placed at `(9.5, 2.5)` and `(27.0, 2.5)` with `13.50 × 10.60 mm` (R0.5 corner) `Edge.Cuts` sink notches, `90 Ω` differential pairs on `F.Cu` over solid `In1.Cu` GND, and `B.Cu` perimeter `SHIELD` tie. `kicad-cli` ERC 0 errors; DRC **0 errors**, **0 unconnected**, **0 schematic parity issues** (only the 4 pre-existing `J1`/`J5` silkscreen edge-clipping warnings). Exported fab package: `fab-rev1.4/` (`Dachshund70-Hub-rev1.4.step`, `-bom.csv`, `-cpl.csv` — double-check `C2763019` CPL 180° orientation in JLCPCB 3D viewer before ordering).
+
+Rev 1.2 (2026-12-12). Goes on the back of the case in place of the USB-C daughterboard, for the wired mainboard
 (`hardware/Dachshund70-Wired/`). KiCad 10, 4 layers, 80 × 22 mm with R5 corners (the mainboard's radius), every
 part on top, every port's mouth on the back edge (y = 0). ERC 0; DRC 0 errors, 0 unconnected, schematic parity
 clean (the only warnings are the ports' silkscreen crossing the back edge, which the fab clips, and U1's footprint
@@ -8,6 +10,8 @@ differing from the stock library copy). Not ordered, not tested. STEP: `hardware
 
 Rev 1.0 (2026-11-24) was 2 layers with the USB lines as 0.15 mm tracks from the grid router. Rev 1.1 keeps the
 schematic and re-does the USB routing as proper 90 Ω pairs (below).
+
+Rev 1.2 only adds silkscreen names (KEYBOARD, PC, USB-C and the board's name); copper and parts are as rev 1.1.
 
 ## Ports
 

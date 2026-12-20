@@ -6242,7 +6242,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_A_Receptacle_XKB_U231-091N-4BLRA00-S"
+		(property "Footprint" "Dachshund70-Hub:USB_A_Receptacle_JingExtension_905-761A2022S10206_C2763019"
 			(at 360.68 101.6 0)
 			(hide yes)
 			(effects
@@ -6260,7 +6260,7 @@
 				)
 			)
 		)
-		(property "Description" "USB Type A connector"
+		(property "Description" "USB 2.0 Type-A female receptacle, sink-mount 1.1 mm"
 			(at 360.68 101.6 0)
 			(hide yes)
 			(effects
@@ -6278,7 +6278,7 @@
 			)
 		)
 	
-		(property "LCSC" "C2880618"
+		(property "LCSC" "C2763019"
 			(at 360.68 101.6 0)
 			(hide yes)
 			(effects
@@ -6287,7 +6287,7 @@
 				)
 			)
 		)
-		(property "MPN" "XKB U231-091N-4BLRA00-S"
+		(property "MPN" "Jing Extension 905-761A2022S10206"
 			(at 360.68 101.6 0)
 			(hide yes)
 			(effects
@@ -6322,7 +6322,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_A_Receptacle_XKB_U231-091N-4BLRA00-S"
+		(property "Footprint" "Dachshund70-Hub:USB_A_Receptacle_JingExtension_905-761A2022S10206_C2763019"
 			(at 360.68 142.24 0)
 			(hide yes)
 			(effects
@@ -6340,7 +6340,7 @@
 				)
 			)
 		)
-		(property "Description" "USB Type A connector"
+		(property "Description" "USB 2.0 Type-A female receptacle, sink-mount 1.1 mm"
 			(at 360.68 142.24 0)
 			(hide yes)
 			(effects
@@ -6358,7 +6358,7 @@
 			)
 		)
 	
-		(property "LCSC" "C2880618"
+		(property "LCSC" "C2763019"
 			(at 360.68 142.24 0)
 			(hide yes)
 			(effects
@@ -6367,7 +6367,7 @@
 				)
 			)
 		)
-		(property "MPN" "XKB U231-091N-4BLRA00-S"
+		(property "MPN" "Jing Extension 905-761A2022S10206"
 			(at 360.68 142.24 0)
 			(hide yes)
 			(effects

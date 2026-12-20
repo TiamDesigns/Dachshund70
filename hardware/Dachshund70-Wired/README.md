@@ -1,6 +1,6 @@
 # Dachshund70 wired mainboard
 
-Rev 3.1 (2026-12-07). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 3.2 (2026-12-12). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 every part on the back. Rev 3.0 has a 6.25u spacebar only (77 keys), the RP2350B and its parts under the spacebar,
 and an outline that stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab under the bottom row out to x 326
@@ -10,8 +10,12 @@ encoder sit there in the case, cabled to three connectors on the board's right e
 Status: schematic ERC 0; board DRC 0 unconnected, 0 clearance errors, schematic parity clean (kicad-cli 10.0 in
 Docker; the remaining warnings are library-footprint mismatches, silkscreen, dangling LED_5V rail ends and starved
 thermals). 3D model: `hardware/step/Dachshund70-Wired-v11.step` (the RP2350B and the two buttons have no model in
-KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.1-v01-*`).
+KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.2-v01-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
+
+Rev 3.2 (2026-12-12) keeps the schematic, outline, parts and plug positions of rev 3.1. It widens the supply tracks, adds
+270 ground vias, joins up starved ground pads and prints SCREEN, KNOB and USB beside J4, J5 and J1. DRC: 0 unconnected, 0
+parity, 11 warnings (10 dangling rail or stub ends, 1 library mismatch).
 
 Rev 1.0 had an RP2040 and a small SPI TFT; rev 1.1 swaps in the RP2350B so the screen can be a 2.41" AMOLED
 (450 × 600, RM690B0 driver) on quad SPI, which the RP2040 couldn't drive at a useful frame rate. Rev 1.2 adds the

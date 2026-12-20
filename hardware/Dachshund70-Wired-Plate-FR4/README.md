@@ -77,13 +77,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v09-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v10-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **white**, silkscreen black, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, in the
 F-row gap, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v09.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v10.step`.
 
 ## Versions
 
@@ -103,3 +103,5 @@ v08 (2026-12-07, Tiam): Doghouse mark gets its own identity (house-shaped badge 
 tile); paws and dot trails centred on each branch's neck, not its arms (the outer branches have unequal arms).
 v09 (2026-12-07, Tiam): gasket branches re-tuned for less flex (20 mm arms max, tuned spots: 99 µm/N, 1.86×);
 relief slots removed (no flex cuts helped in the re-run study). The case's sock pockets must follow.
+v10 (2026-12-12): right edge beside the screen moved 0.4 mm left (KiCad x 306.325), with its pinstripe, because the
+real screen module overlapped v09 by 0.1 mm (0.3 mm clear now, 0.1 mm still under the bezel). Edited in the board file; `NOTCH_LEFT` matches for the next regeneration.
