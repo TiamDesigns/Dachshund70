@@ -79,8 +79,8 @@ Rerun it whenever the plain plate is regenerated.
 
 `python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v11-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
-**white**, silkscreen black, surface finish **ENIG** (HASL would
-leave the art lumpy and silver), no assembly, Mark on PCB: **Remove Mark** (free). JLC no longer offers "Specify a location", so a JLCJLCJLCJLC
+**white**, silkscreen black, surface finish **OSP** (Tiam, 2026-12-22: the art shows as bare
+copper and may patina; free, where ENIG gold adds about US$21; HASL would leave the art lumpy and silver), no assembly, Mark on PCB: **Remove Mark** (free). JLC no longer offers "Specify a location", so a JLCJLCJLCJLC
 marker would be printed as it is; it was taken off the back on 2026-12-22, and v11 never had it. The board is 314 × 131 mm with no holes but the cutouts.
 
 STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v10.step`.
