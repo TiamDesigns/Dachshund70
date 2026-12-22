@@ -7,26 +7,39 @@ files here, and the v05 placement file is what was uploaded. The hub item is nam
 |---|---|---|---|
 | Mainboard rev 3.3, 5 boards | 2-layer, green, 1.6 mm, lead-free HASL | 23.80 | 34.15 |
 | Mainboard assembly, 2 boards | Economic, bottom side, all 27 part types | 82.26 | 118.04 |
-| Hub rev 1.4, 5 boards | 4-layer JLC04161H-7628, green, lead-free HASL | 13.10 | 18.80 |
+| Hub rev 1.4, 5 boards | 4-layer JLC04161H-7628, green, leaded HASL | 8.00 | 11.48 |
 | Hub assembly, 2 boards | Economic, top side | 39.69 | 56.96 |
 | FR4 plate v11, 5 plates | white, black text, OSP (exposed copper art, no extra charge) | 23.80 | 34.15 |
-| Encoder rev 5.5, 5 bare boards | lead-free HASL | 3.30 | 4.74 |
+| Encoder rev 5.5, 5 bare boards | leaded HASL | 2.20 | 3.16 |
 | Shells v54, 2 tops + 2 bottoms | 9600 resin, white, general sanding, no inserts | 53.74 | 77.12 |
 | Knobs v53, 2 | same | 1.28 | 1.84 |
-| **Goods** | | **240.97** | **345.79** |
+| **Goods** | | **234.77** | **336.89** |
 | Shipping to Canada, UPS Express Saver, 4.96 kg | DHL 77.52, FedEx 96.27 | 68.11 | 97.74 |
-| **Total before import tax** | | **309.08** | **443.53** |
+| **Total before import tax** | | **302.88** | **434.63** |
 | Coupon applied in the cart (4-layer PCB $5) | | -5.00 | -7.18 |
-| **Goods after coupon** | | **235.97** | **338.62** |
-| **Shipped after coupon** | | **304.08** | **436.35** |
+| **Goods after coupon** | | **229.77** | **329.72** |
+| **Shipped after coupon** | | **297.88** | **427.46** |
 
-Shells v54 are a placeholder for the total: the case is being redesigned, and JLC-fitted heat-set inserts are still to be added.
+The mainboard, plate and shells are placeholders for the total: mainboard rev 3.4 (no LEDs, split spacebar option, leaded HASL), its
+plate and case rev4-v11 will replace them. Rev4-v11 plans 20 JLC-fitted M3*4*3 inserts for two kits, about C$15, not in the total.
+
+## Shell material (v54, 2 tops + 2 bottoms, no inserts)
+
+| Material | US$ | C$ |
+|---|---|---|
+| White 9600, sanded or not (in the cart) | 53.74 | 77.12 |
+| 8001 translucent, no finish | 116.52 | 167.21 |
+| 8001 translucent, fine sanding | 162.14 | 232.67 |
+| 8001 transparent, oil sprayed | 179.98 | 258.27 |
+
+The form offers the same insert options, M3*4*3 included, for 9600 and 8001. JLC lists heat deflection at 56 °C and 53 °C.
 
 ## Savings tried or available (two kits)
 - Cutting the LEDs: about US$20 (C$29): LEDs 10.75, level shifter, switch and capacitors about 1.55, two loading fees 6.18, soldering about 1.75.
-- Leaded HASL instead of lead-free: about US$8.10 (C$11.62): hub 5.10, mainboard 1.90, encoder board 1.10. Not applied.
+- Leaded HASL (Tiam, 2026-12-22): applied to the hub and encoder board, saving US$6.20. The mainboard gets it with rev 3.4 (US$1.90).
 - OSP on the mainboard or hub: JLC refuses it together with assembly ("params error").
-- Hub R4 to 5.1k and R5/R6 to 47k (Basic parts): saves only US$0.14, so not changed.
+- Hub R4 to 5.1k and R5/R6 to 47k (Basic parts): saves only US$0.14, so not changed. JLC's library shows no Basic or Promotional Extended
+  match for the hub's PTC fuse or USB-C sockets.
 
 ## Before paying
 - Approve JLC's placement check: L1's dot at the silkscreen dot, U2 and U3 pin 1 at the white triangle, LED notches at the cut corner.
