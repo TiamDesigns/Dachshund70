@@ -692,7 +692,7 @@
 				)
 			)
 		)
-		(property "Description" "Cable to the mainboard port J5: pin 1 ENC_SW, 2 ENC_B, 3 GND, 4 ENC_A, 5 COL14 (JST SH 1.0 mm, side entry). J1 faces J5 across the notch, so the cable is reversed (J1 pin n to J5 pin 6 - n, parallel wires)"
+		(property "Description" "rev 5.3: Moved J1 to -X edge on B.Cu facing leftward away from spinning encoder knob (>12.5 mm cable clearance). Pin 1 ENC_SW (NC), 2 ENC_B, 3 GND, 4 ENC_A, 5 COL14 (NC)."
 			(at 160.02 80.01 0)
 			(hide yes)
 			(effects

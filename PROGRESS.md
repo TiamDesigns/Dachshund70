@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v6 and encoder board rev 5.4 (2026-12-22)
+
+- **Case (SolidCraft, `hardware/case/Dachshund70-Case-rev4-v6-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v50/`).** This is the resin case refactored for JLC3DP 9600, worked through three DFX rounds (reports in `hardware/case/dfx-report/`).
+  - rev4-v5 (exports v49): every case, retainer and hub screw goes into a glued M3x3 brass insert. The retainer pockets are re-centred on the printed retainers' holes, which were 0.63/0.29 mm off. Also: hub bosses moved onto Hub rev 1.4, sealed voids filled, thin walls thickened, rails cored and ribbed, and collars added to the screen posts.
+  - rev4-v6 (exports v50): the encoder board sits on two M2x3 inserts (walls 0.89/0.84 mm), and the top shell's front and back edges have 11 pockets (-7.5 cm³).
+  - Resin went from 363.9 to 326.5 cm³. No clashes against any other body. The printed gasket retainers are unchanged.
+- **Encoder board rev 5.4.** Both holes are M2: H1 moved 1.19 mm back, H2 moved 0.6 mm forward, and the front edge moved out 0.6 mm. A stale duplicate board left in the rev 5.3 file is removed. DRC 0 errors, 0 unconnected; ERC 0. Fab files `Dachshund70-Encoder-rev5.4-v01-*`.
+- Not tested on hardware: no case or board has been printed or built.
+- Known issue: the encoder board's left edge overlaps the FR4 art plate v10 by 0.77 mm (`SCHEDULED_TASKS.md`).
+
 ### Screen UI v05: wired-only layout, IxD fixes & flat-editorial dachshunds (2026-12-17)
 
 - UX/IxD review & hardware update (wired-only, no battery/wireless):

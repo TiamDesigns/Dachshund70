@@ -2,7 +2,7 @@
 
 Open work to pick up in later prompts. Each task is written so it can be pasted into a prompt. When a task is finished, delete it here in the same change, and record what was done in `PROGRESS.md`.
 
-Last updated: 2026-12-19 (consolidated main with Screen UI v05 + hardware rev 3.1 / Hub rev 1.1 / Encoder rev 5.0).
+Last updated: 2026-12-22 (resin case rev4-v6, encoder board rev 5.4).
 
 ## Dachshund100 (100-key, wired, RP2350B)
 
@@ -18,6 +18,7 @@ Last updated: 2026-12-19 (consolidated main with Screen UI v05 + hardware rev 3.
 - **Case for wired mainboard rev 3.1.** The board now stops at the keys (x 19-306.2, tab to x 326 under the bottom row) and the MCU sits under the spacebar: re-check the case's mainboard pockets, flex and gasket clearances, and the cable runs from J5 (encoder, y 60.8), J1 (hub, y 92.6) and J4 (screen, 13P GH1.25 at x 302.7, y 104-120) on the board's right edge against `hardware/step/Dachshund70-Wired-v11.step` and plate v06.
 - **Rev 1.7 parts at bring-up.** L1 is a cjiang FTC201610S3R3MBCA instead of Raspberry Pi's characterised Abracon AOTA-B201610S3R3-101-T (out of stock): check the RP2350's 1.1 V rail ripple and efficiency, and go back to the Abracon when it's stocked. The flash is now 8 MB (W25Q64JVSSIQ): the RP2350 port must build for 8 MB. The wired board (rev 3.0) takes a 6.25u spacebar only (row 5 col 6).
 - **Encoder module rev 5.0 before ordering.** Confirm Digi-Key/Mouser stock for the switchless Bourns PEC09-2220F-N0012 (hand-soldered; JLC has no switchless PEC09) and check the footprint and stand-in model (`hardware/3dmodels/Bourns_PEC09-2x20F-N_standin.step`) against Bourns' PEC09 drawing (body 7.05 deep, 7 mm M7 bushing, flat 12 mm long). Cut the shaft to 19.0 mm. Once Tiam saves the Fusion model (cover v8, knob v8, rev 5.0 board), re-export the case parts with versioned names. The RP2350 firmware's encoder uses 2 steps per detent (24 detents, 12 pulses); there is no push switch.
+- **Encoder board vs FR4 art plate (rev 5.4).** In case rev4-v6 the encoder board's left edge (KiCad x 95.2, case x 127.3) overlaps the FR4 art plate v10's edge (case x 128.075) by 0.77 mm (14 mm³), as it did in rev 5.3. Either trim the board edge to KiCad x ≥ 96.2, which means moving J1 and its two vias (101.7, 91.345/93.345) about 1.1 mm inboard and re-routing them past SW1's pads, then updating `Encoder_PCB_v54` in the case model; or notch the art plate there. Check the knob cable plug still reaches J1.
 - **L1 land pattern.** The regulator inductor's footprint is Murata's DFE201610P standing in for the Abracon AOTA-B201610S3R3-101-T. Check the pads and the polarity dot against Abracon's drawing before ordering.
 - **Hub checks before ordering.** Check the SY6280AAC pin order and its ISET value against Silergy's datasheet, and the XKB USB-A footprint's front edge against its drawing (`hardware/Dachshund70-Hub/README.md`). Order rev 1.1 as JLC04161H-7628 with impedance control and confirm 90 Ω for 0.3/0.2 mm on L1 in JLC's calculator.
 - **Case for the wired build (case thread).** New back opening for the hub's 2 × USB-A + 2 × USB-C and its 80 × 22 mm board, mounts for it, and the 2.7" GDEY027T91-FT11 (70.42 × 45.8 mm, picture 57.29 × 38.19 as wide as the knob, between the knob and the arrows) in place of the Sharp panel (window and adapter mounting).
