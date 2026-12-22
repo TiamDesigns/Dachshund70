@@ -1,7 +1,7 @@
 # Dachshund70 wired mainboard
 
 Rev 3.3 (2026-12-22). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
-radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
+radio, no battery, an RP2350B, an SK6812MINI-EA under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 every part on the back. Rev 3.0 has a 6.25u spacebar only (77 keys), the RP2350B and its parts under the spacebar,
 and an outline that stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab under the bottom row out to x 326
 (below y 140) for the arrow cluster. The old MCU column right of Delete/Backspace/Enter/Up is gone; the screen and
@@ -38,7 +38,7 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
 
 ## What's on it
 
-- **RP2350B** (U1, QFN-80, 10 × 10 mm, at (179, 147.4) under the spacebar) with a W25Q64JVSSIQ flash (U2), 12 MHz
+- **RP2350B** (U1, QFN-80, 10 × 10 mm, at (179, 147.4) under the spacebar) with a 16 MB W25Q128JVSIQ flash (U2), 12 MHz
   crystal (Y1, ABM8-272-T3, 15 pF, 1k on XOUT), its own 1.1 V switching regulator (L1 Abracon AOTA-B201610S3R3-101-T
   3.3 µH, C42411119, C9/C10 4.7 µF, VREG_AVDD through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1) and RESET (SW2)
   buttons right of the chip, and SWDIO/SWCLK test pads. The ROM has a UF2 bootloader (hold BOOT at reset). The
@@ -46,7 +46,7 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
 - **77 keys**, 6.25u spacebar only (row 5, col 6, one 6.25u stabiliser; 2u stabilisers under Backspace, Enter and
   LShift), Kailh-pattern hot-swap sockets (HanElectricity CPG151101S11-2, C49352235) on every key, a 1N4148W per
   key, COL2ROW. Same key positions and matrix as rev 2.0 (switch refs SW<row+1><col>).
-- **77 SK6812MINI-E** reverse-mount LEDs, one under each key at the switch's LED window, each with a 100 nF cap.
+- **77 SK6812MINI-EA** reverse-mount LEDs (same pinout as the -E, but MSL 3, so JLC can use Economic assembly), one under each key at the switch's LED window, each with a 100 nF cap.
   The chain is serpentine from the bottom-left: LED1 is Left Ctrl, the bottom row runs left to right to LED9 (Right
   arrow), the next row right to left, and so on; LED77 is Esc.
 - **LED power:** Q1 (AO3401A) switches VBUS to LED_5V, driven by Q2 (2N7002) from LED_EN (100k pull-down), slow

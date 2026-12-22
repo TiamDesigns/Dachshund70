@@ -59,14 +59,16 @@ JLC_PLACEMENT = {
 # Read off the preview of the wired mainboard on 2026-12-22; only the turn is needed.
 JLC_TURN_BOTTOM = {
     "C179171": 90,      # W25Q64JVSSIQ flash
+    "C97521": 90,       # W25Q128JVSIQ flash
     "C82942": 90,       # ME6211C33M5G-N regulator
     "C42411119": 180,   # Abracon AOTA-B201610S3R3-101-T inductor, marked end at pad 1
     "C5149201": 180,    # SK6812MINI-E LED
+    "C5378731": 180,    # SK6812MINI-EA LED
     "C20625731": 180,   # ABM8-272-T3 crystal (symmetrical, so only the pin-1 mark moves)
 }
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
-TAGS = {"Dachshund70-Wired": "rev3.3-v03", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
+TAGS = {"Dachshund70-Wired": "rev3.3-v04", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
         "Dachshund70-Encoder": "rev5.5-v01", "Dachshund70-Wired-Plate": "v06",
         "Dachshund70-Wired-Plate-FR4": "v11",
         "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}

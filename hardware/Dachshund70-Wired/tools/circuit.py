@@ -66,8 +66,8 @@ def mcu_parts():
         part('U1', 'MCU_RaspberryPi:RP2350B', u1, 'RP2350B', 'Package_DFN_QFN:QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm',
              LCSC='C42415655', MPN='Raspberry Pi RP2350B'),
         part('U2', 'Memory_Flash:W25Q128JVS', {'8': '+3V3', '6': 'QSPI_SCLK', '5': 'QSPI_SD0', '2': 'QSPI_SD1',
-             '3': 'QSPI_SD2', '7': 'QSPI_SD3', '1': 'QSPI_SS', '4': 'GND'}, 'W25Q64JVSSIQ',
-             'Package_SO:SOIC-8_5.3x5.3mm_P1.27mm', LCSC='C179171', MPN='Winbond W25Q64JVSSIQ'),
+             '3': 'QSPI_SD2', '7': 'QSPI_SD3', '1': 'QSPI_SS', '4': 'GND'}, 'W25Q128JVSIQ',
+             'Package_SO:SOIC-8_5.3x5.3mm_P1.27mm', LCSC='C97521', MPN='Winbond W25Q128JVSIQ'),
         part('U3', 'Regulator_Linear:ME6211C33M5', {'5': '+3V3', '2': 'GND', '1': 'VBUS', '3': 'VBUS', '4': None},
              'ME6211C33M5G-N', 'Package_TO_SOT_SMD:SOT-23-5', LCSC='C82942', MPN='Microne ME6211C33M5G-N'),
         part('U4', '74xGxx:74AHCT1G125', {'2': 'LED_DATA_3V3', '4': 'LED_DATA_5V', '1': 'GND', '3': 'GND',
@@ -188,8 +188,8 @@ def key_parts():
         dout = None if i == nled else 'LED_D%d' % i
         P.append(part('LED%d' % i, 'LED:SK6812MINI-E', {'1': 'GND', '2': din, '3': 'LED_5V', '4': dout},
                       'SK6812MINI-E (%s)' % k['label'],
-                      'Dachshund70:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount_Cutout3.4', LCSC='C5149201',
-                      MPN='OPSCO SK6812MINI-E'))
+                      'Dachshund70:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount_Cutout3.4', LCSC='C5378731',
+                      MPN='OPSCO SK6812MINI-EA'))
         P.append(part('C%d' % (100 + i), 'Device:C_Small', {'1': 'LED_5V', '2': 'GND'}, **C100N))
     st = 0
     for k in ks:
