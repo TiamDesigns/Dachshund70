@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v9 (shell review) (2026-12-22)
+
+- **Case rev4-v9 (`hardware/case/Dachshund70-Case-rev4-v9-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v53/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v9-DFX-work-report-v05.pdf`).** No board, hole or connector changed.
+  - Fixed: insert collars R1 to R3 poking through the back slope; the two back screen posts, which barely touched the bottom shell's curved floor; a 0.05 mm crack and 0.2 mm slits around the encoder pocket; knife-edge fins at three opening corners; a nearly cut wall at (128, 40).
+  - The middle bridge of each gasket ledge is gone (12 separate sock seats stay, same height), and the side rails, back corners and back edge are hollowed: 316.2 cm3 of resin per keyboard (was 340.7).
+  - The 7 imported parts' links to missing STEP files are broken (the parts are stored in the design), so the warnings are gone.
+  - Checked on the exported meshes: one watertight body each, outer faces unchanged, no clash deeper than 0.02 mm (8 open stabilizer surfaces not checked). Limits: F1 insert wall 1.75 mm, 55 to 78% flat area at the case inserts, thin spots of 0.65 to 0.76 mm near the encoder and screen.
+  - Nothing printed yet. The price for two kits (target under $350 CAD) waits for JLC's quote.
+
 ### Resin case rev4-v8 (no gasket retainers) and bare encoder board rev 5.5 (2026-12-22)
 
 - **Case rev4-v8 (`hardware/case/Dachshund70-Case-rev4-v8-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v52/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v8-DFX-work-report-v04.pdf`).**
