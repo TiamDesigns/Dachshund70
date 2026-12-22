@@ -10,7 +10,7 @@ encoder sit there in the case, cabled to three connectors on the board's right e
 Status: schematic ERC 0; board DRC 0 unconnected, 0 clearance errors, schematic parity clean (kicad-cli 10.0 in
 Docker; the remaining warnings are library-footprint mismatches, silkscreen, dangling LED_5V rail ends and starved
 thermals). 3D model: `hardware/step/Dachshund70-Wired-v11.step` (the RP2350B and the two buttons have no model in
-KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.2-v01-*`).
+KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.2-v03-*`; v01 and v02 are missing the printed text).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 3.2 (2026-12-12) keeps the schematic, outline, parts and plug positions of rev 3.1. It widens the supply tracks, adds

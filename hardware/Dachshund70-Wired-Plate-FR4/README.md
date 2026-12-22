@@ -77,8 +77,8 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v10-gerbers.zip`
-(bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v12-gerbers.zip`
+(bump the tag in `TAGS` for each new export; v11 has the same copper and outline but lacks the JLC order-number marker). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **white**, silkscreen black, surface finish **ENIG** (HASL would
 leave the art lumpy and silver), no assembly, Remove Order Number: **Specify a location** (the JLCJLCJLCJLC marker on the back, in the
 F-row gap, is the only thing on the back). The board is 314 × 131 mm with no holes but the cutouts.
