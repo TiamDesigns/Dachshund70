@@ -7,10 +7,10 @@
 	(title_block
 		(title "Dachshund70 encoder module")
 		(date "2026-11-02")
-		(rev "1.0")
+		(rev "5.5")
 	)
 	(lib_symbols
-		(symbol "Connector_Generic:Conn_01x05"
+		(symbol "Connector_Generic:Conn_01x03"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -21,7 +21,7 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "J"
-				(at 0 7.62 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -30,8 +30,8 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x05"
-				(at 0 -7.62 0)
+			(property "Value" "Conn_01x03"
+				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -62,7 +62,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -95,27 +95,16 @@
 					)
 				)
 			)
-			(symbol "Conn_01x05_1_1"
+			(symbol "Conn_01x03_1_1"
 				(rectangle
-					(start -1.27 6.35)
-					(end 1.27 -6.35)
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
 					(stroke
 						(width 0.254)
 						(type default)
 					)
 					(fill
 						(type background)
-					)
-				)
-				(rectangle
-					(start -1.27 5.207)
-					(end 0 4.953)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
 					)
 				)
 				(rectangle
@@ -151,19 +140,8 @@
 						(type none)
 					)
 				)
-				(rectangle
-					(start -1.27 -4.953)
-					(end 0 -5.207)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
 				(pin passive line
-					(at -5.08 5.08 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -181,7 +159,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 0 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -199,7 +177,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 -2.54 0)
 					(length 3.81)
 					(name "Pin_3"
 						(effects
@@ -216,45 +194,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -5.08 0)
-					(length 3.81)
-					(name "Pin_5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 			)
 			(embedded_fonts no)
 		)
+
 		(symbol "Device:RotaryEncoder"
 			(pin_names
 				(offset 0.254)
@@ -633,7 +576,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x05")
+		(lib_id "Connector_Generic:Conn_01x03")
 		(at 160.02 80.01 0)
 		(unit 1)
 		(in_bom yes)
@@ -648,7 +591,7 @@
 				)
 			)
 		)
-		(property "Value" "Mainboard cable"
+		(property "Value" "Wires to mainboard J5"
 			(at 160.02 90.17 0)
 			(effects
 				(font
@@ -656,25 +599,7 @@
 				)
 			)
 		)
-		(property "MPN" "JST SM05B-SRSS-TB(LF)(SN)"
-			(at 160.02 90.17 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C136657"
-			(at 160.02 90.17 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_JST:JST_SH_SM05B-SRSS-TB_1x05-1MP_P1.00mm_Horizontal"
+		(property "Footprint" "Dachshund70:WirePads_1x03_P2.50mm_SMD"
 			(at 160.02 80.01 0)
 			(hide yes)
 			(effects
@@ -683,7 +608,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/eSH.pdf"
+		(property "Datasheet" ""
 			(at 160.02 80.01 0)
 			(hide yes)
 			(effects
@@ -692,7 +617,7 @@
 				)
 			)
 		)
-		(property "Description" "rev 5.3: Moved J1 to -X edge on B.Cu facing leftward away from spinning encoder knob (>12.5 mm cable clearance). Pin 1 ENC_SW (NC), 2 ENC_B, 3 GND, 4 ENC_A, 5 COL14 (NC)."
+		(property "Description" "rev 5.5: 3 solder pads on the bottom for a cut JST SH cable from the mainboard J5 (bare board, nothing assembled). Pin 1 ENC_B, 2 GND, 3 ENC_A."
 			(at 160.02 80.01 0)
 			(hide yes)
 			(effects
@@ -834,7 +759,7 @@
 		)
 		(uuid "6ce5d31e-917d-4e13-9f3b-ccc23c0d9b76")
 	)
-	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 5.1 (one M3 hole in place of two M2): Bourns PEC09-2220F-N0012 (24 detents, 12 pulses, 20 mm D shaft, no push switch; not stocked by JLC, hand-soldered), so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only."
+	(text "Encoder module for the Dachshund70 mainboard (J5). Rev 5.1 (one M3 hole in place of two M2): Bourns PEC09-2220F-N0012 (24 detents, 12 pulses, 20 mm D shaft, no push switch; not stocked by JLC, hand-soldered), so J1 pins 1 (ENC_SW) and 5 (COL14) are unused. The mainboard keeps the 10 nF debounce capacitors; this board is the encoder and the cable port only. Rev 5.5: J1 is 3 solder pads (bare board) for a cut JST SH cable from the mainboard J5; ENC_SW and COL14 are not brought over."
 		(exclude_from_sim no)
 		(at 76.2 55.88 0)
 		(effects
@@ -844,14 +769,6 @@
 			(justify left bottom)
 		)
 		(uuid "3a08c3a4-7dd7-4b04-895e-d903a6a6ac6e")
-	)
-	(no_connect
-		(at 154.94 74.93)
-		(uuid "f62a6704-e405-464d-bb27-13a472be575d")
-	)
-	(no_connect
-		(at 154.94 85.09)
-		(uuid "d76f912e-2de1-46a0-aed6-f8c3a4467974")
 	)
 	(sheet_instances
 		(path "/"

@@ -3,6 +3,20 @@
 The roller encoder on its own small board, cabled to the mainboard. Introduced with mainboard Rev 1.1,
 which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 
+**Rev 5.5 (2026-12-22): bare board.** JLC only assembles one side of a board affordably, and this was the only board with
+parts on both sides; the PEC09 is hand-soldered anyway. So J1 (the JST SH on the bottom) is now **3 solder pads** on the
+bottom, 2.4 x 1.4 mm at 2.5 mm pitch, labelled A, G and B, at (99.2, 89.845 / 92.345 / 94.845). Nothing is assembled:
+order a bare PCB (no BOM or CPL) and hand-solder the PEC09 and 3 wires.
+- Wiring: plug a ready-made JST SH 5-pin cable into the mainboard's J5 (unchanged), cut it to length and solder J5 pin 2
+  (ENC_A) to A, pin 3 (GND) to G and pin 4 (ENC_B) to B. Pins 1 and 5 aren't used. If the knob counts the wrong way,
+  swap A and B. One cable cut in half does two boards.
+- The left edge moved in 1.2 mm (x 95.2 to **96.4**), so the board is 12.5 x 20.8 mm and clears the FR4 art plate in
+  case rev4-v8. The two signal traces run straight from their vias to the pads.
+- Schematic: J1 is a 3-pin connector (pin 1 ENC_B, 2 GND, 3 ENC_A) on the same wires; footprint
+  `Dachshund70:WirePads_1x03_P2.50mm_SMD`, drawn in the board (the library isn't installed, hence a DRC/ERC warning).
+- Checks: DRC 0 errors, 0 unconnected, schematic parity clean; ERC 0 errors. Fab file
+  `../fab/Dachshund70-Encoder-rev5.5-v01-gerbers.zip`, STEP `../step/Dachshund70-Encoder-rev5.5.step`.
+
 **Rev 5.4 (2026-12-22):** the case (rev4-v6, resin) now holds this board with two M2 x 3 brass inserts, so both
 holes are M2 (Ø2.2, non-plated), each moved so the insert keeps at least 0.8 mm of resin round it:
 - H1: the M3 hole at (104.595, 85.095) became an M2 hole at **(104.595, 83.905)**, 1.19 mm toward the back edge.
@@ -16,9 +30,7 @@ copy is gone, the zones are refilled, and the 3 GND vias that showed as unconnec
 Checks: DRC 0 errors and 0 unconnected; the warnings are only clipped silkscreen and J1's library copy. Schematic
 parity is clean (J1's description synced) and ERC shows 0. Fab files are `../fab/Dachshund70-Encoder-rev5.4-v01-*`
 and the STEP is `../step/Dachshund70-Encoder-rev5.4.step`.
-Open: in the case model, the board's left edge (KiCad x 95.2) overlaps the FR4 art plate v10 by 0.77 mm, as it did in
-rev 5.3. Trimming that edge needs J1 and its two vias moved about 1.1 mm inboard and re-routed past SW1's pads. Not
-done yet.
+The art-plate overlap is fixed in rev 5.5.
 
 **Rev 5.0 (2026-12-06):** Tiam dropped the EC10E (its knob needs a bearing at the far end) for the simplest
 knob: held on the encoder's own shaft only. The JLC-stocked PEC09 with a push switch (rev 3.0) is 13.3 mm deep, so

@@ -6,6 +6,17 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v8 (no gasket retainers) and bare encoder board rev 5.5 (2026-12-22)
+
+- **Case rev4-v8 (`hardware/case/Dachshund70-Case-rev4-v8-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v52/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v8-DFX-work-report-v04.pdf`).**
+  - The 6 printed gasket retainers and their 12 M3x6 screws are gone: their shapes are ledges on the bottom shell, so the socks sit on the bottom shell and the 8 case screws clamp them. The ledge tops are 0.15 mm below the top shell (the parting line stays the only datum) except under the 12 socks, whose seats are unchanged (0.000 mm). The 12 retainer insert pockets in the top shell are filled.
+  - Inserts are set up for JLC3DP's insert service (M3 x 4 x 3, Ø3.6 x 5 holes): case screws R1 to R3 moved 0.85 mm inward and R4 0.45 mm, bosses Ø9.7; 9 of 10 M3 positions have 3.04 mm or more. Limits: F1 has 1.75 mm; the 14 x 14 mm flat area is 55 to 78% at the case inserts; JLC has no M2, so the 2 encoder inserts are hand-fitted. Whether JLC installs inserts in 9600 resin is unconfirmed.
+  - Before/after per keyboard: printed parts 9 to 3, screws 24 to 12, inserts 24 to 12; resin +22.3 cm³ (bottom 221.7, top 119.0).
+  - rev4-v7 (`Dachshund70-Case-rev4-v7-3dp.sc`, exports `3dp-quote-v51/`) is the same insert work with the retainers still in, kept to go back to.
+  - Checks: both shells one watertight body; no clashes against any body; wall thickness no worse than v50.
+- **Encoder board rev 5.5 (bare board).** J1 (the JST SH) is replaced by 3 solder pads on the bottom (A, G, B), so nothing is assembled; wire a cut JST SH 5-pin cable from the mainboard's J5 (pin 2 ENC_A, 3 GND, 4 ENC_B). The left edge moved in 1.2 mm (KiCad x 96.4), which clears the FR4 art plate. The mainboard is unchanged. DRC 0 errors, 0 unconnected, parity clean; ERC 0. Gerbers `hardware/fab/Dachshund70-Encoder-rev5.5-v01-gerbers.zip` (no BOM/CPL), STEP `hardware/step/Dachshund70-Encoder-rev5.5.step`. `export_fab.py` no longer treats the encoder as assembled.
+- Not tested on hardware: no case or board has been printed or built.
+
 ### Resin case rev4-v6 and encoder board rev 5.4 (2026-12-22)
 
 - **Case (SolidCraft, `hardware/case/Dachshund70-Case-rev4-v6-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v50/`).** This is the resin case refactored for JLC3DP 9600, worked through three DFX rounds (reports in `hardware/case/dfx-report/`).
@@ -14,7 +25,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
   - Resin went from 363.9 to 326.5 cm³. No clashes against any other body. The printed gasket retainers are unchanged.
 - **Encoder board rev 5.4.** Both holes are M2: H1 moved 1.19 mm back, H2 moved 0.6 mm forward, and the front edge moved out 0.6 mm. A stale duplicate board left in the rev 5.3 file is removed. DRC 0 errors, 0 unconnected; ERC 0. Fab files `Dachshund70-Encoder-rev5.4-v01-*`.
 - Not tested on hardware: no case or board has been printed or built.
-- Known issue: the encoder board's left edge overlaps the FR4 art plate v10 by 0.77 mm (`SCHEDULED_TASKS.md`).
+- The art-plate overlap is fixed in encoder rev 5.5 (above).
 
 ### Screen UI v05: wired-only layout, IxD fixes & flat-editorial dachshunds (2026-12-17)
 
