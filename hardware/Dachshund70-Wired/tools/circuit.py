@@ -74,8 +74,8 @@ def mcu_parts():
              '5': 'LED_5V'}, '74AHCT1G125', 'Package_TO_SOT_SMD:SOT-23-5', LCSC='C7484', MPN='TI SN74AHCT1G125DBVR'),
         part('Y1', 'Device:Crystal_GND24', {'1': 'XIN', '3': 'XOUT', '2': 'GND', '4': 'GND'}, 'ABM8-272-T3',
              'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', LCSC='C20625731', MPN='Abracon ABM8-272-T3'),
-        part('L1', 'Device:L', {'1': 'VREG_LX', '2': '+1V1'}, '3.3uH', 'Inductor_SMD:L_Murata_DFE201610P',
-             LCSC='C5832345', MPN='cjiang FTC201610S3R3MBCA (3.3 uH, Isat 2.3 A, 140 mOhm, 2016)'),
+        part('L1', 'Device:L', {'1': '+1V1', '2': 'VREG_LX'}, '3.3uH', 'Dachshund70:L_Abracon_AOTA-B201610S3R3-101-T',
+             LCSC='C42411119', MPN='Abracon AOTA-B201610S3R3-101-T'),
         part('Q1', 'Transistor_FET:AO3401A', {'1': 'Q1_G', '2': 'VBUS', '3': 'LED_5V'}, 'AO3401A',
              'Package_TO_SOT_SMD:SOT-23', LCSC='C15127', MPN='AO3401A'),
         part('Q2', 'Transistor_FET:2N7002', {'1': 'LED_EN', '2': 'GND', '3': 'Q2_D'}, '2N7002',
@@ -106,8 +106,9 @@ def mcu_parts():
     for ref, net in caps:
         P.append(part(ref, 'Device:C_Small', {'1': net, '2': 'GND'}, **C100N))
     C47 = dict(value='4.7uF', fp='Capacitor_SMD:C_0402_1005Metric', LCSC='C23733', MPN='Samsung CL05A475MP5NRNC')
-    P += [part('C9', 'Device:C_Small', {'1': '+3V3', '2': 'GND'}, **C47),
-          part('C10', 'Device:C_Small', {'1': '+1V1', '2': 'GND'}, **C47),
+    CREG = dict(C47, fp='Dachshund70:C_0402_1005Metric_RP2350_VREG')
+    P += [part('C9', 'Device:C_Small', {'1': '+3V3', '2': 'GND'}, **CREG),
+          part('C10', 'Device:C_Small', {'1': '+1V1', '2': 'GND'}, **CREG),
           part('C27', 'Device:C_Small', {'1': 'VREG_AVDD', '2': 'GND'}, **C47),
           part('C13', 'Device:C_Small', {'1': 'XIN', '2': 'GND'}, '15pF', 'Capacitor_SMD:C_0402_1005Metric',
                LCSC='C1548', MPN='FH 0402CG150J500NT'),

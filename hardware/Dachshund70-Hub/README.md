@@ -75,7 +75,7 @@ that offers it. The keyboard's RGB comes out of the same budget (see the mainboa
 
 - **SY6280AAC:** checked against the datasheet on 2026-12-22: pins 1 OUT, 2 GND, 3 ISET, 4 EN, 5 IN, and 6800 / 6.8k
   = about 1 A.
-- **Order files:** use `../fab/Dachshund70-Hub-rev1.4-v02-*`; v01 (also in `fab-rev1.4/`) is missing the printed text.
+- **Order files:** use `../fab/Dachshund70-Hub-rev1.4-v03-*`. v01 (also in `fab-rev1.4/`) is missing the printed text.
 - **USB-A footprint:** the XKB U231-091N-4BLRA00-S (C2880618) is a 9-pin (USB 3) receptacle; only pins 1-4 are
   used. Check its front edge against the drawing (placed so its mouth is flush with the board edge).
 - The case needs a new back opening for 2 × USB-A, 2 × USB-C and the board's 80 mm width (case thread).

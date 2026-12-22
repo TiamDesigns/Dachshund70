@@ -1,6 +1,6 @@
 # Dachshund70 wired mainboard
 
-Rev 3.2 (2026-12-12). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 3.3 (2026-12-22). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B, an SK6812MINI-E under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
 every part on the back. Rev 3.0 has a 6.25u spacebar only (77 keys), the RP2350B and its parts under the spacebar,
 and an outline that stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab under the bottom row out to x 326
@@ -10,7 +10,7 @@ encoder sit there in the case, cabled to three connectors on the board's right e
 Status: schematic ERC 0; board DRC 0 unconnected, 0 clearance errors, schematic parity clean (kicad-cli 10.0 in
 Docker; the remaining warnings are library-footprint mismatches, silkscreen, dangling LED_5V rail ends and starved
 thermals). 3D model: `hardware/step/Dachshund70-Wired-v11.step` (the RP2350B and the two buttons have no model in
-KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.2-v03-*`; v01 and v02 are missing the printed text).
+KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.3-*`).
 Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
 
 Rev 3.2 (2026-12-12) keeps the schematic, outline, parts and plug positions of rev 3.1. It widens the supply tracks, adds
@@ -32,13 +32,15 @@ WeAct Studio's 2.13" e-paper module (250 × 122, its own driver board, no touch 
 8-pin 1.25 mm wafer for the module's cable and the touch and front-light lines and their pull-ups (R12, R13) go. Rev 3.0 (2026-12-06) drops the split spacebar, moves the RP2350B
 block under the spacebar and cuts the board back to the keys (below). Rev 3.1 (2026-12-07) swaps the screen for
 Waveshare's 2.8" Capacitive Touch LCD (240 × 320 IPS, ST7789T3, CST328 touch, 13-pin GH1.25 cable): J4 becomes a
-13-pin GH1.25 socket with the touch controller's I2C added (below); the rest of the board is unchanged.
+13-pin GH1.25 socket with the touch controller's I2C added (below); the rest of the board is unchanged. Rev 3.3
+(2026-12-22) follows Raspberry Pi's *Hardware design with RP2350* for the core regulator: the recommended polarised
+inductor and the regulator's parts beside the chip ("Core regulator" below). Keys, outline and connectors are unchanged.
 
 ## What's on it
 
 - **RP2350B** (U1, QFN-80, 10 × 10 mm, at (179, 147.4) under the spacebar) with a W25Q64JVSSIQ flash (U2), 12 MHz
-  crystal (Y1, ABM8-272-T3, 15 pF, 1k on XOUT), its own 1.1 V switching regulator (L1 cjiang FTC201610S3R3MBCA
-  3.3 µH, C9/C10 4.7 µF, VREG_AVDD through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1) and RESET (SW2)
+  crystal (Y1, ABM8-272-T3, 15 pF, 1k on XOUT), its own 1.1 V switching regulator (L1 Abracon AOTA-B201610S3R3-101-T
+  3.3 µH, C42411119, C9/C10 4.7 µF, VREG_AVDD through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1) and RESET (SW2)
   buttons right of the chip, and SWDIO/SWCLK test pads. The ROM has a UF2 bootloader (hold BOOT at reset). The
   block is the Dachshund100's (`hardware/Dachshund100/`), copper and all, shifted 4.76 mm down.
 - **77 keys**, 6.25u spacebar only (row 5, col 6, one 6.25u stabiliser; 2u stabilisers under Backspace, Enter and
@@ -100,6 +102,12 @@ and turn LED_EN off in USB suspend.
 - Ground: a pour on both layers with one via per cut-off pour area (no via grid), plus short ground links where a
   pad sat in a cut-off island (the MCU's exposed pad, the crystal, a few caps, LED16, J5 pin 3). Near J5 the
   row 0 LED_5V rail narrows to 0.5 mm and steps up 1 mm for 3 mm to make room for J5's ground via.
+- **Core regulator (rev 3.3).** L1, C9 (4.7 µF in), C10 (4.7 µF out), C27 and R11 sit where Raspberry Pi's RP2350
+  minimal board has them, mirrored for the back side. VREG_LX runs between C9's and C10's pads straight to L1 pad 2,
+  with no via; it used to go through two. C9 is 1.2 mm from the VREG_VIN pin (13 mm in rev 3.2), C10 2.2 mm from
+  VREG_LX (6.6 mm). C9 and C10 use the reference board's pad spacing so the track fits. L1 is polarised: its dot is
+  pad 1, the +1V1 end, marked on the silkscreen. The B.Cu pour is kept out from under L1 and the switching track
+  (rule area VREG). The two capacitors' grounds go to VREG_PGND first, then down two vias.
 - Netclasses: Default 0.15 mm track and clearance, Power (LED_5V, VBUS) 0.5 mm.
 
 ## How it was made
@@ -120,7 +128,7 @@ the island's pads, re-routing only those nets; `replace_nets.py` writes the resu
 - **Screen:** Waveshare 2.8" Capacitive Touch LCD (SKU 27579), bought separately, plus a GH1.25 13P double-ended
   cable. With the module in hand, confirm its connector's pin order against J4 and that the cable reaches J4.
   Rev 3.1's J4 routing was added to the rev 3.0 board (the J4 nets, COL13/COL14 by J4 and the 3V3 feed only).
-- **L1:** the cjiang FTC201610S3R3MBCA stands in for Raspberry Pi's Abracon part (out of stock); check the 1.1 V
-  rail's ripple at bring-up.
+- **1.1 V rail:** check its ripple at bring-up.
+- **Placement at JLC:** L1's dot must land on the silkscreen dot (the end near U2's lower right corner, +1V1).
 - The case: the board no longer reaches under the screen column, so the case's mainboard pockets and the
   connector cut-outs need re-checking against `Dachshund70-Wired-v11.step` (`SCHEDULED_TASKS.md`).

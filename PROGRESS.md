@@ -6,6 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Wired mainboard rev 3.3 and the JLC cart (2026-12-22)
+
+- **Mainboard rev 3.3.** Compared with Raspberry Pi's *Hardware design with RP2350*, two things were off: L1 was a stand-in with no polarity mark, and the regulator's 4.7 µF input capacitor sat 13 mm from its pin. L1 is now the recommended Abracon AOTA-B201610S3R3-101-T with a silkscreen dot at its +1V1 end, and L1, C9, C10, C27 and R11 sit as on Raspberry Pi's minimal board (C9 1.2 mm, C10 2.2 mm from the pins). USB D+/D- to R1/R2 were re-routed around them. All 77 switches, the outline and the connectors are unchanged. DRC 0 errors and 0 unconnected, schematic parity clean, ERC 0.
+- **Order files.** Mainboard `rev3.3-v03`, hub `rev1.4-v03`, encoder `rev5.5-v01`, FR4 plate `v11`. The older mainboard and hub files lacked the printed text. `export_fab.py` now turns and shifts the parts whose JLC models sit differently from KiCad's footprints (read off JLC's placement preview). On the mainboard this matters: the 77 LEDs and L1 would have been placed 180° round, and the flash (U2) and 3.3 V regulator (U3) 90° round.
+- **Hub.** The SY6280AAC's pin order and current-limit resistor (6.8k, about 1 A) were checked against its datasheet.
+- **Cart.** Set up in JLC's app for Tiam, not ordered. JLC no longer offers "Specify a location" for the order number, so the plate's marker text was removed.
+- Not tested on hardware.
+
 ### Resin case rev4-v8 (no gasket retainers) and bare encoder board rev 5.5 (2026-12-22)
 
 - **Case rev4-v8 (`hardware/case/Dachshund70-Case-rev4-v8-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v52/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v8-DFX-work-report-v04.pdf`).**
