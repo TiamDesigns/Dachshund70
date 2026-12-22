@@ -1651,3 +1651,7 @@ The mainboard ran only from the battery: with the switch off it was off even on 
 - A host that reads the boot report without ever sending SET_PROTOCOL (a few BIOSes and KVMs) sees no keys while NKRO is on, because keys then go to the NKRO interface. Fn+N switches to 6KRO for such hosts.
 - Doghouse doesn't yet show key labels in the user's OS keyboard layout (AZERTY and so on), edit the status screen layout, or update firmware. The SPEC lists these for later phases.
 - An OLED left on all the time can burn in. It gets an idle timeout with power management in phase 13.
+
+### Case rev4-v11 (work in progress, 2026-12-22)
+
+Not final and not exported. Lower shell is about 164 cm3 (207 in v10), front height 19.0 mm. Both shells were watertight and did not overlap in the first check; edits made after it have not been rechecked. Open items are in `SCHEDULED_TASKS.md`.

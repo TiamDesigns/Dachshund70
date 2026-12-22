@@ -72,3 +72,11 @@ Last updated: 2026-12-22 (resin case rev4-v10, encoder board rev 5.5).
 - **Radio antenna under the screen board (mainboard rev 1.4).** U1 sits at the bottom of the mainboard's column with its antenna at the right edge, y about 124-137, and the screen board (x 309-349, y 88-135) sits a few mm above it. Screen rev 3.1 has no ground pour over the antenna (rule area x 318-332, y 120-135), but its LEDs and tracks are still there and may detune it. Test the range on real boards; if it is poor, move U1 to the bottom-right corner (antenna at the bottom edge) and re-route the column.
 - **Screen board and new mainboard in the case model.** Mainboard rev 1.4 (to x 326, column top at y 61, ear right of Delete to x 306.2) has J4 (FFC, y 115-121, mouth +x) and J5 (encoder, mouth -y, over the battery) on the back; the screen board (x 309-349, y 88-135, parts on its back) sits under the glass with its LEDs at the old places. Place both from the versioned STEPs, then check the type B FFC loop past x 326, the panel tail's fold, J5's cable to the encoder module, and the J3 SWD header (321.4, 81) against the bottom shell.
 - **nRF52840 Dongles (PCA10059), being ordered.** Two cover the wireless tests before the boards arrive: one runs the Pup (the keyboard firmware, `boards/Pup/README.md`), the other the receiver (`dongle/README.md`).
+
+## Finish case rev4-v11 (work in progress, 2026-12-22)
+
+`hardware/case/Dachshund70-Case-rev4-v11-3dp.sc` rebuilds without errors but is not final and has no print files yet; rev4-v10 / `3dp-quote-v54` is still the last checked set.
+
+- Done: 19.0 mm front (desk to bezel), 4 mm rounded bottom edge, USB board raised 2.9 mm on blind-hole bosses, floor ribs lowered, 2.8 mm foam sheet added, front-left screw moved 5 mm in, encoder screws threading straight into the resin.
+- Left: small slits in the screen post bores (z 2.4) and notches in the top shell near (129.3, 65.5), (177.4, 66) and (174, 40.8); rerun every check after the last edits; stress check (JLC 9600: 81 MPa bending strength, 2600 MPa modulus); redraw the USB cable, whose hub end is 2.9 mm too low; check against the split-spacebar board and plate; export v55, insert drawings and report v07.
+- Inserts planned: 10 per keyboard, all JLC Type 4 (M3x4x3). JLC has not confirmed them for resin parts.
