@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v10 (even pockets, tongue and groove) (2026-12-22)
+
+- **Case rev4-v10 (`hardware/case/Dachshund70-Case-rev4-v10-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v54/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v10-DFX-work-report-v06.pdf`).** No board, hole or connector changed, and no outer face moved more than 0.007 mm.
+  - The irregular pockets (old retainer cut-outs plus patches) are replaced in both shells by groups of 5 equal pockets between the screw bosses: 1.6 mm ribs, rounded floors and corners, about 2.4 mm skin under the top slopes. The bottom's back middle stays solid (3 mm roof over the hub).
+  - Tongue on the bottom shell and groove in the top along all four sides: 0.2 mm clearance each side, 0.4 mm above, so the flat seam stays the only datum.
+  - Cleared: two sealed voids, a 0.2 mm groove and thin ledges round the encoder block, steps in the top corners, an almost cut-through corner at (128, 40). The front-right block now has 0.15 mm to the sock seat it touched.
+  - Checked on the exported meshes: one watertight body each, 0 mm3 overlap between the shells, no clash deeper than 0.02 mm. Limits: F1 insert wall 2.13 mm (the others 3.15 or more), 59 to 91% flat area at the case inserts, 0.65 mm at the knob axle pocket, 0.70 to 0.78 mm at the screen opening's chamfer. Resin 312.7 cm3 per keyboard.
+  - Nothing printed yet. JLC's prices for v53 were C$77.88 for two kits of shells; v54 has not been quoted.
+
 ### Resin case rev4-v9 (shell review) (2026-12-22)
 
 - **Case rev4-v9 (`hardware/case/Dachshund70-Case-rev4-v9-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v53/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v9-DFX-work-report-v05.pdf`).** No board, hole or connector changed.
