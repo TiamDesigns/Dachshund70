@@ -16,7 +16,6 @@ files here, and the v05 placement file is what was uploaded. The hub item is nam
 | **Goods** | | **240.97** | **345.79** |
 | Shipping to Canada, UPS Express Saver, 4.96 kg | DHL 77.52, FedEx 96.27 | 68.11 | 97.74 |
 | **Total before import tax** | | **309.08** | **443.53** |
-
 | Coupon applied in the cart (4-layer PCB $5) | | -5.00 | -7.18 |
 | **Goods after coupon** | | **235.97** | **338.62** |
 | **Shipped after coupon** | | **304.08** | **436.35** |
