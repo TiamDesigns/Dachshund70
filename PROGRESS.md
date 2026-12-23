@@ -6,6 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v12 (room for print size error, thicker floor) (2026-12-22)
+
+- **`hardware/case/Dachshund70-Case-rev4-v12-3dp.sc`; print files and insert drawings `hardware/case/3dp-quote-v56/`.** Same outside, height, foam, inserts and boards as rev4-v11. Checked against the final mainboard rev 3.4 and plate v13.
+  - The middle back tongue (0.2 mm of play) locates the shells sideways. The other grooves have 0.35 to 0.6 mm at the sides and more at the ends. The four middle screw holes are 3.7 mm; the four end holes, their countersinks and head bores are slots 0.7 mm longer sideways.
+  - With one shell scaled 0.3% against the other, in either direction, nothing in the shells collides and the screws still pass. Two shells that miss by 0.3% in opposite directions (about 1 mm at the end screws) would not be covered.
+  - Floor 1.35 mm at the front and back, up to 2.2 mm in the middle, by making the channel underneath shallower. Under a 50 N thumb it sags 3.4 mm (was 5.0) at 24 MPa (was 34).
+  - Resin 279.0 cm3 for both shells (v55: 269.6, v54: 312.7). Nothing printed yet; flatness and inserts in resin are still JLC's to confirm.
+
 ### Resin case rev4-v11 (19 mm front, clean encoder cover) (2026-12-22)
 
 - **`hardware/case/Dachshund70-Case-rev4-v11-3dp.sc`; print files and insert drawings `hardware/case/3dp-quote-v55/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v11-report-v07.pdf`.** No board outline, hole or connector changed. Checked against mainboard rev 3.4 (split spacebar) and plate v13.
