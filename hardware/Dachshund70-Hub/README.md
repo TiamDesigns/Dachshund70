@@ -13,7 +13,7 @@ USB-C plugs, and two sticks 20 mm wide still fit side by side.
 - The In2 plane split moved to x 54.6 / 55.2.
 - Checks: DRC 0 errors, 0 unconnected, schematic parity clean, 4 silkscreen-at-edge warnings (as before); ERC 0.
   Pair lengths, D+ / D-: upstream 21.07 / 21.27 mm, port 4 17.8 / 17.6 mm.
-- Files: `fab-rev1.5/` (gerbers, BOM, placement file, STEP), copied to `../fab/` and `../step/`.
+- Files: `fab-rev1.5/` (gerbers, BOM, placement file `-v02-cpl.csv` with JLC's corrections, STEP), copied to `../fab/` and `../step/`.
   `tools/rev15_port_spacing.py` makes this board from the rev 1.4 file. Not ordered, not tested.
 
 Rev 1.4 (2026-12-17). Swaps the two tall Type-A ports (`J3`, `J4`) from XKB `U231-091N-4BLRA00-S` (`C2880618`) to JLCPCB-stocked **sink-mount** USB 2.0 Type-A receptacles **Jing Extension `905-761A2022S10206` (`C2763019`, 1.10 mm sink depth)**. This drops the Type-A shell centerline from +3.43 mm above `F.Cu` down to **+1.75 mm** above `F.Cu`, vertically center-aligning all 4 rear ports (`J3`, `J4` USB-A and `J5`, `J1` USB-C `HRO TYPE-C-31-M-12` at +1.71 mm) within **0.04 mm** while keeping the 1.60 mm PCB clear underneath (+0.50 mm above `B.Cu`). `J3`/`J4` are placed at `(9.5, 2.5)` and `(27.0, 2.5)` with `13.50 × 10.60 mm` (R0.5 corner) `Edge.Cuts` sink notches, `90 Ω` differential pairs on `F.Cu` over solid `In1.Cu` GND, and `B.Cu` perimeter `SHIELD` tie. `kicad-cli` ERC 0 errors; DRC **0 errors**, **0 unconnected**, **0 schematic parity issues** (only the 4 pre-existing `J1`/`J5` silkscreen edge-clipping warnings). Exported fab package: `fab-rev1.4/` (`Dachshund70-Hub-rev1.4.step`, `-bom.csv`, `-cpl.csv` — double-check `C2763019` CPL 180° orientation in JLCPCB 3D viewer before ordering).

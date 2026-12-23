@@ -6,6 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v19 (clean corner above the right arrow key, 5 mm insert holes) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v19-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v63/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v19-report-v11.pdf`.** Replaces rev4-v18 (v62). Only the top shell changed; the bottom shell and knob are re-exported under the same number. Hub rev 1.5, port openings, screws, feet and the 19.0 mm front height are unchanged.
+  - Corner above the right arrow key: the wall beside the screen was a separate ledge that hung 1.1 mm lower than the edge next to it. It is now one flat wall with one corner radius, one top chamfer and a level bottom edge. Gap to the keycaps 0.45 to 0.55 mm; wall 0.82 mm. The opening beside the last F key matches it.
+  - The top shell's eight insert holes were 4.0 mm deep (my mistake; JLC's form asks for 5.0). They are 5.0 mm now, with the boss tops raised 0.3 mm inside: 0.8 mm left over each hole, 0.78 mm up to the plate. The bottom shell's two were already 5.0 mm.
+  - Hub rev 1.5 placement file replaced by the corrected v02 from the JLC cart branch (the first had U1 to U6 turned 90 degrees and the ports 1.46 to 5.05 mm off). `hardware/export_fab.py` now comes from that branch too, and its hub tag is `rev1.5-v02`.
+  - Checks passed: watertight, valid STEP, 2,686 part solids, scale and shift fits, play, outside against v62, thin walls, strength (the wall beside the screen peaks at 37 MPa, was 49). Resin 294.2 cm3. Nothing printed or ordered.
+
 ### Resin case rev4-v18 and USB hub rev 1.5 (port spacing, encoder support, gasket fit) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v18-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v62/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v18-report-v10.pdf`. Hub files in `hardware/Dachshund70-Hub/fab-rev1.5/`.** Replaces rev4-v17 (v61) and hub rev 1.4; the two only fit each other. Outside shape, screws, feet, inserts (10), foam and the 19.0 mm front height are unchanged.

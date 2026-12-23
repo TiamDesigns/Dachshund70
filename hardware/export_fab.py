@@ -28,6 +28,7 @@ Set KICAD_CLI if kicad-cli isn't at the default Windows install path.
 """
 
 import csv
+import math
 import os
 import subprocess
 import sys
@@ -44,11 +45,31 @@ ASSEMBLED = ["Dachshund70", "Dachshund70-USB", "Dachshund70-Dongle", "Dachshund7
 # Kailh socket centre relative to the switch footprint's origin (midpoint of its two pads), KiCad axes.
 SOCKET_FOOTPRINT = "SW_Hotswap_Kailh_MX"
 SOCKET_OFFSET = (-0.6215, -3.81)
+# Where JLCPCB's part models sit differently from KiCad's footprints: (dx, dy, turn), the offset in the
+# footprint's own KiCad axes (mm, unrotated) and the extra turn in degrees. Read off JLCPCB's placement preview
+# on 2026-12-22 with top-side parts; the offsets are the centre of the footprint's pads.
+JLC_PLACEMENT = {
+    "SOT-23-5": (0, 0, 270),
+    "SOT-23-6": (0, 0, 270),
+    "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": (0, 0, 270),
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (0, -1.46, 0),
+    "USB_A_Receptacle_JingExtension_905-761A2022S10206_C2763019": (0, -5.05, 0),
+}
+# The same for bottom-side parts, by LCSC number (one footprint can need different turns for different parts).
+# Read off the preview of the wired mainboard on 2026-12-22; only the turn is needed.
+JLC_TURN_BOTTOM = {
+    "C179171": 90,      # W25Q64JVSSIQ flash
+    "C97521": 90,       # W25Q128JVSIQ flash
+    "C82942": 90,       # ME6211C33M5G-N regulator
+    "C42411119": 180,   # Abracon AOTA-B201610S3R3-101-T inductor, marked end at pad 1
+    "C5149201": 180,    # SK6812MINI-E LED (the -EA, C5378731, needs no turn)
+    "C20625731": 180,   # ABM8-272-T3 crystal (symmetrical, so only the pin-1 mark moves)
+}
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
-TAGS = {"Dachshund70-Wired": "rev3.1-v01", "Dachshund70-Hub": "rev1.1-v01", "Dachshund70-EPD": "rev1.5-v01",
+TAGS = {"Dachshund70-Wired": "rev3.3-v05", "Dachshund70-Hub": "rev1.5-v02", "Dachshund70-EPD": "rev1.5-v01",
         "Dachshund70-Encoder": "rev5.5-v01", "Dachshund70-Wired-Plate": "v06",
-        "Dachshund70-Wired-Plate-FR4": "v09",
+        "Dachshund70-Wired-Plate-FR4": "v11",
         "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}
 
 
@@ -107,7 +128,7 @@ def assembly(name, out_dir):
         bom = list(csv.DictReader(open(bom_raw, encoding="utf-8")))
         pos = {r["Ref"]: r for r in csv.DictReader(open(pos_raw, encoding="utf-8"))}
 
-    placed, skipped = [], []
+    placed, skipped, lcsc_of = [], [], {}
     with open(os.path.join(out_dir, f"{stem(name)}-bom.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
@@ -125,6 +146,7 @@ def assembly(name, out_dir):
             else:
                 rows[key] = [r["MPN"] or r["Value"], refs, r["Footprint"].split(":")[-1], r["LCSC"]]
             placed += refs
+            lcsc_of.update(dict.fromkeys(refs, r["LCSC"]))
         for comment, refs, fp, lcsc in rows.values():
             w.writerow([comment, ",".join(refs), fp, lcsc])
 
@@ -139,6 +161,14 @@ def assembly(name, out_dir):
                     raise SystemExit(f"{ref}: rotated socket ({rot}); add the rotated offset")
                 # The pos file's Y axis points up, KiCad's down.
                 x, y, side = x + SOCKET_OFFSET[0], y - SOCKET_OFFSET[1], "bottom"
+            elif side == "bottom":
+                rot += JLC_TURN_BOTTOM.get(lcsc_of[ref], 0)
+            elif p["Package"] in JLC_PLACEMENT:
+                dx, dy, turn = JLC_PLACEMENT[p["Package"]]
+                a = math.radians(rot)
+                x += dx * math.cos(a) + dy * math.sin(a)
+                y -= dy * math.cos(a) - dx * math.sin(a)
+                rot += turn
             w.writerow([ref, f"{x:.4f}", f"{y:.4f}", "Bottom" if side == "bottom" else "Top", f"{rot % 360:g}"])
     print(f"{name}: BOM and CPL for {len(placed)} parts; not assembled: {', '.join(skipped) or 'none'}")
 
