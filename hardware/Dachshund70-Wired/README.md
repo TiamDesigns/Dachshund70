@@ -66,8 +66,34 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
   - J4 (13P GH1.25, JST SM13B-GHS-TB footprint; Lingqiang LQ-GH1.25-13PWT, C54618752) at (302.7, 112.0): the
     Waveshare 2.8" Capacitive Touch LCD, in its own pin order: 1 +3V3, 2 GND, 3 not connected (MISO, unused),
     4 LCD_MOSI, 5 LCD_SCK, 6 LCD_CS, 7 LCD_DC, 8 LCD_RST, 9 LCD_BL, 10 TP_SDA, 11 TP_SCL, 12 not connected (TP_INT),
-    13 LCD_RST (TP_RST). Cable: GH1.25 13P double-ended, same direction (pin 1 to pin 1); the cable in the box
-    ends in jumper sockets. The module has its own level shifters and 4.7k I2C pull-ups.
+    13 LCD_RST (TP_RST). Cable: GH1.25 13P with a plug on both ends, pin 1 to pin 1 (see Cables); the cable in
+    the box ends in jumper sockets. The module has its own level shifters and 4.7k I2C pull-ups.
+
+### Cables
+
+| Mainboard | Goes to | Cable | Mapping |
+|---|---|---|---|
+| J1 | Hub J2 | JST SH 1.0 mm, 6-pin, plug on both ends | **Pin 1 to pin 1**, 2 to 2, and so on |
+| J4 | Waveshare 2.8" screen, 13-pin connector | GH 1.25 mm, 13-pin, plug on both ends | **Pin 1 to pin 1**, 2 to 2, and so on |
+| J5 | Bare encoder board | JST SH 1.0 mm, 6-pin, cut in half | Any: the cut end is soldered, counting from J5's pin 1 |
+
+J1 and hub J2 are the same part with the same net on each pin number, and J4 follows the numbers in Waveshare's schematic.
+The hub's J2 is on the front of its board and J1 is on the back of this one; that doesn't change the mapping, because
+turning a connector over doesn't renumber its pins. On all four, pin 1 is on the left when you look at the part from
+above its board with its mouth toward you.
+
+**Don't buy by the words "same" and "reverse".** Sellers describe how the plugs sit on a flat cable, not the pin numbers,
+and the AliExpress sellers checked on 2026-12-22 call a pin 1 to pin 1 cable "reverse"; their "same" cable joins pin 1
+to the last pin. Go by the picture:
+
+- **Right (pin 1 to pin 1):** cable flat, wires not crossing, the two plugs show *opposite* faces (one latch side up, one
+  latch side down). Fold it so both plugs point the same way with the same face up: the colours run in the *same* order.
+- **Wrong (pin 1 to the last pin):** cable flat, wires not crossing, both plugs show the *same* face. Folded the same
+  way, the colours run in *opposite* orders.
+
+Before connecting anything, check with a meter that pin 1 of one plug reaches pin 1 of the other. With the wrong cable
+the hub gets no ground and USB doesn't work. The screen gets 3.3 V on its touch reset pin and no ground, which could damage it.
+For J5, find GND first: with the half cable plugged in, pin 4's wire has continuity to the connector's metal tabs.
 
 ## Pin map (RP2350B)
 
@@ -132,8 +158,8 @@ re-route GND. Ground: `post.sh` puts one via in each cut-off pour area
 
 ## Open checks
 
-- **Screen:** Waveshare 2.8" Capacitive Touch LCD (SKU 27579), bought separately, plus a GH1.25 13P double-ended
-  cable. With the module in hand, confirm its connector's pin order against J4 and that the cable reaches J4.
+- **Screen:** Waveshare 2.8" Capacitive Touch LCD (SKU 27579), bought separately, plus a GH1.25 13P cable
+  with a plug on both ends, pin 1 to pin 1. With the module in hand, confirm its connector's pin order against J4 and that the cable reaches J4.
   Rev 3.1's J4 routing was added to the rev 3.0 board (the J4 nets, COL13/COL14 by J4 and the 3V3 feed only).
 - **1.1 V rail:** check its ripple at bring-up.
 - **Placement at JLC:** L1's dot must land on the silkscreen dot (the end near U2's lower right corner, +1V1).

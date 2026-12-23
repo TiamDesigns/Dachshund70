@@ -18,7 +18,8 @@ track rather than two thermal spokes. Not ordered, not tested.
 - **U1** USBLC6-2SC6 (C7519) ESD protection on D+ and D−, flow-through, its VBUS pin on the fused VBUS.
 - **C1** 100 nF on VBUS.
 - **J2** JST SM08B-SRSS-TB (C160407): 1-2 VBUS, 3 D−, 4 D+, 5 CC1, 6 CC2, 7-8 GND, the same order as the
-  mainboard's J1. The cable is a pre-made JST-SH 8P lead with pin 1 to pin 1 ("same direction").
+  mainboard's J1. The cable is a pre-made JST-SH 8P lead with pin 1 to pin 1. Sellers may call that
+  "reverse"; see Cables in `hardware/Dachshund70-Wired/README.md`.
 
 LCSC stock on 2026-12-05: C165948 345,505; C20988 4,640; C7519 4,265; C160407 144,930.
 
