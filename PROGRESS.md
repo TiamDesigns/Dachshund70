@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v11 (19 mm front, clean encoder cover) (2026-12-22)
+
+- **`hardware/case/Dachshund70-Case-rev4-v11-3dp.sc`; print files and insert drawings `hardware/case/3dp-quote-v55/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v11-report-v07.pdf`.** No board outline, hole or connector changed. Checked against mainboard rev 3.4 (split spacebar) and plate v13.
+  - Front 19.0 mm from desk to bezel, 26.6 mm to the front keycaps. 2.8 mm foam modelled. USB board raised 2.9 mm on blind-hole bosses. Bottom edge rounded 4 mm.
+  - Encoder housing and all four screen standoffs rebuilt: the old patches had left real slots and steps. Standoff posts slimmed to 6.2 mm so J5's wires fit.
+  - Ten JLC-fitted M3 x 4 x 3 inserts per keyboard. F1 moved to the left side (wall 3.41 mm). H1 and H2 have 2.95 mm.
+  - Stress model: the 1 mm strip beside the screen was far too weak; now ribbed (38 MPa under 30 N; 9600 resin bends to 81). The strip behind the screen reaches 81 MPa under 30 N if the glass did not catch it at 0.74 mm.
+  - Resin 269.6 cm3 for both shells (v54: 312.7).
+  - Not proven: flatness, JLC's plus or minus 0.3% over 364 mm (about 1.1 mm) against 0.2 mm of play in the screw holes and tongue, and whether JLC fits inserts in resin. Nothing printed yet.
+
 ### Resin case rev4-v10 (even pockets, tongue and groove) (2026-12-22)
 
 - **Case rev4-v10 (`hardware/case/Dachshund70-Case-rev4-v10-3dp.sc`; JLC3DP files `hardware/case/3dp-quote-v54/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v10-DFX-work-report-v06.pdf`).** No board, hole or connector changed, and no outer face moved more than 0.007 mm.
@@ -1651,7 +1661,3 @@ The mainboard ran only from the battery: with the switch off it was off even on 
 - A host that reads the boot report without ever sending SET_PROTOCOL (a few BIOSes and KVMs) sees no keys while NKRO is on, because keys then go to the NKRO interface. Fn+N switches to 6KRO for such hosts.
 - Doghouse doesn't yet show key labels in the user's OS keyboard layout (AZERTY and so on), edit the status screen layout, or update firmware. The SPEC lists these for later phases.
 - An OLED left on all the time can burn in. It gets an idle timeout with power management in phase 13.
-
-### Case rev4-v11 (work in progress, 2026-12-22)
-
-Not final and not exported. Lower shell is about 164 cm3 (207 in v10), front height 19.0 mm. Both shells were watertight and did not overlap in the first check; edits made after it have not been rechecked. Open items are in `SCHEDULED_TASKS.md`.
