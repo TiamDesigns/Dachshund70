@@ -15,7 +15,8 @@ G = 0.1                     # grid pitch, mm
 CLR = float(os.environ.get("CLR", 0.15))                  # copper clearance, mm (Default netclass)
 HW = 0.075                  # half width of the narrowest track (keep-outs are built for it)
 MARGIN = 0.02               # extra safety on every keep-out
-VIA_D, VIA_DRILL = 0.6, 0.3
+VIA_DRILL = 0.3
+def via_d(name): return 0.6 if name in ('GND', '+3V3', '+1V1', 'VBUS') else 0.5   # as apply_routes.py; signals small to fit between the chip's pins
 HOLE_CLR = 0.25
 EDGE_CLR, CUT_CLR = 0.5, 0.3
 VIA_COST = 3.0              # mm-equivalent
@@ -159,6 +160,11 @@ def mark(L, win, m, n):
     t1[m & (t1 == 0)] = n
 from collections import deque, Counter
 MARGS = tuple(int(m) for m in os.environ.get("MARGS", "40,120,400").split(","))   # GND link search windows (local fixes)
+HIST = [np.zeros((NY, NX), np.float32), np.zeros((NY, NX), np.float32)]   # contested cells cost more each time (mm per mm)
+HISTW = float(os.environ.get('HISTW', 1.0))
+_plan = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'order.json'); PLAN = {}    # plan.py's steps per net: a ripped supply net keeps its widths
+for e in json.load(open(_plan)) if os.path.exists(_plan) else []:
+    if not isinstance(e, str): PLAN.setdefault(e[0], []).append(e)
 QUEUE = deque(); RIPS = Counter(); PEN = 20.0; MAXRIP = int(os.environ.get("MAXRIP", 400)); total = [0]
 INV = {}
 PRE = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {'tracks': [], 'vias': []}
@@ -168,7 +174,8 @@ def seg_cells(L, x1, y1, x2, y2):
     return {(L, int(round((y1 + (y2 - y1) * t / n - Y0) / G - 0.5)), int(round((x1 + (x2 - x1) * t / n - X0) / G - 0.5))) for t in range(n + 1)}
 def stamp_pre():
     for x1, y1, x2, y2, w, L, name in PRE['tracks']: stamp_track(L, x1, y1, x2, y2, w, nid(name))
-    for x, y, name in PRE['vias']: stamp_via(x, y, nid(name))
+    for x, y, name in PRE['vias']: stamp_via(x, y, nid(name), via_d(name))
+    for L in (0, 1): trk[L][:] = 0; trk2[L][:] = 0     # fixed copper can't be ripped, so it's never a victim (hard_keep blocks it)
 
 def region_pin(x0, y0, x1, y1, L):
     i0, i1 = int((x0 - X0) / G), int((x1 - X0) / G); j0, j1 = int((y0 - Y0) / G), int((y1 - Y0) / G)
@@ -182,7 +189,7 @@ def stamp_track(L, x1, y1, x2, y2, w, n):
     core, wc = local_mask([[(x1, y1), (x2, y2)]], w / 2)
     stamp_own(L, core, wc, n)
 
-def stamp_via(x, y, n):
+def stamp_via(x, y, n, VIA_D):
     m, win = local_mask([[(x, y)]], VIA_D / 2 + CLR + HW + MARGIN)
     j0, j1, i0, i1 = win
     for L in (0, 1):
@@ -197,13 +204,13 @@ def rebuild():
     for name, r in ROUTES.items():
         n = nets[name]
         for x1, y1, x2, y2, w, L, _ in r['tracks']: stamp_track(L, x1, y1, x2, y2, w, n)
-        for x, y, _ in r['vias']: stamp_via(x, y, n)
+        for x, y, _ in r['vias']: stamp_via(x, y, n, via_d(name))
 
 def rip(v):
     ROUTES.pop(v, None); TREES.pop(v, None); DONE.pop(v, None); fails.pop(v, None)
 
-def route_net(name, refs=None, region=None):
-    n = nets[name]; w = WIDTH.get(name, 0.15); extra = w / 2 - HW
+def route_net(name, refs=None, region=None, width=None):
+    n = nets[name]; w = width or WIDTH.get(name, 0.15); extra = w / 2 - HW
     plist = [q for q in pins.get(name, []) if refs is None or q['ref'].split('.')[0] in refs]
     plist = [q for q in plist if q['ref'] not in DONE.setdefault(name, set())]
     plist.sort(key=lambda q: (q['x'], q['y']))
@@ -236,7 +243,7 @@ def route_net(name, refs=None, region=None):
                 victims = [v for v in soft if RIPS[v] < 16 and v != "GND" and (v in ROUTES or not os.environ.get("RIPEX"))]   # never rip GND: re-routing it routes the whole net
                 if victims and len(victims) == len(soft):
                     for v in victims:
-                        rip(v); RIPS[v] += 1; total[0] += 1; QUEUE.append([v, None, None])
+                        rip(v); RIPS[v] += 1; total[0] += 1; QUEUE.extend(PLAN.get(v, [[v, None, None]]))
                     rebuild()
                     for marg in (MARGS if name == "GND" else (40, 120, 400)):
                         res = connect(n, name, w, extra, tree, tgt, marg)
@@ -264,8 +271,8 @@ def connect(n, name, w, extra, tree, tgt, marg, soft=False):
     i0 = max(0, min(is_) - marg); i1 = min(NX, max(is_) + marg + 1)
     H, W = j1 - j0, i1 - i0
     eo = edge_ok(w / 2)[j0:j1, i0:i1]
-    K = base_keep if soft else keep
-    OW = base_own if soft else own
+    K = hard_keep if soft else keep
+    OW = hard_own if soft else own
     pas, pen = [], []
     for L in (0, 1):
         k = K[L][j0:j1, i0:i1]
@@ -281,12 +288,12 @@ def connect(n, name, w, extra, tree, tgt, marg, soft=False):
             for T in (trk[L][j0:j1, i0:i1], trk2[L][j0:j1, i0:i1]):
                 o = (T > 0) & (T != n)
                 pp += np.where(o, 1 + 2 * rc[np.clip(T, 0, None)], 0)
-            pen.append(pp * PEN * G)
+            pen.append(pp * PEN * G + HIST[L][j0:j1, i0:i1] * HISTW * G)
         else:
-            pen.append(None)
+            pen.append(HIST[L][j0:j1, i0:i1] * HISTW * G)
     for L, j, i in forced:
         if j0 <= j < j1 and i0 <= i < i1: pas[L][j - j0, i - i0] = True
-    vr = VIA_D / 2 - HW + 0.05
+    VIA_D = via_d(name); vr = VIA_D / 2 - HW + 0.05
     veo = (d_out[j0:j1, i0:i1] >= EDGE_CLR + VIA_D / 2 + MARGIN + 0.08) & (d_cut[j0:j1, i0:i1] >= CUT_CLR + VIA_D / 2 + MARGIN + 0.08)
     base = [((K[L][j0:j1, i0:i1] == 0) | (K[L][j0:j1, i0:i1] == n)) for L in (0, 1)]
     vok = ndimage.binary_erosion(base[0] & base[1], structure=disk(vr), border_value=1) & veo
@@ -304,7 +311,7 @@ def connect(n, name, w, extra, tree, tgt, marg, soft=False):
             a = shifted(idx[L], dj, di, H, W, True); b = shifted(idx[L], dj, di, H, W, False)
             m = (a >= 0) & (b >= 0)
             wt = np.full(int(m.sum()), cst * G)
-            if soft:
+            if soft or HISTW:
                 wt = wt + (shifted(pen[L], dj, di, H, W, True)[m] + shifted(pen[L], dj, di, H, W, False)[m]) / 2
             rows.append(a[m]); cols.append(b[m]); wts.append(wt)
     m = vok & (idx[0] >= 0) & (idx[1] >= 0)
@@ -338,7 +345,7 @@ def connect(n, name, w, extra, tree, tgt, marg, soft=False):
                 blk = T[max(0, j - k):j + k + 1, max(0, i - k):i + k + 1]
                 for o in np.unique(blk):
                     if o > 0 and o != n: hit.add(INV[o])
-            blk = base_keep[L][max(0, j - k):j + k + 1, max(0, i - k):i + k + 1]
+            blk = hard_keep[L][max(0, j - k):j + k + 1, max(0, i - k):i + k + 1]
             if ((blk != 0) & (blk != n)).any(): hit.add('?')
         for a, (L, j, i) in enumerate(cells):
             owners(L, j, i, max(extra + 0.07, 0))
@@ -347,7 +354,10 @@ def connect(n, name, w, extra, tree, tgt, marg, soft=False):
         if '?' in hit:
             hit.discard('?')
             if not hit: return None
-        if hit: return sorted(hit)
+        if hit:
+            for L, j, i in cells:
+                if trk[L][j, i] not in (0, n): HIST[L][max(0, j - 1):j + 2, max(0, i - 1):i + 2] += 1 / 3
+            return sorted(hit)
         # nothing but this net's own copper in the way: the path is legal as it is
     emit(cells, n, name, w)
     return cells
@@ -360,7 +370,7 @@ def emit(cells, n, name, w):
     for c in cells[1:]:
         if c[0] != runs[-1][-1][0]:
             x, y = cxy(c[1], c[2]); r['vias'].append([round(x, 3), round(y, 3), name])
-            stamp_via(x, y, n)
+            stamp_via(x, y, n, via_d(name))
             runs.append([c])
         else:
             runs[-1].append(c)
@@ -415,6 +425,8 @@ for name, els in _els.items():
     pins[name] = newp
 PRE_TREE.clear(); PRE_DONE.clear()
 stamp_pre()
+# what a rip-up search may not cross: pads and the fixed copper, which never moves
+hard_keep = [k.copy() for k in keep]; hard_own = [o.copy() for o in own]
 # existing, rippable routing (argv[5]): loaded as finished routes with their trees
 if len(sys.argv) > 5:
     EX = json.load(open(sys.argv[5]))
@@ -433,9 +445,9 @@ t0 = time.time()
 for step in order:
     QUEUE.append(step if not isinstance(step, str) else [step, None, None])
 while QUEUE:
-    name, refs, region = QUEUE.popleft()
+    name, refs, region, *wd = QUEUE.popleft()      # an optional 4th item is the track width for these links
     if name not in nets: print('no such net', name); continue
-    t = time.time(); route_net(name, refs, region)
+    t = time.time(); route_net(name, refs, region, wd[0] if wd else None)
     print(f'{name} {refs or ""}: {time.time() - t:.1f}s rips {total[0]}', flush=True)
 tracks = [t for r in ROUTES.values() for t in r['tracks']]
 vias = [v for r in ROUTES.values() for v in r['vias']]
@@ -443,3 +455,7 @@ fl = [(k, v) for k, vs in fails.items() for v in vs]
 json.dump({'tracks': tracks, 'vias': vias, 'fails': fl}, open(out_path, 'w'))
 print('done', len(tracks), 'tracks', len(vias), 'vias', len(fl), 'fails', f'{time.time() - t0:.0f}s')
 for f in fl: print('FAIL', f)
+for L in (0, 1):    # where nets fought most: the places that need room
+    blk = ndimage.uniform_filter(HIST[L], 21)[::20, ::20]
+    for k in np.argsort(blk, axis=None)[::-1][:6]:
+        j, i = np.unravel_index(k, blk.shape); print('contested layer %d (%.0f, %.0f): %.2f' % (L, X0 + i * 20 * G, Y0 + j * 20 * G, blk[j, i]))

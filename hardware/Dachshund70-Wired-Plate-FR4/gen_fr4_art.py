@@ -6,9 +6,9 @@ mainboard) and adds, on the top side only:
 - a gold pinstripe that follows the whole plate outline, round every gasket branch;
 - a paw print where each branch's neck meets the plate, and a trail of gold dots along each arm
   up to the gasket sock;
-- the Doghouse Boards logo (left of the spacebar switch) and the Tiam Designs logo (right of it).
+- the Doghouse Boards logo (left of the middle spacebar switch) and the Tiam Designs logo (right of it).
 
-"Gold" is exposed copper with ENIG: copper on F.Cu with a solder mask opening 0.05 mm inside it, the
+"Gold" is exposed copper (OSP finish since v11): copper on F.Cu with a solder mask opening 0.05 mm inside it, the
 same way the plate's switch accent rings are made. Text is black silkscreen on the white mask. The
 outline, every cutout, the switch rings, the gasket nubs and the sock marks are the plain plate's,
 untouched, so the FR4 art plate and the plain plate (or a polycarbonate plate cut from its DXF) are
@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.environ.get("FR4_SRC")
 REPO = os.path.join(HERE, "..", "..")
 MAINBOARD = os.path.join(REPO, "hardware", "Dachshund70-Wired", "Dachshund70-Wired.kicad_pcb")
-GEN_PLATE = os.path.join(REPO, "hardware", "Dachshund70-Plate", "gen_plate.py")
+GEN_PLATE = os.path.join(HERE, "gen_plate.py")   # this plate's own copy: its screen notch is 0.4 mm further left
 BRANCHES = os.path.join(HERE, "branches.json")
 OUT = os.environ.get("FR4_OUT", os.path.join(HERE, "Dachshund70-Wired-Plate-FR4.kicad_pcb"))
 
@@ -59,14 +59,17 @@ DOT_MIN = 0.36               # dot diameter by the sock
 DOT_FROM = 3.4               # first dot, from the nub centre
 DOT_SOCK_CLEAR = 1.0         # last dot ends this far before the sock
 
-# Logos: the two clear fields either side of the spacebar's switch cutout, between the
-# stabiliser rings and the switch ring (KiCad mm).
-DOGHOUSE_FIELD = (106.6, 139.6, 141.9, 159.2)
-TIAM_FIELD = (159.3, 139.6, 196.3, 159.2)
+# Logos: the two clear fields either side of the middle spacebar switch, between its ring and the inner stabiliser
+# rings of the split spacebar's 2.25u keys (KiCad mm). Since v13 they are 13.5 mm wide, so each logo is stacked:
+# mark, first word, gold rule, second word.
+DOGHOUSE_FIELD = (129.4, 139.6, 142.9, 159.2)
+TIAM_FIELD = (159.05, 139.6, 172.55, 159.2)
 FONT = "Inter SemiBold"
 FONT_LIGHT = "Inter SemiBold"  # the small line too: at 1.3 mm caps Medium strokes get close to JLC's 0.15 mm silk minimum
-# v02 (Tiam, 2026-12-07): logos a little smaller.
-LOGO_SCALE = 0.8
+MARK_SIZE = 10.08            # v02 (Tiam, 2026-12-07): 80 % of v01
+WORD_CAP, WORD_SPACING = 1.5, 0.22
+SUB_CAP, SUB_SPACING = 1.28, 0.5
+WORD_MAX = 12.4              # the first word's widest, inside the field
 
 MAX_ERROR = pcbnew.FromMM(0.003)
 ROUND = pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS
@@ -300,44 +303,32 @@ def build(board):
     gold.Simplify()
     pattern = pcbnew.SHAPE_POLY_SET(gold)   # pinstripe and branch art: on both sides (the logos are front only)
 
-    k = LOGO_SCALE
-    # Doghouse Boards, left of the spacebar switch.
-    x0, y0, x1, y1 = DOGHOUSE_FIELD
-    words = text_poly(board, "DOGHOUSE", 0, 0, 2.5 * k, FONT, spacing=0.32 * k)
-    sub = text_poly(board, "BOARDS", 0, 0, 1.6 * k, FONT_LIGHT, spacing=0.62 * k)
-    ms = 12.6 * k
-    gap = 2.4 * k
-    total = ms + gap + max(width_of(words), width_of(sub))
-    lx = (x0 + x1) / 2 - total / 2
-    cy = (y0 + y1) / 2
-    house, bone = doghouse_mark(lx, cy - ms / 2, ms)
-    white.BooleanAdd(house)
-    gold.BooleanAdd(bone)   # the silkscreen is cut back round it below
-    iw = ms
-    tx = lx + iw + gap
-    white.BooleanAdd(text_poly(board, "DOGHOUSE", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.32 * k))
-    white.BooleanAdd(text_poly(board, "BOARDS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
-    # Thin gold rule between the two words.
-    rule_w = width_of(words)
-    gold.BooleanAdd(poly([(tx, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k + 0.3), (tx, cy + 0.55 * k + 0.3)]))
+    def stacked(field, mark, word, sub):
+        """Lay one logo out down the middle of its field; returns the mark's (silk, gold)."""
+        x0, y0, x1, y1 = field
+        cx = (x0 + x1) / 2
+        height = MARK_SIZE + 1.5 + WORD_CAP + 0.65 + 0.3 + 0.65 + SUB_CAP
+        y = (y0 + y1) / 2 - height / 2
+        parts = mark(cx - MARK_SIZE / 2, y, MARK_SIZE)
+        y += MARK_SIZE + 1.5 + WORD_CAP
+        w1 = text_poly(board, word, cx, y, WORD_CAP, FONT, align="centre", spacing=WORD_SPACING)
+        w2 = text_poly(board, sub, cx, y + 0.65 + 0.3 + 0.65 + SUB_CAP, SUB_CAP, FONT_LIGHT, align="centre", spacing=SUB_SPACING)
+        if max(width_of(w1), width_of(w2)) > WORD_MAX:
+            raise SystemExit(f"{word}/{sub}: {width_of(w1):.2f}/{width_of(w2):.2f} mm wide, over {WORD_MAX}")
+        white.BooleanAdd(w1)
+        white.BooleanAdd(w2)
+        half = max(width_of(w1), width_of(w2)) / 2
+        gold.BooleanAdd(poly([(cx - half, y + 0.65), (cx + half, y + 0.65), (cx + half, y + 0.95), (cx - half, y + 0.95)]))
+        return parts
 
-    # Tiam Designs, right of the spacebar switch.
-    x0, y0, x1, y1 = TIAM_FIELD
-    ms = 12.6 * k
-    words = text_poly(board, "TIAM", 0, 0, 2.5 * k, FONT, spacing=0.5 * k)
-    sub = text_poly(board, "DESIGNS", 0, 0, 1.6 * k, FONT_LIGHT, spacing=0.62 * k)
-    total = ms + gap + max(width_of(words), width_of(sub))
-    lx = (x0 + x1) / 2 - total / 2
-    cy = (y0 + y1) / 2
-    tile, tee, slashes = tiam_mark(lx, cy - ms / 2, ms)
+    # Doghouse Boards left of the middle spacebar switch, Tiam Designs right of it. The silkscreen is cut back
+    # round the gold (the bone, the slashes) below.
+    house, bone = stacked(DOGHOUSE_FIELD, doghouse_mark, "DOGHOUSE", "BOARDS")
+    white.BooleanAdd(house)
+    gold.BooleanAdd(bone)
+    tile, tee, slashes = stacked(TIAM_FIELD, tiam_mark, "TIAM", "DESIGNS")
+    white.BooleanAdd(minus(tile, tee))
     gold.BooleanAdd(slashes)
-    white.BooleanAdd(minus(tile, tee))   # the gold slashes are cut out of it below, with SILK_INSET round them
-    tx = lx + ms + gap
-    white.BooleanAdd(text_poly(board, "TIAM", tx, cy - 0.25 * k, 2.5 * k, FONT, spacing=0.5 * k))
-    white.BooleanAdd(text_poly(board, "DESIGNS", tx + 0.05, cy + 3.0 * k, 1.6 * k, FONT_LIGHT, spacing=0.62 * k))
-    rule_w = max(width_of(words), width_of(sub))
-    # Two short terracotta-style slashes become a gold rule here too, matching the Doghouse side.
-    gold.BooleanAdd(poly([(tx, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k), (tx + rule_w, cy + 0.55 * k + 0.3), (tx, cy + 0.55 * k + 0.3)]))
 
     # Cut the black details back out of the gold, keep all copper clear of every edge and away
     # from the existing rings (they're separate islands, 0.3 mm apart at least).
@@ -392,14 +383,14 @@ STACKUP = """\t\t(stackup
 \t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "White") (thickness 0.01))
 \t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
 \t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "Black"))
-\t\t\t(copper_finish "ENIG")
+\t\t\t(copper_finish "OSP")
 \t\t\t(dielectric_constraints no)
 \t\t)
 """
 
 
 def set_stackup(path):
-    """White mask, black silkscreen, ENIG: what the plate is ordered with (and what the
+    """White mask, black silkscreen, OSP: what the plate is ordered with (and what the
     3D render shows). pcbnew's Python can't build a stackup, so it goes into the saved file."""
     with open(path, encoding="utf-8") as f:
         s = f.read()
@@ -435,12 +426,9 @@ def main():
     add_fill(board, pattern, pcbnew.B_Cu)
     add_fill(board, pattern_mask, pcbnew.B_Mask)
     for d in list(board.GetDrawings()):
-        # Tiam, 2026-12-07: no label on the back; keep only JLC's order-number marker.
-        if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "plate rev" in d.GetText():
+        # No label on the back (Tiam, 2026-12-07) and no JLC order-number marker (v11: JLC would print it as it is).
+        if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT):
             board.Remove(d)
-        # JLC's order-number marker: in the F-row gap, clear of the flex-cut slots there.
-        elif d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT) and "JLC" in d.GetText():
-            d.SetPosition(pcbnew.VECTOR2I(mm(108.6), mm(61.4)))
     pro = os.path.splitext(OUT)[0] + ".kicad_pro"
     rules = open(pro, encoding="utf-8").read() if os.path.exists(pro) else None
     board.Save(OUT)

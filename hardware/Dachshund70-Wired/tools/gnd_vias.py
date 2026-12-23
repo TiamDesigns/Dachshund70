@@ -9,7 +9,7 @@ import json, sys, math
 from shapely.geometry import Point, Polygon, LineString
 from shapely.ops import unary_union
 g = json.load(open(sys.argv[1])); pre = json.load(open(sys.argv[2])); ONLY = set(sys.argv[3:])
-CX, CY, RX, RY = 179.0, 147.4, 17.0, 13.0          # the MCU block
+CX, CY, RX, RY = 167.5, 147.4, 17.0, 13.0          # the MCU block
 VIA_R, CLR, HOLE_CLR, STUB = 0.3, 0.2, 0.3, 0.3
 obs = []
 for p in g['pads']:

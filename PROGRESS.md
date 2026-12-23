@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Wired mainboard rev 3.4 and FR4 plate v13: split spacebar, no LEDs (2026-12-22)
+
+- **Mainboard rev 3.4.** Tiam cut the per-key LEDs and brought back the split spacebar to get two kits under C$300. One board takes a 6.25u spacebar or 2.25u + 1.75u + 2.25u, hot-swap throughout (79 sockets). Gone: 77 LEDs, 82 capacitors, the 5 V level shifter, the LED power switch and their resistors. The outline, the other 77 switches and the places of J1, J4 and J5 are rev 3.3's. The chip block moved 11.5 mm left with its regulator copper unchanged.
+- **Encoder socket J5** is now the same 6-pin JST SH as the hub's J1, with a pinout that makes swapping the two cables harmless. All cables on the board's J1/J5 are now one type.
+- **Pin map** changed (`hardware/Dachshund70-Wired/README.md`): rows, columns 7 to 14, the encoder and two screen lines moved. No RP2350 firmware exists yet, so nothing needs porting back; Doghouse's Lights tab has nothing to drive on this board.
+- **FR4 plate v13.** Cutouts for the split spacebar beside the 6.25u one, logos stacked to fit between them. Outline, branches and gasket spots unchanged. Plate model: 100 µm/N mean (v11 99), 1.87× spread (1.86×), 93 MPa at the arm roots (same).
+@@CHECKS@@
+- Not ordered, not tested on hardware.
+
 ### Wired mainboard rev 3.3 and the JLC cart (2026-12-22)
 
 - **Mainboard rev 3.3.** Compared with Raspberry Pi's *Hardware design with RP2350*, two things were off: L1 was a stand-in with no polarity mark, and the regulator's 4.7 µF input capacitor sat 13 mm from its pin. L1 is now the recommended Abracon AOTA-B201610S3R3-101-T with a silkscreen dot at its +1V1 end, and L1, C9, C10, C27 and R11 sit as on Raspberry Pi's minimal board (C9 1.2 mm, C10 2.2 mm from the pins). USB D+/D- to R1/R2 were re-routed around them. All 77 switches, the outline and the connectors are unchanged. DRC 0 errors and 0 unconnected, schematic parity clean, ERC 0.

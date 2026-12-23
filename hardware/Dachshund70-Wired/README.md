@@ -1,19 +1,21 @@
 # Dachshund70 wired mainboard
 
-Rev 3.3 (2026-12-22). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
-radio, no battery, an RP2350B, an SK6812MINI-EA under every key and hot-swap sockets on every key. KiCad 10, 2 layers,
-every part on the back. Rev 3.0 has a 6.25u spacebar only (77 keys), the RP2350B and its parts under the spacebar,
-and an outline that stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab under the bottom row out to x 326
-(below y 140) for the arrow cluster. The old MCU column right of Delete/Backspace/Enter/Up is gone; the screen and
-encoder sit there in the case, cabled to three connectors on the board's right edge.
+Rev 3.4 (2026-12-22). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+radio, no battery, an RP2350B and hot-swap sockets on every key. KiCad 10, 2 layers, every part on the back. The
+spacebar is either one 6.25u key or a 2.25u + 1.75u + 2.25u split, on the same board. There are no per-key LEDs. The
+RP2350B and its parts sit under the spacebar and the outline stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab
+under the bottom row out to x 326 (below y 140) for the arrow cluster. The screen and encoder sit right of the keys in
+the case, cabled to three connectors on the board's right edge.
 
-Status: schematic ERC 0; board DRC 0 unconnected, 0 clearance errors, schematic parity clean (kicad-cli 10.0 in
-Docker; the remaining warnings are library-footprint mismatches, silkscreen, dangling LED_5V rail ends and starved
-thermals). 3D model: `hardware/step/Dachshund70-Wired-v11.step` (the RP2350B and the two buttons have no model in
-KiCad's library, so they're missing). Order files: `python hardware/export_fab.py` (`Dachshund70-Wired-rev3.3-*`).
-Not ordered, not tested. No firmware yet: the RP2350 port is in `SCHEDULED_TASKS.md`.
+@@STATUS@@
 
-Rev 3.2 (2026-12-12) keeps the schematic, outline, parts and plug positions of rev 3.1. It widens the supply tracks, adds
+**Rev 3.4 (2026-12-22, Tiam)** cuts the 77 LEDs with everything that only served them (level shifter U4, power switch
+Q1/Q2, R6-R9, 82 capacitors) and brings back the split spacebar: two more hot-swap sockets, one more 2u stabiliser and no
+6.25u one of its own (its holes are the outer holes of the split's two 2u stabilisers, 0.03 mm off). The outline, the
+other 77 switches and the connectors' places are rev 3.3's. The chip block moved 11.5 mm left, between the split's middle
+and right switches, with rev 3.3's regulator copper as it was. J5 is now the same 6-pin part as J1, and the pin map changed (both below).
+
+Rev 3.2 (2026-12-12) kept the schematic, outline, parts and plug positions of rev 3.1. It widens the supply tracks, adds
 270 ground vias, joins up starved ground pads and prints SCREEN, KNOB and USB beside J4, J5 and J1. DRC: 0 unconnected, 0
 parity, 11 warnings (10 dangling rail or stub ends, 1 library mismatch).
 
@@ -38,27 +40,23 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
 
 ## What's on it
 
-- **RP2350B** (U1, QFN-80, 10 × 10 mm, at (179, 147.4) under the spacebar) with a 16 MB W25Q128JVSIQ flash (U2), 12 MHz
+- **RP2350B** (U1, QFN-80, 10 × 10 mm, at (167.5, 147.4) under the spacebar) with a 16 MB W25Q128JVSIQ flash (U2), 12 MHz
   crystal (Y1, ABM8-272-T3, 15 pF, 1k on XOUT), its own 1.1 V switching regulator (L1 Abracon AOTA-B201610S3R3-101-T
   3.3 µH, C42411119, C9/C10 4.7 µF, VREG_AVDD through R11 33 Ω with C27), 100 nF on the power pins, BOOT (SW1) and RESET (SW2)
   buttons right of the chip, and SWDIO/SWCLK test pads. The ROM has a UF2 bootloader (hold BOOT at reset). The
-  block is the Dachshund100's (`hardware/Dachshund100/`), copper and all, shifted 4.76 mm down.
-- **77 keys**, 6.25u spacebar only (row 5, col 6, one 6.25u stabiliser; 2u stabilisers under Backspace, Enter and
-  LShift), Kailh-pattern hot-swap sockets (HanElectricity CPG151101S11-2, C49352235) on every key, a 1N4148W per
-  key, COL2ROW. Same key positions and matrix as rev 2.0 (switch refs SW<row+1><col>).
-- **77 SK6812MINI-EA** reverse-mount LEDs (same pinout as the -E, but MSL 3, so JLC can use Economic assembly), one under each key at the switch's LED window, each with a 100 nF cap.
-  The chain is serpentine from the bottom-left: LED1 is Left Ctrl, the bottom row runs left to right to LED9 (Right
-  arrow), the next row right to left, and so on; LED77 is Esc.
-- **LED power:** Q1 (AO3401A) switches VBUS to LED_5V, driven by Q2 (2N7002) from LED_EN (100k pull-down), slow
-  turn-on through R6/C19; U4 (74AHCT1G125) on LED_5V lifts the data to 5 V (33 Ω out). LED_5V runs along each row
-  on 0.6-0.8 mm rails fed from a trunk at the left edge.
+  regulator, supply and crystal copper round the chip is rev 3.3's.
+- **77 keys** with the 6.25u spacebar, 79 with the split one: 79 Kailh-pattern hot-swap sockets (HanElectricity
+  CPG151101S11-2, C49352235), a 1N4148W per key, COL2ROW. Row 5's spacebar places: SW604 "Space L" (2.25u, x 112.87),
+  SW606 "Space" (the 6.25u bar's switch and the split's 1.75u middle key, x 150.97) and SW608 "Space R" (2.25u, x 189.07).
+  Switch refs are SW<row+1><col>. For a 6.25u bar, fit its stabiliser in the outermost pair of holes (100.93 and 201.01)
+  and leave SW604 and SW608 empty. Other 2u stabilisers: Backspace, Enter, LShift.
 - **3.3 V** from an ME6211C33 (U3) on VBUS.
 - **Connectors**, all on the back at the right edge (x 303), mouths facing +x into the screen/encoder column of
   the case, pin 1 at the top (smallest y):
-  - J5 (JST SH 5P, SM05B-SRSS-TB, C136657) at y 60.8, beside Delete: the encoder, unchanged pinout 1 COL14, 2 ENC_A,
-    3 GND, 4 ENC_B, 5 ENC_SW (through D114 into row 0, col 14; unused with the switchless encoder rev 5.0). 10 nF
-    (C30, C31) on A and B. As before, J5 is the encoder board's J1 reversed; a straight cable swaps A and B, which
-    only flips the direction in firmware.
+  - J5 (JST SH 6P, SM06B-SRSS-TB, C160405, the same part as J1) at y 60.8, beside Delete: the encoder. 1 not connected,
+    2 ENC_A, 3 ENC_B, 4 GND, 5 COL14, 6 ENC_SW (through D114 into row 0, col 14; unused with the switchless encoder).
+    10 nF (C30, C31) on A and B. It was a 5-pin part up to rev 3.3. J1 and J5 now take the same cable, and a swap does
+    no harm: the hub's VBUS lands on J5's unconnected pin 1. The bare encoder board's three wires go to pins 2 (A), 3 (B) and 4 (G).
   - J1 (JST SH 6P, SM06B-SRSS-TB, C160405) at y 92.6: to the hub board's J2 (or the old USB-C board): 1 VBUS,
     2 D−, 3 D+, 4 GND, 5-6 not connected.
   - J4 (13P GH1.25, JST SM13B-GHS-TB footprint; Lingqiang LQ-GH1.25-13PWT, C54618752) at (302.7, 112.0): the
@@ -71,53 +69,56 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
 
 | GPIO | Net | | GPIO | Net |
 |---|---|---|---|---|
-| 0-3 | not connected | | 26 | LCD_SCK (SPI1 SCK) |
-| 4-10 | COL0-COL6 | | 27 | LCD_MOSI (SPI1 TX) |
-| 11-16 | ROW0-ROW5 | | 28 | LCD_CS (GPIO chip select) |
-| 17-23 | COL7-COL13 | | 29, 31 | not connected (pads boxed in by the fan-out) |
-| 24 | ENC_A | | 30 | LCD_DC |
-| 25 | ENC_B | | 32 | LCD_RST (the LCD and the touch controller) |
-| 40 | LED data (PIO, through U4) | | 42 | LCD_BL (backlight PWM) |
-| 41 | LED_EN | | 43 | COL14 (encoder column) |
-| | | | 46, 47 | TP_SDA, TP_SCL (I2C1) |
+| 0-3 | not connected | | 36 | ENC_A |
+| 4-10 | COL0-COL6 | | 37 | ENC_B |
+| 11-15 | ROW0-ROW4 | | 38 | COL14 (right arrow, encoder) |
+| 16-22 | COL7-COL13 | | 40 | LCD_BL (backlight PWM) |
+| 26 | LCD_SCK (SPI1 SCK) | | 43 | ROW5 |
+| 27 | LCD_MOSI (SPI1 TX) | | 44 | LCD_CS (GPIO chip select) |
+| 30 | LCD_DC | | 46, 47 | TP_SDA, TP_SCL (I2C1) |
+| 32 | LCD_RST (the LCD and the touch controller) | | | |
 
-The rest (33-39, 44, 45) are free. The touch controller's interrupt isn't wired (the channel between the key rows
-to J4 has room for no more lines, and GPIO33-39 are boxed in), so the firmware polls it over I2C. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
+Changed from rev 3.3: ROW5 16 → 43, COL7-13 17-23 → 16-22, COL14 43 → 38, ENC_A/B 24/25 → 36/37, LCD_CS 28 → 44, LCD_BL
+42 → 40; 40/41 were the LEDs. The rest are not connected. The touch controller's interrupt isn't wired, so the firmware
+polls it over I2C. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
 rows low, read columns): the RP2350's erratum E9 makes its internal pull-downs unreliable.
 
 ## Power budget
 
-Bus-powered through the hub. 77 LEDs at full white would draw about 2.7 A, far over USB's 500 mA, and the hub
-shares the PC's port with the back ports. The firmware must cap the LEDs' total current (about 300 mA by default)
-and turn LED_EN off in USB suspend.
+Bus-powered through the hub. The chip and the screen (its backlight is the largest load) stay far under USB's 500 mA; the
+hub shares the PC's port with the back ports.
 
 ## Layout notes
 
-- Two layers. Matrix mostly horizontal on the front, vertical on the back. The MCU block (U1, flash, crystal,
-  regulator, decoupling, buttons, U3/U4/Q1/Q2) sits under the spacebar between the stabiliser holes, with the
-  Dachshund100's fan-out, power rings and decoupling copper reused as fixed copper.
+- Two layers. Matrix mostly horizontal on the front, vertical on the back. The chip block sits between the split
+  spacebar's middle and right switches, the 3.3 V regulator (U3) right of it. `tools/mcu_copper.json` holds rev 3.3's
+  regulator, supply and crystal copper relative to U1, plus the hand-drawn flash bus and USB pair, which stay on one layer.
 - VBUS and USB D+/D− run from J1 at the right edge to the chip (about 120 mm), +3V3 to J4 likewise. D+/D− are
   ordinary 0.15 mm tracks, fine for 12 Mbit/s full speed.
 - The connector pins escape on short straight back-side stubs (`tools/stubs.py`) so the router can reach them.
 - Ground: a pour on both layers with one via per cut-off pour area (no via grid), plus short ground links where a
-  pad sat in a cut-off island (the MCU's exposed pad, the crystal, a few caps, LED16, J5 pin 3). Near J5 the
-  row 0 LED_5V rail narrows to 0.5 mm and steps up 1 mm for 3 mm to make room for J5's ground via.
-- **Core regulator (rev 3.3).** L1, C9 (4.7 µF in), C10 (4.7 µF out), C27 and R11 sit where Raspberry Pi's RP2350
+  pad sat in a cut-off island (the MCU's exposed pad, the crystal, a few caps).
+- **Core regulator (since rev 3.3).** L1, C9 (4.7 µF in), C10 (4.7 µF out), C27 and R11 sit where Raspberry Pi's RP2350
   minimal board has them, mirrored for the back side. VREG_LX runs between C9's and C10's pads straight to L1 pad 2,
   with no via; it used to go through two. C9 is 1.2 mm from the VREG_VIN pin (13 mm in rev 3.2), C10 2.2 mm from
   VREG_LX (6.6 mm). C9 and C10 use the reference board's pad spacing so the track fits. L1 is polarised: its dot is
   pad 1, the +1V1 end, marked on the silkscreen. The B.Cu pour is kept out from under L1 and the switching track
   (rule area VREG). The two capacitors' grounds go to VREG_PGND first, then down two vias.
-- Netclasses: Default 0.15 mm track and clearance, Power (LED_5V, VBUS) 0.5 mm.
+- Signal vias are 0.5 mm with a 0.3 mm hole (0.6 up to rev 3.3) so they fit between the chip's pins; supply and ground vias
+  are 0.6 mm. Both are JLC standard, at no extra charge.
+- Netclasses: Default 0.15 mm track and clearance, Power (VBUS) 0.5 mm.
 
 ## How it was made
 
 Generated with the Dachshund100's tools, in `tools/`, run in Docker (`kicad/kicad:10.0`; `kpy` runs python with
-pcbnew): `layout.py` (keys, LEDs, outline) and `circuit.py` (parts and nets) → `gen_sch.py` (schematic, a label on
+pcbnew): `layout.py` (keys, outline) and `circuit.py` (parts and nets) → `gen_sch.py` (schematic, a label on
 every pin) → netlist → `gen_pcb.py` (placement from the layout and `place_mcu.json`); `tools/build.sh` does these.
-Then `export_geom.py`, `rails.py` (LED_5V rails), `plan.py` (net order) and `router.py` (0.1 mm grid Dijkstra on
-both layers), and `post.sh` (snap, prune, apply, pour, stitch, refill, DRC, drop one-sided vias). Lessons:
-route with `MAXRIP=0` and fix the last failures by re-routing a few neighbouring nets; never let the router rip or
+Then
+`tools/route.sh`: `export_geom.py`, the fixed copper (`mcu_pre.py`, `stubs.py`, `gnd_vias.py`), `plan.py` (net order) and
+`router.py` (0.1 mm grid Dijkstra on both layers), matrix trunks first. `retry.py` re-routes the nets that failed, several
+tries side by side, letting them push others aside. `post.sh` finishes (snap, prune, apply, pour, stitch, refill, DRC, drop
+one-sided vias). Lessons:
+never let the router rip or
 re-route GND. Ground islands: `export_fill.py` + `gnd_islands.py` list them; `split_pre.py` marks the nets that
 may move, and `NOPRETREE=1 RIPEX=1 MAXRIP=8 MARGS=40 router.py geom order out pre ex` routes a short GND link from
 the island's pads, re-routing only those nets; `replace_nets.py` writes the result back. Saving the board rewrites
@@ -130,5 +131,4 @@ the island's pads, re-routing only those nets; `replace_nets.py` writes the resu
   Rev 3.1's J4 routing was added to the rev 3.0 board (the J4 nets, COL13/COL14 by J4 and the 3V3 feed only).
 - **1.1 V rail:** check its ripple at bring-up.
 - **Placement at JLC:** L1's dot must land on the silkscreen dot (the end near U2's lower right corner, +1V1).
-- The case: the board no longer reaches under the screen column, so the case's mainboard pockets and the
-  connector cut-outs need re-checking against `Dachshund70-Wired-v11.step` (`SCHEDULED_TASKS.md`).
+- **Split spacebar:** no board has been built; try both layouts' stabilisers in the shared holes on the first one.

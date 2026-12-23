@@ -67,9 +67,9 @@ JLC_TURN_BOTTOM = {
 }
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
-TAGS = {"Dachshund70-Wired": "rev3.3-v05", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
+TAGS = {"Dachshund70-Wired": "rev3.4-v01", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
         "Dachshund70-Encoder": "rev5.5-v01", "Dachshund70-Wired-Plate": "v06",
-        "Dachshund70-Wired-Plate-FR4": "v11",
+        "Dachshund70-Wired-Plate-FR4": "v13",
         "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}
 
 

@@ -111,16 +111,20 @@ def fallback(groups, main, fill, find, safe):
         added += done
     return added
 for it in range(12):
-    zones = {z.GetLayer(): z for z in b.Zones()}
+    zones = {z.GetLayer(): z for z in b.Zones() if not z.GetIsRuleArea()}
     fill = {L: zones[L].GetFilledPolysList(L) for L in LAYERS}
+    boxes = {}
+    for L in LAYERS:
+        boxes[L] = [(i, fill[L].Outline(i).BBox()) for i in range(fill[L].OutlineCount())]
+        for _, bb in boxes[L]: bb.Inflate(F(0.02))
     nodes = [(L, i) for L in LAYERS for i in range(fill[L].OutlineCount())]
     parent = {n: n for n in nodes}
     def find(a):
         while parent[a] != a: parent[a] = parent[parent[a]]; a = parent[a]
         return a
     def where(L, p):
-        for i in range(fill[L].OutlineCount()):
-            if fill[L].Outline(i).PointInside(p, F(0.01)): return (L, i)
+        for i, bb in boxes[L]:
+            if bb.Contains(p) and fill[L].Outline(i).PointInside(p, F(0.01)): return (L, i)
     links = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetCode() == gnd.GetNetCode()]
     links += [p.GetPosition() for f in b.GetFootprints() for p in f.Pads()
               if p.GetNetCode() == gnd.GetNetCode() and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]

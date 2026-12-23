@@ -1,10 +1,10 @@
-# Adds GND pours on both copper layers (whole board), fills them and saves.
+# Adds GND pours on both copper layers (whole board), fills them and saves. Rule areas (VREG) stay.
 import pcbnew, sys
 b = pcbnew.LoadBoard(sys.argv[1])
 F = pcbnew.FromMM
 bb = b.GetBoardEdgesBoundingBox()
 gnd = b.FindNet('GND')
-for z in list(b.Zones()):
+for z in [z for z in b.Zones() if not z.GetIsRuleArea()]:
     b.Remove(z)
 for L in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(b)
@@ -19,4 +19,4 @@ for L in (pcbnew.F_Cu, pcbnew.B_Cu):
     b.Add(z)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(sys.argv[1])
-print('zones', len(list(b.Zones())))
+print('zones and rule areas', len(list(b.Zones())))

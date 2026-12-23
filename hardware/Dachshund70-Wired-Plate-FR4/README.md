@@ -1,8 +1,9 @@
 # Dachshund70 wired plate, FR4 art edition
 
 A dressed-up version of the wired switch plate (`hardware/Dachshund70-Wired-Plate/`, v06), ordered from JLC as a
-plain 2-layer 1.6 mm FR4 PCB with **white solder mask, black silkscreen and ENIG**. The switch and stabiliser
-cutouts and the outline are the v06 plate's. Since v05 the **gasket branches differ** (tuned for FR4, see "Flex and
+plain 2-layer 1.6 mm FR4 PCB with **white solder mask, black silkscreen and OSP** (bare copper art). The
+outline is the v06 plate's, with the right edge beside the screen moved 0.4 mm; the switch and stabiliser cutouts are the
+mainboard's (rev 3.4: a 6.25u or a 2.25u + 1.75u + 2.25u spacebar). Since v05 the **gasket branches differ** (tuned for FR4, see "Flex and
 gaskets") and there are flex-cut slots, so the case's sock pockets for this plate are not the polycarbonate plate's.
 
 Both sides get a gold accent ring round every switch and stabiliser cutout (0.25 mm from the cut; JLC's minimum
@@ -11,11 +12,11 @@ copper-to-routed-edge is 0.2 mm), the pinstripe and the branch art. The logos ar
 - **Pinstripe:** a 0.4 mm gold line 0.26 mm inside the whole outline, round every gasket branch and slot.
 - **Branches:** a paw print where each branch's neck meets the plate, and a trail of gold dots along both arms,
   shrinking from 0.62 to 0.36 mm, that stops 1 mm short of the sock.
-- **Doghouse Boards logo**, left of the spacebar's switch: its own house-shaped badge, the same height and visual
+- **Doghouse Boards logo**, left of the spacebar's middle switch, between the split spacebar's cutouts: its own house-shaped badge, the same height and visual
   weight as the Tiam Designs tile: black silkscreen roof and walls, a negative-space line under the eaves and an
   arched negative-space door, and a gold bone on the gable; "DOGHOUSE / BOARDS" in black Inter with a gold rule
   between the words.
-- **Tiam Designs logo**, right of the spacebar's switch: the tile mark (`tiamdesigns-mark-on-light.svg`) redone for
+- **Tiam Designs logo**, right of it: the tile mark (`tiamdesigns-mark-on-light.svg`) redone for
   FR4: the tile in black silkscreen, the T as negative space (white mask) and the two slashes as gold traces, and "TIAM / DESIGNS" set the
   same way as the Doghouse wordmark.
 
@@ -23,7 +24,7 @@ The logos sit under the spacebar, so they show with the keycaps off, like most p
 
 "Gold" is exposed copper: F.Cu with the solder mask opened 0.05 mm inside it, as for the switch rings. All copper
 stays 0.25 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear of any gold. Text is Inter
-(SemiBold, 2.0 mm and 1.28 mm caps; each logo's mark is 10 mm tall), baked into polygons, so the board files don't need the font.
+(SemiBold, 1.5 mm and 1.28 mm caps; each logo stacks its 10 mm mark over the words), baked into polygons, so the board files don't need the font.
 DRC clean (KiCad 10.0.8).
 
 ## Flex and gaskets (v09)
@@ -77,13 +78,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v11-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v13-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **white**, silkscreen black, surface finish **OSP** (Tiam, 2026-12-22: the art shows as bare
 copper and may patina; free, where ENIG gold adds about US$21; HASL would leave the art lumpy and silver), no assembly, Mark on PCB: **Remove Mark** (free). JLC no longer offers "Specify a location", so a JLCJLCJLCJLC
-marker would be printed as it is; it was taken off the back on 2026-12-22, and v11 never had it. The board is 314 × 131 mm with no holes but the cutouts.
+marker would be printed as it is; it was taken off the back on 2026-12-22, and v11 on never have it. The board is 314 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v10.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v13.step`.
 
 ## Versions
 
@@ -105,3 +106,9 @@ v09 (2026-12-07, Tiam): gasket branches re-tuned for less flex (20 mm arms max, 
 relief slots removed (no flex cuts helped in the re-run study). The case's sock pockets must follow.
 v10 (2026-12-12): right edge beside the screen moved 0.4 mm left (KiCad x 306.325), with its pinstripe, because the
 real screen module overlapped v09 by 0.1 mm (0.3 mm clear now, 0.1 mm still under the bezel). Edited in the board file; `NOTCH_LEFT` matches for the next regeneration.
+v11: the JLC marker text removed; OSP instead of gold from 2026-12-22. v12 was only an order-file export, since deleted.
+v13 (2026-12-22, Tiam): cutouts for the split spacebar beside the 6.25u one (mainboard rev 3.4): two more switch cutouts and
+two more stabiliser slots; the outer slots moved 0.04 mm. Logos stacked and narrower to fit between them. Outline and
+branches unchanged, so the case's sock pockets are too. The v09 plate model gives 100 µm/N mean, 130 / 70 (1.87×), the same
+93 MPa at the arm roots, and 87 MPa at most round the spacebar (80 before) at 10 N; moving the front middle branch
+(x 165.8, 170) gains nothing.

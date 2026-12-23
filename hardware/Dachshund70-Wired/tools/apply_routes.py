@@ -12,7 +12,7 @@ for x1, y1, x2, y2, w, L, n in r['tracks']:
     t.SetNet(nets[n]); b.Add(t)
 for x, y, n in r['vias']:
     v = pcbnew.PCB_VIA(b)
-    v.SetPosition(pcbnew.VECTOR2I(F(x), F(y))); v.SetDrill(F(0.3)); v.SetWidth(F(0.6))
+    v.SetPosition(pcbnew.VECTOR2I(F(x), F(y))); v.SetDrill(F(0.3)); v.SetWidth(F(0.6 if n in ('GND', '+3V3', '+1V1', 'VBUS') else 0.5))   # as router.py's via_d
     v.SetNet(nets[n]); b.Add(v)
 b.Save(sys.argv[1])
 print('tracks', len(r['tracks']), 'vias', len(r['vias']))

@@ -1,10 +1,10 @@
 """Build Dachshund70-Wired.kicad_pcb (placement, nets, outline; no copper yet) with KiCad's Python.
 
 usage: python gen_pcb.py <template .kicad_pcb> <netlist from kicad-cli> <out.kicad_pcb>
-Keys, LEDs, diodes and their caps follow layout.py; the MCU block follows place_mcu.json. Everything but the
+Keys and diodes follow layout.py; the MCU block and any moved diode follow place_mcu.json. Everything but the
 switches and stabilisers goes on the back.
 """
-import sys, os, json, math
+import sys, os, json, math, re
 import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -22,7 +22,7 @@ V = lambda x, y: pcbnew.VECTOR2I(F(x), F(y))
 b = pcbnew.LoadBoard(tpl)
 _all = list(b.GetFootprints()) + list(b.GetTracks()) + list(b.Zones()) + list(b.GetDrawings())
 for it in _all: b.Remove(it)
-tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.1'); tb.SetDate('2026-12-07')
+tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.4'); tb.SetDate('2026-12-22')
 tb.SetCompany('Doghouse Boards')
 
 # --- netlist ---
@@ -51,8 +51,6 @@ for k in ks:
     x, y = k['x'], k['y']; s = k['ref'][2:]
     pos[k['ref']] = (x, y, 0, False)
     pos['D' + s] = (x - 7.5, y + 4.0, 90, True)
-    pos['LED%d' % k['led']] = (x, y + 5.08, k['led_rot'], True)
-    pos['C%d' % (100 + k['led'])] = (x + 5.0, y + 5.08, 90, True)
 st = 0
 for k in ks:
     if k['stab']:
@@ -88,7 +86,7 @@ for ref, c in sorted(comps.items()):
         nn = pinnet.get((ref, p.GetNumber()))
         if nn: p.SetNet(net(nn))
     # keep the crowd readable: references on the fab layer only for the per-key parts
-    if ref[:2] in ('D1', 'D2', 'D3', 'D4', 'D5', 'D6') or ref.startswith(('LED', 'ST')) or (ref.startswith('C') and len(ref) == 4 and ref[1] in '12'):
+    if ref[:2] in ('D1', 'D2', 'D3', 'D4', 'D5', 'D6') or ref.startswith('ST') or re.match(r'[CRLY]\d+$|U1$', ref):
         fp.Reference().SetVisible(False)
 
 # --- outline: the key area plus a tab under the right arrow; R5 outer corners, R1 inside the tab's corner ---
@@ -110,6 +108,21 @@ seg((Rr + r, TT), (TR - R, TT)); corner(TR - R, TT + R, R, 270, 360)
 seg((TR, TT + R), (TR, B - R)); corner(TR - R, B - R, R, 0, 90)
 seg((TR - R, B), (L + R, B)); corner(L + R, B - R, R, 90, 180)
 seg((L, B - R), (L, T + R)); corner(L + R, T + R, R, 180, 270)
+
+# --- back silkscreen labels and the no-pour area under the core regulator's coil and switching track ---
+def text(s, x, y, ang, size=1.5):
+    t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetLayer(pcbnew.B_SilkS); t.SetPosition(V(x, y)); t.SetMirrored(True)
+    t.SetTextSize(V(size, size)); t.SetTextThickness(F(size * 0.15)); t.SetTextAngleDegrees(ang); b.Add(t)
+TEXTS = [('KNOB', 303.15, 66.8, 0, 1.0), ('USB', 303.15, 86.1, 0), ('SCREEN', 296.2, 112.0, 90),
+         ('Dachshund70 Wired rev 3.4', 238.0, 157.8, 0, 1.0)]
+for a_ in TEXTS: text(*a_)
+l1 = json.load(open(os.path.join(HERE, 'place_mcu.json')))['L1']
+z = pcbnew.ZONE(b); z.SetLayer(pcbnew.B_Cu); z.SetIsRuleArea(True); z.SetZoneName('VREG')
+z.SetDoNotAllowZoneFills(True)
+for f_ in ('Tracks', 'Vias', 'Pads', 'Footprints'): getattr(z, 'SetDoNotAllow' + f_)(False)
+o = z.Outline(); o.NewOutline()
+for dx, dy in ((-1.1, -1.4), (3.1, -1.4), (3.1, 1.35), (-1.1, 1.35)): o.Append(F(l1[0] + dx), F(l1[1] + dy))
+b.Add(z)
 
 b.Save(out)
 print('footprints', len(b.GetFootprints()), 'nets', len(nets))

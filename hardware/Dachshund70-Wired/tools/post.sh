@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts router output on the board: merge with the fixed LED_5V rails, prune dead ends, add tracks and vias,
+# Puts router output on the board: merge with the fixed copper, prune dead ends, add tracks and vias,
 # pour GND on both layers, one via per cut-off pour island, refill, DRC, drop dangling vias, DRC again.
 # usage: tools/post.sh <routes.json>   (geom.json and pre.json in $W, default /tmp/work; board $B, default the mainboard;
 # $FIXED: the copper prune must keep even where its ends touch nothing, default pre.json)

@@ -7,8 +7,9 @@ which no longer carries the encoder. KiCad 10 project, 2 layers, 1.6 mm FR4.
 parts on both sides; the PEC09 is hand-soldered anyway. So J1 (the JST SH on the bottom) is now **3 solder pads** on the
 bottom, 2.4 x 1.4 mm at 2.5 mm pitch, labelled A, G and B, at (99.2, 89.845 / 92.345 / 94.845). Nothing is assembled:
 order a bare PCB (no BOM or CPL) and hand-solder the PEC09 and 3 wires.
-- Wiring: plug a ready-made JST SH 5-pin cable into the mainboard's J5 (unchanged), cut it to length and solder J5 pin 2
-  (ENC_A) to A, pin 3 (GND) to G and pin 4 (ENC_B) to B. Pins 1 and 5 aren't used. If the knob counts the wrong way,
+- Wiring: plug a ready-made JST SH cable into the mainboard's J5, cut it to length and solder three wires. Mainboard rev
+  3.4 has a 6-pin J5 (the same cable as the hub's): pin 2 (ENC_A) to A, pin 3 (ENC_B) to B, pin 4 (GND) to G; 1, 5 and 6
+  aren't used. Up to rev 3.3 J5 had 5 pins: 2 (ENC_A) to A, 3 (GND) to G, 4 (ENC_B) to B. If the knob counts the wrong way,
   swap A and B. One cable cut in half does two boards.
 - The left edge moved in 1.2 mm (x 95.2 to **96.4**), so the board is 12.5 x 20.8 mm and clears the FR4 art plate in
   case rev4-v8. The two signal traces run straight from their vias to the pads.
