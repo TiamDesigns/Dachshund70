@@ -6,6 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v20 (the plate can go in; daughterboard and assembly check) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v20-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v64/`; report with the build steps `hardware/case/dfx-report/Dachshund70-Case-rev4-v20-report-v12.pdf`.** Replaces rev4-v19 (v63). **v60 to v63 cannot be assembled: do not print them.** Hub rev 1.5, plate v13, port openings, feet and the 19.0 mm front height are unchanged.
+  - Since v60, three screw posts in the top shell sat under the plate's spring arms, so the plate could not go in (my mistake: only the final position had been checked). Screws are now at x -164.5, -62.55, 52.0 and 162.45 mm in both rows, in line with the feet. The pairs at -164.5 and 52 are level with the joint face; the others stand 2 mm into sockets.
+  - Pockets redone as even rows in both shells; three leftover ribs in the bottom shell removed. Resin above the top shell's insert holes is now 2.34 mm at least (was 0.8).
+  - Daughterboard: no overlap, ports clear by 0.35 to 0.43 mm, goes in 17 mm forward, down and back, straight access to its two M3 x 6 pan screws, both cables reach with the case open.
+  - Checks passed: way in for the plate and its parts at eight heights, hinge shut, clash (2,706 parts), scale and shift fits, play, gaskets, strength (twist 49 MPa), watertight, front height. Resin 292.0 cm3. Nothing printed or ordered.
+
 ### Resin case rev4-v19 (clean corner above the right arrow key, 5 mm insert holes) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v19-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v63/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v19-report-v11.pdf`.** Replaces rev4-v18 (v62). Only the top shell changed; the bottom shell and knob are re-exported under the same number. Hub rev 1.5, port openings, screws, feet and the 19.0 mm front height are unchanged.
