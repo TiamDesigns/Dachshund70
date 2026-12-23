@@ -6,11 +6,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### JLC cart with hub rev 1.5 and case v62 (2026-12-23)
+### JLC cart with hub rev 1.5 and case v64 (2026-12-23)
 
-- The cart (not ordered) now has hub rev 1.5 and the v62 shells and knobs instead of hub rev 1.4 and v58. They only fit each other, and v62 is not for ordering: the plate can't be fitted into cases v60 to v63, so case v64 will move two pairs of screw posts. Plate v13 is final. Goods US$213.67; cheapest shipped C$363 as two orders (C$306 to 361 after JLCONE's random discount), import tax extra, coupons unconfirmed.
+- The cart (not ordered) has hub rev 1.5, plate v13 and the v64 shells and knobs, which replace v62. Tiam hasn't approved v64 yet. Goods US$213.29; cheapest shipped C$363 as two orders (C$306 to 360 after JLCONE's random discount), import tax extra, coupons unconfirmed.
 - The hub's first placement file lacked JLC's corrections (10 parts turned or shifted); a corrected v02 was uploaded and all 27 parts checked in JLC's preview. The corrections are in `hardware/export_fab.py` on this branch.
-- Case v63 has 5.0 mm insert holes, as JLC's form asks (v62 had 4.00 mm). It never went into the cart; v64 replaces it. Details: `hardware/fab/Dachshund70-order-notes-v24.md`.
+- All 10 insert holes in v64 measure 5.0 mm deep. Open: the top shell's two left corner holes have 1.95 and 2.24 mm of wall, and JLC's example shows 3.0 mm. Details: `hardware/fab/Dachshund70-order-notes-v25.md`.
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
