@@ -6,6 +6,18 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v13 (smooth scoops, matching joint) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v13-3dp.sc`; print files, insert drawings, front height drawing and before/after pictures in `hardware/case/3dp-quote-v57/`.** Same height, foam, inserts, foot pockets and boards as rev4-v12.
+  - Tiam found a protrusion and missing G2 on the bottom shell's side scoops. The scoop curves started 0.15 mm outside the wall and the edge rounding came before the scoop. Scoops and edge rounding are rebuilt as one surface; all 64 joins between the 29 outer faces measure smooth (worst angle 0.002 degrees).
+  - The groove follows the chamfered tongue: 0.4 mm gap front, back and top, 0.6 mm at the sides. The inner walls and pockets of both shells line up; the top's overhang at the joint went from 1,572 mm2 to 0. A hollow block at the front right that supported nothing is gone.
+  - The ring over the screen glass is 1.71 mm thick (was 1.36), 0.39 mm above the glass (was 0.75). Front-right bezel under 30 N: 0.93 mm sag, 15 MPa (v56: 0.95 mm, 28 MPa).
+  - Strip behind the screen: earlier notes gave 81 MPa under 30 N; that grid was too coarse. With 0.6 x 0.7 x 0.34 mm cells v56 peaks at 181 MPa at the sharp corner and v57 at 122, if nothing supports it. It rests on the glass from about 8 N, at 33 MPa (v56: 9 N, 56 MPa). The load the glass then takes is not modelled.
+  - Bottom shell: palms 16 MPa, 50 N thumb on the floor 24.5 MPa and 3.6 mm sag, twisted on its own 65 MPa (v56: 55). Limit of 9600 resin: 81 MPa.
+  - Case screws are M3 x 8 countersunk, not M3 x 10 (the model's screw bodies still say x10): a 10 mm screw can bottom out in the 5.0 mm hole. Encoder board: 2 thread-forming M2 x 5. Screen: 4 countersunk M2.5 x 12 into the module's standoffs (thread depth unconfirmed).
+  - Front height is 19.0 mm at the bezel's highest point (inner edge) and 18.6 mm at the front corner, with 2 mm feet.
+  - Resin: top 105.5, bottom 173.1, both 278.6 cm3 (v56: 279.0). FreeCAD reads the top STEP as 45 cm3 although it is one valid solid; use the STL if JLC's quote shows about 46. Nothing printed yet.
+
 ### Resin case rev4-v12 (room for print size error, thicker floor) (2026-12-22)
 
 - **`hardware/case/Dachshund70-Case-rev4-v12-3dp.sc`; print files and insert drawings `hardware/case/3dp-quote-v56/`.** Same outside, height, foam, inserts and boards as rev4-v11. Checked against the final mainboard rev 3.4 and plate v13.
