@@ -63,6 +63,7 @@ JLC_TURN_BOTTOM = {
     "C82942": 90,       # ME6211C33M5G-N regulator
     "C42411119": 180,   # Abracon AOTA-B201610S3R3-101-T inductor, marked end at pad 1
     "C5149201": 180,    # SK6812MINI-E LED (the -EA, C5378731, needs no turn)
+    "C49352235": 180,   # HanElectricity hot-swap socket: turned wrong it still fits its pads but covers the post hole
     "C20625731": 180,   # ABM8-272-T3 crystal (symmetrical, so only the pin-1 mark moves)
 }
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
@@ -161,6 +162,7 @@ def assembly(name, out_dir):
                     raise SystemExit(f"{ref}: rotated socket ({rot}); add the rotated offset")
                 # The pos file's Y axis points up, KiCad's down.
                 x, y, side = x + SOCKET_OFFSET[0], y - SOCKET_OFFSET[1], "bottom"
+                rot += JLC_TURN_BOTTOM.get(lcsc_of[ref], 0)
             elif side == "bottom":
                 rot += JLC_TURN_BOTTOM.get(lcsc_of[ref], 0)
             elif p["Package"] in JLC_PLACEMENT:
