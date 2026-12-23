@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v18 and USB hub rev 1.5 (port spacing, encoder support, gasket fit) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v18-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v62/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v18-report-v10.pdf`. Hub files in `hardware/Dachshund70-Hub/fab-rev1.5/`.** Replaces rev4-v17 (v61) and hub rev 1.4; the two only fit each other. Outside shape, screws, feet, inserts (10), foam and the 19.0 mm front height are unchanged.
+  - Ports: USB-A and USB-C were 14.0 mm apart, 14.2 needed. All four are now 20.5 mm apart and sit just behind the floor of one 84 x 10 mm recess, so plug bodies up to 20 mm wide fit side by side and plugs go fully in.
+  - Encoder: its body hung 0.71 mm above the board on three solder pins. It now sits on the board, and a post in the bottom shell stands 0.15 mm under it. It keeps two M2 x 5 screws in resin; M3 inserts don't fit the 4.7 mm walls.
+  - Gaskets: 0.10 mm of air above all 12 sleeves became a 0.25 mm squeeze, and back mount 6 no longer touches at its end.
+  - The square stub at the corner above the arrow keys is gone, with five other tiny steps or gaps.
+  - Checks passed: watertight, valid STEP, 2,686 part solids, scale and shift fits, play, outside and underside against v61, thin walls (new thinnest 0.85 mm at the port bevels), similar strength; hub DRC and ERC 0 errors. Resin 294.2 cm3. Nothing printed or ordered. Not reopened from disk. Two old features show errors in the SolidCraft timeline (v48_BS_CleanRibPokeThru, v54_Top_Fillet_SidePockets); the exported shells are sound.
+
 ### Resin case rev4-v17 (picture review of both shells) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v17-3dp.sc`; print files, insert drawings, front height drawing and pictures of every side in `hardware/case/3dp-quote-v61/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v17-report-v09.pdf`.** Replaces rev4-v16 (v60). Screws, feet, boards, plate, foam and the 19.0 mm front height are unchanged.
