@@ -55,20 +55,27 @@ JLC_PLACEMENT = {
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (0, -1.46, 0),
     "USB_A_Receptacle_JingExtension_905-761A2022S10206_C2763019": (0, -5.05, 0),
 }
-# The same for bottom-side parts, by LCSC number (one footprint can need different turns for different parts).
-# Read off the preview of the wired mainboard on 2026-12-22; only the turn is needed.
+# Bottom-side parts: JLCPCB counts the angle the other way round from KiCad, so it wants 180 minus KiCad's angle
+# (90 and 270 stay, 0 and 180 swap), plus the turn of its part model here, by LCSC number (one footprint can need
+# different turns for different parts). Worked out from the preview of the wired mainboard (rev 3.3 and rev 3.4,
+# 2026-12-22). Polarised parts and the hot-swap sockets still need a look in the preview on every board.
 JLC_TURN_BOTTOM = {
-    "C179171": 90,      # W25Q64JVSSIQ flash
-    "C97521": 90,       # W25Q128JVSIQ flash
-    "C82942": 90,       # ME6211C33M5G-N regulator
+    "C179171": 270,     # W25Q64JVSSIQ flash
+    "C97521": 270,      # W25Q128JVSIQ flash
+    "C82942": 270,      # ME6211C33M5G-N regulator
     "C42411119": 180,   # Abracon AOTA-B201610S3R3-101-T inductor, marked end at pad 1
-    "C5149201": 180,    # SK6812MINI-E LED (the -EA, C5378731, needs no turn)
-    "C49352235": 180,   # HanElectricity hot-swap socket: turned wrong it still fits its pads but covers the post hole
-    "C20625731": 180,   # ABM8-272-T3 crystal (symmetrical, so only the pin-1 mark moves)
+    "C5378731": 180,    # SK6812MINI-EA LED
 }
+
+
+def bottom_angle(rot, lcsc):
+    """JLCPCB's angle for a part on the bottom, from KiCad's."""
+    return 180 - rot + JLC_TURN_BOTTOM.get(lcsc, 0)
+
+
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # Revision and export version in the output names. Boards not listed get no tag.
-TAGS = {"Dachshund70-Wired": "rev3.4-v01", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
+TAGS = {"Dachshund70-Wired": "rev3.4-v02", "Dachshund70-Hub": "rev1.4-v03", "Dachshund70-EPD": "rev1.5-v01",
         "Dachshund70-Encoder": "rev5.5-v01", "Dachshund70-Wired-Plate": "v06",
         "Dachshund70-Wired-Plate-FR4": "v13",
         "Dachshund100": "rev1.0-v01", "Dachshund100-USB": "rev1.0-v01"}
@@ -162,9 +169,9 @@ def assembly(name, out_dir):
                     raise SystemExit(f"{ref}: rotated socket ({rot}); add the rotated offset")
                 # The pos file's Y axis points up, KiCad's down.
                 x, y, side = x + SOCKET_OFFSET[0], y - SOCKET_OFFSET[1], "bottom"
-                rot += JLC_TURN_BOTTOM.get(lcsc_of[ref], 0)
+                rot = bottom_angle(rot, lcsc_of[ref])
             elif side == "bottom":
-                rot += JLC_TURN_BOTTOM.get(lcsc_of[ref], 0)
+                rot = bottom_angle(rot, lcsc_of[ref])
             elif p["Package"] in JLC_PLACEMENT:
                 dx, dy, turn = JLC_PLACEMENT[p["Package"]]
                 a = math.radians(rot)

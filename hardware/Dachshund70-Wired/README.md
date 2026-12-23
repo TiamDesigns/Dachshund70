@@ -10,7 +10,7 @@ the case, cabled to three connectors on the board's right edge.
 Status: schematic ERC 0 errors; board DRC 0 errors, 0 unconnected, schematic parity clean (kicad-cli 10.0 in Docker; the
 only warnings are library-footprint mismatches). 3D models: `hardware/step/Dachshund70-Wired-rev3.4.step` (bare board) and
 `-rev3.4-assembly.step` (with parts; the RP2350B and the two buttons have no model). Order files:
-`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.4-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
+`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.4-v02-*`). Not ordered, not tested. No firmware yet: the RP2350
 port is in `SCHEDULED_TASKS.md`.
 
 **Rev 3.4 (2026-12-22, Tiam)** cuts the 77 LEDs with everything that only served them (level shifter U4, power switch
