@@ -6,6 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v16 (screws moved in, rows mirrored, feet in line) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v16-3dp.sc`; print files, insert drawings, front height drawing and underside pictures in `hardware/case/3dp-quote-v60/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v16-report-v08.pdf`.** Replaces rev4-v15 (v59). Boards, plate, foam and the 19.0 mm front height are unchanged.
+  - Eight case screws at x -145.55, -62.55, 79.45 and 162.45, 11.9 mm in from the front and back edges, front and back rows mirrored. Six feet on the same two lines, midway between the screws (x -104.05, 8.45, 120.95).
+  - The top shell's inserts sit in 9.6 mm bosses (3.0 mm wall) that reach 2 mm into sockets in the bottom shell. Screws are now M3 x 6 countersunk (8) for the case and M3 x 6 pan or button head (2) for the hub; the screen keeps 4 x M2.5 x 12 and the encoder board 2 x M2 x 5.
+  - Lightening pockets are one regular row front and back. Small steps, a 0.05 mm hair and a 0.03 mm slit in the top shell are gone. Known leftovers, hidden: a 0.1 mm ledge in the front-left inside corner and a 0.16 mm level change in the front-right recess of the top shell.
+  - Checked: single watertight solids (STL and STEP), no clash with 2,609 part solids, no overlap at +/-0.15% and +/-0.3% scale or 0.35 mm shifts, play 0.40 mm front/back and 0.49 mm sideways, outside within 0.03 mm of v59 away from screws and feet. Strength against 81 MPa: 200 N palms 15.8 MPa, 50 N on the floor 20.4 MPa, bottom alone in twist 48.2 MPa, top shell 57 MPa at worst. Resin 293.3 cm3. Nothing printed yet.
+  - A copy saved before the last seven floor-edge fillets reopened in 37 minutes with the same shell volumes; the final file has not been reopened.
+
 ### Resin case rev4-v15 (pockets for the 30 x 9 x 2 mm feet) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v15-3dp.sc`; print files, insert drawings, front height drawing, underside and before/after pictures in `hardware/case/3dp-quote-v59/`.** Replaces rev4-v14 (v58). Only the bottom shell changed.
