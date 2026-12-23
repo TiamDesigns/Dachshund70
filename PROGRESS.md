@@ -6,6 +6,12 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v17 (picture review of both shells) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v17-3dp.sc`; print files, insert drawings, front height drawing and pictures of every side in `hardware/case/3dp-quote-v61/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v17-report-v09.pdf`.** Replaces rev4-v16 (v60). Screws, feet, boards, plate, foam and the 19.0 mm front height are unchanged.
+  - 57 pictures drawn from the print files showed six small faults the number checks had passed, all fixed: a ridged patch and hairline slit at the key opening's corner by the knob, the screen guard's hooked front end, a stray 0.15 mm level in the recess beside the front-right screw, a 0.07 mm ridge in the back-right corner pocket (0.02 mm left), an unfinished round in the front-left inside corner, and a support rib standing 0.9 mm past its pad in the hub bay.
+  - All v60 checks repeated and passed: watertight, valid STEP, 2,609 part solids, scale and shift fits, play, thin walls, outside within 0.03 mm of v60 apart from the fixes, same strength. Resin 293.3 cm3. FreeCAD adds the top shell's STEP volume up as 46 cm3 (v60 too) although its mesh is 108.5: use the STL if a quote looks wrong. Nothing printed yet; the final .sc has not been reopened from disk.
+
 ### Resin case rev4-v16 (screws moved in, rows mirrored, feet in line) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v16-3dp.sc`; print files, insert drawings, front height drawing and underside pictures in `hardware/case/3dp-quote-v60/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v16-report-v08.pdf`.** Replaces rev4-v15 (v59). Boards, plate, foam and the 19.0 mm front height are unchanged.
