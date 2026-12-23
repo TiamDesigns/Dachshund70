@@ -6,6 +6,13 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v15 (pockets for the 30 x 9 x 2 mm feet) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v15-3dp.sc`; print files, insert drawings, front height drawing, underside and before/after pictures in `hardware/case/3dp-quote-v59/`.** Replaces rev4-v14 (v58). Only the bottom shell changed.
+  - Tiam ordered 30 x 9 x 2 mm self-adhesive black rubber feet, six per keyboard. The six pockets are now 30.6 x 9.6 x 1.5 mm with R2.3 corners (0.29 mm of space round a foot with R2 corners), at x -94 / 8.45 / 110.9, y -68.2 and 68. The floor is thicker above the front feet, and the pad under the hub is wider. All six feet are in the model.
+  - Front height stays 19.0 mm with a 2.0 mm foot. If the adhesive adds thickness, the front rises by the same amount.
+  - Checked: no clash with the feet, hub, mainboard, plate or foam; no overlap at +/-0.15% and +/-0.3% scale or 0.35 mm shifts; watertight single bodies; the bottom's STEP reads as one valid solid. Strength on a 1.5 mm grid against 81 MPa: 200 N palms 17.8 MPa and 1.6 mm, 50 N on the floor 20.9 MPa and 2.4 mm, bottom shell alone in twist 65.6 MPa. Resin 279.1 cm3. Nothing printed yet, and the feet have not been measured.
+
 ### Resin case rev4-v14 (room at the middle back tongue) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v14-3dp.sc`; print files, insert drawings and front height drawing in `hardware/case/3dp-quote-v58/`.** Replaces rev4-v13 (v57); everything else is the same.
