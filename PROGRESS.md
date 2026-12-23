@@ -6,6 +6,12 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v21 (3 mm walls round the two left corner inserts) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v21-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v65/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v21-report-v13.pdf`.** Replaces rev4-v20 (v64). Hub rev 1.5 and plate v13 unchanged.
+  - The two left corner screws moved 1.05 mm outward in both shells, to x -165.55 mm. The wall round their inserts is 3.0 mm (front, was 1.95) and 3.23 mm (back, was 2.24). It could not grow inward: a gasket sock passes 0.4 mm away. The empty hole tips, 2 mm past the insert, now have 1.6 mm of resin at the nearest (was 2.2).
+  - All the v64 checks were repeated on the v65 files and pass. Resin 292.0 cm3. Nothing printed or ordered.
+
 ### Resin case rev4-v20 (the plate can go in; daughterboard and assembly check) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v20-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v64/`; report with the build steps `hardware/case/dfx-report/Dachshund70-Case-rev4-v20-report-v12.pdf`.** Replaces rev4-v19 (v63). **v60 to v63 cannot be assembled: do not print them.** Hub rev 1.5, plate v13, port openings, feet and the 19.0 mm front height are unchanged.
