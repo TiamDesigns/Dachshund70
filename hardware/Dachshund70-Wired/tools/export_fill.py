@@ -3,6 +3,7 @@ import pcbnew,sys,json
 b=pcbnew.LoadBoard(sys.argv[1]); T=pcbnew.ToMM; gnd=b.FindNet('GND').GetNetCode()
 out={'fill':{},'tracks':[],'vias':[],'pads':[]}
 for z in b.Zones():
+    if z.GetIsRuleArea(): continue
     L=z.GetLayer(); ps=z.GetFilledPolysList(L); polys=[]
     for i in range(ps.OutlineCount()):
         o=ps.Outline(i); polys.append({'o':[[T(o.CPoint(j).x),T(o.CPoint(j).y)] for j in range(o.PointCount())],

@@ -7,7 +7,11 @@ RP2350B and its parts sit under the spacebar and the outline stops at the keys: 
 under the bottom row out to x 326 (below y 140) for the arrow cluster. The screen and encoder sit right of the keys in
 the case, cabled to three connectors on the board's right edge.
 
-@@STATUS@@
+Status: schematic ERC 0 errors; board DRC 0 errors, 0 unconnected, schematic parity clean (kicad-cli 10.0 in Docker; the
+only warnings are library-footprint mismatches). 3D models: `hardware/step/Dachshund70-Wired-rev3.4.step` (bare board) and
+`-rev3.4-assembly.step` (with parts; the RP2350B and the two buttons have no model). Order files:
+`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.4-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
+port is in `SCHEDULED_TASKS.md`.
 
 **Rev 3.4 (2026-12-22, Tiam)** cuts the 77 LEDs with everything that only served them (level shifter U4, power switch
 Q1/Q2, R6-R9, 82 capacitors) and brings back the split spacebar: two more hot-swap sockets, one more 2u stabiliser and no
@@ -72,15 +76,16 @@ inductor and the regulator's parts beside the chip ("Core regulator" below). Key
 | 0-3 | not connected | | 36 | ENC_A |
 | 4-10 | COL0-COL6 | | 37 | ENC_B |
 | 11-15 | ROW0-ROW4 | | 38 | COL14 (right arrow, encoder) |
-| 16-22 | COL7-COL13 | | 40 | LCD_BL (backlight PWM) |
-| 26 | LCD_SCK (SPI1 SCK) | | 43 | ROW5 |
-| 27 | LCD_MOSI (SPI1 TX) | | 44 | LCD_CS (GPIO chip select) |
-| 30 | LCD_DC | | 46, 47 | TP_SDA, TP_SCL (I2C1) |
+| 16, 17 | COL7, COL8 | | 40 | LCD_BL (backlight PWM) |
+| 19-22 | COL10-COL13 | | 43 | ROW5 |
+| 24 | LCD_CS (GPIO chip select) | | 44 | LCD_DC |
+| 26 | LCD_SCK (SPI1 SCK) | | 45 | COL9 |
+| 27 | LCD_MOSI (SPI1 TX) | | 46, 47 | TP_SDA, TP_SCL (I2C1) |
 | 32 | LCD_RST (the LCD and the touch controller) | | | |
 
-Changed from rev 3.3: ROW5 16 → 43, COL7-13 17-23 → 16-22, COL14 43 → 38, ENC_A/B 24/25 → 36/37, LCD_CS 28 → 44, LCD_BL
-42 → 40; 40/41 were the LEDs. The rest are not connected. The touch controller's interrupt isn't wired, so the firmware
-polls it over I2C. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
+Most of it moved from rev 3.3, so use this table only. A few signals (COL9, COL14, ROW5, the encoder, LCD_CS, LCD_DC)
+sit out of order because that is where they route on two layers. The rest are not connected. The touch controller's interrupt
+isn't wired, so the firmware polls it over I2C. `tools/circuit.py` is the source (PINMAP). Scan the matrix with pull-ups (drive
 rows low, read columns): the RP2350's erratum E9 makes its internal pull-downs unreliable.
 
 ## Power budget
@@ -93,8 +98,8 @@ hub shares the PC's port with the back ports.
 - Two layers. Matrix mostly horizontal on the front, vertical on the back. The chip block sits between the split
   spacebar's middle and right switches, the 3.3 V regulator (U3) right of it. `tools/mcu_copper.json` holds rev 3.3's
   regulator, supply and crystal copper relative to U1, plus the hand-drawn flash bus and USB pair, which stay on one layer.
-- VBUS and USB D+/D− run from J1 at the right edge to the chip (about 120 mm), +3V3 to J4 likewise. D+/D− are
-  ordinary 0.15 mm tracks, fine for 12 Mbit/s full speed.
+- VBUS and USB D+/D− run from J1 at the right edge to the chip, about 200 mm as routed, +3V3 to J4 likewise (0.4 mm).
+  D+/D− are ordinary 0.15 mm tracks, fine for 12 Mbit/s full speed.
 - The connector pins escape on short straight back-side stubs (`tools/stubs.py`) so the router can reach them.
 - Ground: a pour on both layers with one via per cut-off pour area (no via grid), plus short ground links where a
   pad sat in a cut-off island (the MCU's exposed pad, the crystal, a few caps).
@@ -116,12 +121,13 @@ every pin) → netlist → `gen_pcb.py` (placement from the layout and `place_mc
 Then
 `tools/route.sh`: `export_geom.py`, the fixed copper (`mcu_pre.py`, `stubs.py`, `gnd_vias.py`), `plan.py` (net order) and
 `router.py` (0.1 mm grid Dijkstra on both layers), matrix trunks first. `retry.py` re-routes the nets that failed, several
-tries side by side, letting them push others aside. `post.sh` finishes (snap, prune, apply, pour, stitch, refill, DRC, drop
+tries side by side, letting them push others aside, and `pinswap.py` may also move a stuck signal to a free GPIO (then copy
+its pins into `circuit.py`). `post.sh` finishes (snap, prune, apply, pour, stitch, refill, DRC, drop
 one-sided vias). Lessons:
 never let the router rip or
-re-route GND. Ground islands: `export_fill.py` + `gnd_islands.py` list them; `split_pre.py` marks the nets that
-may move, and `NOPRETREE=1 RIPEX=1 MAXRIP=8 MARGS=40 router.py geom order out pre ex` routes a short GND link from
-the island's pads, re-routing only those nets; `replace_nets.py` writes the result back. Saving the board rewrites
+re-route GND. Ground: `post.sh` puts one via in each cut-off pour area
+(`stitch_plan.py`) and names pads still on an island; `gnd_link.py` routes those a short link, then run `post.sh` again with
+`PRE` set to its fixed copper. `smooth.py` straightens the router's sawtooth runs. Saving the board rewrites
 `Dachshund70-Wired.kicad_pro` from KiCad's template, so `git checkout` it afterwards (the scripts do).
 
 ## Open checks

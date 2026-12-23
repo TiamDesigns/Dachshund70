@@ -12,7 +12,8 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 - **Encoder socket J5** is now the same 6-pin JST SH as the hub's J1, with a pinout that makes swapping the two cables harmless. All cables on the board's J1/J5 are now one type.
 - **Pin map** changed (`hardware/Dachshund70-Wired/README.md`): rows, columns 7 to 14, the encoder and two screen lines moved. No RP2350 firmware exists yet, so nothing needs porting back; Doghouse's Lights tab has nothing to drive on this board.
 - **FR4 plate v13.** Cutouts for the split spacebar beside the 6.25u one, logos stacked to fit between them. Outline, branches and gasket spots unchanged. Plate model: 100 µm/N mean (v11 99), 1.87× spread (1.86×), 93 MPa at the arm roots (same).
-@@CHECKS@@
+- **Checks.** Mainboard: DRC 0 errors, 0 unconnected, schematic parity clean, ERC 0 errors; outline identical to rev 3.3 (0.0 mm² difference) and all 77 old switch positions, J1, J4, J5, SW1, SW2 unmoved. Plate: DRC 0; outline identical to v11.
+- **Files.** Order files mainboard `rev3.4-v01` and plate `v13`; STEPs `Dachshund70-Wired-rev3.4(.step, -assembly.step)` and `Dachshund70-Wired-Plate-FR4-v13.step`. The router, stitching and pin-choice tools in `hardware/Dachshund70-Wired/tools` were reworked. The plain polycarbonate plate (`Dachshund70-Wired-Plate`) still has only the 6.25u cutouts.
 - Not ordered, not tested on hardware.
 
 ### Wired mainboard rev 3.3 and the JLC cart (2026-12-22)

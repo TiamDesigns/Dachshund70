@@ -86,7 +86,7 @@ for ref, c in sorted(comps.items()):
         nn = pinnet.get((ref, p.GetNumber()))
         if nn: p.SetNet(net(nn))
     # keep the crowd readable: references on the fab layer only for the per-key parts
-    if ref[:2] in ('D1', 'D2', 'D3', 'D4', 'D5', 'D6') or ref.startswith('ST') or re.match(r'[CRLY]\d+$|U1$', ref):
+    if ref[:2] in ('D1', 'D2', 'D3', 'D4', 'D5', 'D6') or ref.startswith('ST') or re.match(r'[CRLY]\d+$|U1$|TP[56]$', ref):
         fp.Reference().SetVisible(False)
 
 # --- outline: the key area plus a tab under the right arrow; R5 outer corners, R1 inside the tab's corner ---
@@ -114,6 +114,7 @@ def text(s, x, y, ang, size=1.5):
     t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetLayer(pcbnew.B_SilkS); t.SetPosition(V(x, y)); t.SetMirrored(True)
     t.SetTextSize(V(size, size)); t.SetTextThickness(F(size * 0.15)); t.SetTextAngleDegrees(ang); b.Add(t)
 TEXTS = [('KNOB', 303.15, 66.8, 0, 1.0), ('USB', 303.15, 86.1, 0), ('SCREEN', 296.2, 112.0, 90),
+         ('DIO', 170.4, 157.4, 0, 0.8), ('CLK', 173.1, 157.4, 0, 0.8),      # SWD test pads TP5, TP6
          ('Dachshund70 Wired rev 3.4', 238.0, 157.8, 0, 1.0)]
 for a_ in TEXTS: text(*a_)
 l1 = json.load(open(os.path.join(HERE, 'place_mcu.json')))['L1']

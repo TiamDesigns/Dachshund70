@@ -20,29 +20,22 @@ GPIO_PAD = {0: 77, 1: 78, 2: 79, 3: 80, 4: 1, 5: 2, 6: 3, 7: 4, 8: 6, 9: 7, 10: 
             28: 36, 29: 37, 30: 38, 31: 39, 32: 40, 33: 42, 34: 43, 35: 44, 36: 45, 37: 46, 38: 47, 39: 48,
             40: 49, 41: 52, 42: 53, 43: 54, 44: 55, 45: 56, 46: 57, 47: 58}
 
-# Pin map. On the board the chip sits under the spacebar, turned so pads 1-20 (GPIO4-20) face the keys
-# above and pads 21-40 face right (towards the encoder and screen connectors at the board's right edge); the
-# front-facing pads (GPIO40-47) take the backlight, touch and ROW5. No LEDs since rev 3.4.
-PINMAP = {}
-# Rev 3.4: ROW5 runs below the chip, so it takes GPIO43 on that side. COL14 only serves the last arrow key and J5, so
-# it leaves with the encoder's lines (GPIO36-38), which keeps the crowded corner at pads 21-28 to seven nets.
-_matrix = list(range(4, 23))
-_order = ['COL%d' % c for c in range(7)] + ['ROW%d' % r for r in range(5)] + ['COL%d' % c for c in range(7, 14)]
-assert len(_order) == len(_matrix)
-for g, n in zip(_matrix, _order):
-    PINMAP[g] = n
-# Encoder and screen on the right side, plus the front side's pads. The LCD (ST7789T3) uses SPI1 (SCK GPIO26,
-# TX GPIO27); CS is a plain GPIO (44, software chip select); its backlight is PWM on GPIO40. The touch controller
-# (CST328) is on I2C1 (SDA GPIO46, SCL GPIO47); the module has its own I2C pull-ups (4.7k, behind its level
-# shifter). Its reset shares LCD_RST at J4, and its interrupt line isn't wired: the channel between the key rows
-# to J4 has no room for a twelfth line, so the firmware polls the touch controller. GPIO28, 29 and 31 stay free:
-# their pads sit between the crystal's and SWD's lines. The chip's bottom pads (GPIO33-39) are fenced in by the
-# +3V3 link outside them, so GPIO36-38 go down vias under the chip's body.
-PINMAP.update({36: 'ENC_A', 37: 'ENC_B', 38: 'COL14', 26: 'LCD_SCK', 27: 'LCD_MOSI', 44: 'LCD_CS', 30: 'LCD_DC',
-               32: 'LCD_RST', 40: 'LCD_BL', 43: 'ROW5', 46: 'TP_SDA', 47: 'TP_SCL'})
+# Pin map. The chip sits under the spacebar, turned so pads 1-20 (GPIO4-20) face the keys above and pads 21-40 face
+# right, towards the encoder and screen connectors. Matrix, encoder and plain control lines can use any GPIO, so the few
+# that don't run in order (COL9, COL14, ROW5, the encoder, LCD_CS and LCD_DC) sit where the routing left them
+# (tools/pinswap.py). Fixed by the chip's functions: the LCD (ST7789T3) on SPI1 (SCK GPIO26, TX GPIO27), the touch
+# controller (CST328) on I2C1 (SDA GPIO46, SCL GPIO47); the encoder keeps two neighbouring pins for PIO.
+# The LCD's CS is a software chip select and its backlight is PWM. The module has its own I2C pull-ups (4.7k, behind its
+# level shifter). Its touch reset shares LCD_RST at J4, and its interrupt line isn't wired: the channel between the key
+# rows to J4 has no room for a twelfth line, so the firmware polls the touch controller.
+PINMAP = {4 + c: 'COL%d' % c for c in range(7)}
+PINMAP.update({11 + r: 'ROW%d' % r for r in range(5)})
+PINMAP.update({9 + c: 'COL%d' % c for c in (7, 8, 10, 11, 12, 13)})
+PINMAP.update({45: 'COL9', 38: 'COL14', 43: 'ROW5', 36: 'ENC_A', 37: 'ENC_B', 26: 'LCD_SCK', 27: 'LCD_MOSI', 24: 'LCD_CS',
+               44: 'LCD_DC', 32: 'LCD_RST', 40: 'LCD_BL', 46: 'TP_SDA', 47: 'TP_SCL'})
 if USB_CABLE == 'cc':
-    PINMAP[42] = 'CC1'      # ADC2
-    PINMAP[45] = 'CC2'      # ADC5
+    PINMAP[41] = 'CC1'      # ADC1
+    PINMAP[42] = 'CC2'      # ADC2
 
 POWER = {'GND', '+3V3', '+1V1', 'VBUS'}
 
