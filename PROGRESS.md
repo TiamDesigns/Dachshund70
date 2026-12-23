@@ -8,7 +8,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
-- Cart unchanged and not ordered. Cheapest route: two orders (the hub on its own by direct line), a $15 coupon on each: C$361 shipped before JLCONE's random discount, C$304 to 358 after it, plus about C$54 import tax and fees. Coupons can only be picked after submitting, so they are unconfirmed. Details: `hardware/fab/Dachshund70-order-notes-v19.md`. Shells v57 still have to replace v56.
+- Cart unchanged and not ordered. Cheapest route: two orders (the hub on its own by direct line), a $15 coupon on each: C$361 shipped before JLCONE's random discount, C$304 to 359 after it, plus about C$54 import tax and fees. Coupons can only be picked after submitting, so they are unconfirmed. Shells and knobs v58 are in the cart with 20 JLC-fitted inserts; v56 is removed. Details: `hardware/fab/Dachshund70-order-notes-v20.md`.
 
 ### JLC cart with mainboard rev 3.4 (2026-12-22)
 
