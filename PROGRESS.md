@@ -6,6 +6,12 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### JLC cart with mainboard rev 3.4 (2026-12-22)
+
+- Mainboard rev 3.4 with assembly, plate v13 and shells v56 (with JLC-fitted inserts) replace the older versions in the cart. Not ordered. Goods US$207.05 after coupon (C$297), C$395 shipped. Shells v57 will replace v56. Lines and checks: `hardware/fab/Dachshund70-order-notes-v18.md`.
+- Tiam noticed the hot-swap sockets were turned 180° in JLC's preview; the same recheck found diodes D114 and D506 reversed. Placement file v02 fixes both, and every part type on the mainboard and hub now looks right in the preview.
+- Not tested on hardware.
+
 ### Wired mainboard rev 3.3 and the JLC cart (2026-12-22)
 
 - **Mainboard rev 3.3.** Compared with Raspberry Pi's *Hardware design with RP2350*, two things were off: L1 was a stand-in with no polarity mark, and the regulator's 4.7 µF input capacitor sat 13 mm from its pin. L1 is now the recommended Abracon AOTA-B201610S3R3-101-T with a silkscreen dot at its +1V1 end, and L1, C9, C10, C27 and R11 sit as on Raspberry Pi's minimal board (C9 1.2 mm, C10 2.2 mm from the pins). USB D+/D- to R1/R2 were re-routed around them. All 77 switches, the outline and the connectors are unchanged. DRC 0 errors and 0 unconnected, schematic parity clean, ERC 0.
