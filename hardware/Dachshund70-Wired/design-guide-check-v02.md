@@ -1,26 +1,40 @@
-# Design guide check, v01 (2026-12-24)
+# Design guide check, v02 (2026-12-24)
 
-Mainboard rev 3.5 against Raspberry Pi's "Hardware design with RP2350" (RP-008280-DS-2), and hub rev 1.5 against WCH's
+Mainboard rev 3.6 against Raspberry Pi's "Hardware design with RP2350" (RP-008280-DS-2) and the RP2350 datasheet's section
+6.3.8 (RP-008373-DS-4, pages 411 to 413), and hub rev 1.5 against WCH's
 CH334 datasheet. Distances are from the board files: pad centre to pad centre in a straight line, or along the copper
 where it says so.
 
-**Not checked:** the RP2350 datasheet's section 6.3.8 (external components and PCB layout) could not be opened. The
-regulator is judged only against the design guide, whose layout it copies. The two stored copies of the guide I could read
-disagree on the value of its C10 (4.7 µF or 100 nF); rev 3.5 has both values on the 1.1 V rail.
+Everything in the first two tables was checked on the board files; nothing has been measured on a real board.
+
+## Regulator layout (datasheet 6.3.8)
+
+| Rule | Rev 3.5 | Rev 3.6 |
+| --- | --- | --- |
+| Follow the Pico 2 layout; input capacitor next to the chip, then output capacitor, then coil | Met | Met: C9 1.2 mm from VREG_VIN, C10 behind it, L1 behind that |
+| Capacitors and coil on the chip's side of the board | Met | Met |
+| Solid ground on the other side under the regulator, joined to the chip's ground pad | **Not met**: cut by COL6, TP_SDA, ROW5 and TP_SCL | Met: no track between the regulator's ground vias and the pad |
+| High-current ground joins the main ground at one point, through 2 adjacent vias | **Not met**: a second thin link from pin 62, and the back pour touched it | Met: 2 vias 0.6 mm apart, nothing else |
+| Filter capacitor has its own short ground path, no via shared with C9 and C10 | **Not met**: joined to the pin 62 link | Met: C27's own via, about 0.8 mm away |
+| Feedback pin fed from the output capacitor, not routed under the coil | Met | Met: C10 to pin 65, 2.3 mm of copper |
+| No copper under the coil on its own layer, little near the switching track | Met | Met: rule area VREG |
+| Little stray capacitance on the switching track | Met | Met: short, one layer, no via |
+| Second 4.7 µF on the edge across from the regulator, not near the coil | Partly: C8, 17 mm from pin 32 by copper | Met: C19, 3.0 mm from pin 32 |
+| Input at least 4.7 µF, output 4.7 µF ± 20 % | Met | Met: C9 and C10 |
+| Coil 3.3 µH, shielded, polarity-marked, dot on the output side | Met | Met: AOTA-B201610S3R3-101-T |
+| Analogue supply filter 33 Ω + 4.7 µF | Met | Met: R11, C27 |
 
 ## RP2350B on the mainboard
 
 | Point | Result | Measured |
 | --- | --- | --- |
-| 100 nF at each 1.1 V (DVDD) pin | Met in rev 3.5 (not met in 3.4) | Pin 10: C20 1.6 mm (1.5 along copper, was 23). Pin 32: C19 2.3 (3.0, was 17). Pin 51: C18 1.1 (0.6 pad to pad, was 11) |
-| Second 4.7 µF on 1.1 V, across the chip from the regulator | Met in rev 3.5 (not met in 3.4) | C8 is now 4.7 µF, 6.1 mm from pin 51 |
+| 100 nF at each 1.1 V (DVDD) pin | Met since rev 3.5 (not met in 3.4) | Pin 10: C20 1.6 mm (1.5 along copper, was 23). Pin 32: C19 2.3 (3.0, was 17), 4.7 µF. Pin 51: C18 1.1 (0.6 pad to pad, was 11) |
 | 100 nF at each 3.3 V pin, close | Met; the guide gives no figure | Pin 5 3.6, 15 3.1, 24 2.5, 29 3.0, 41 3.5, 50 4.2, 59 3.7, 60 3.8, 76 2.5 mm. Pin 29 shares C5 with 24 |
 | Pins 68 and 69 may share a capacitor | Partly met | They share C9 (4.7 µF, 1.9 and 2.2 mm); their nearest 100 nF is 5.0 mm away (C24) |
 | Regulator input 4.7 µF at VREG_VIN (pin 64) | Met | C9 1.2 mm |
 | Regulator output 4.7 µF at the coil | Met | C10 1.1 mm of copper from L1; feedback pin 65 is 2.1 mm from C10 |
 | Coil: Abracon AOTA-B201610S3R3-101-T, dot the right way | Met on the board | Dot on the 1.1 V end, printed on the silkscreen. JLC can't promise reel direction: look at the dot on arrival |
 | Switching track short, one layer | Met | Pin 63 to L1 on the back, no via |
-| Regulator ground returns to VREG_PGND (pin 62) | Met | C9 and C10 grounds joined at pin 62, then two vias |
 | VREG_AVDD filter 33 Ω + 4.7 µF | Met | C27 2.5 mm and R11 3.3 mm from pin 61 |
 | 10 µF on the 3.3 V regulator's input and output | Met | C16 in, C23 and C17 out |
 | Flash wired directly, short | Met | W25Q128JVS, 6 tracks on one layer, C15 at its supply pin |

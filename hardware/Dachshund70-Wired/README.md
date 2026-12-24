@@ -1,6 +1,6 @@
 # Dachshund70 wired mainboard
 
-Rev 3.5 (2026-12-24). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 3.6 (2026-12-24). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B and hot-swap sockets on every key. KiCad 10, 2 layers, every part on the back. The
 spacebar is either one 6.25u key or a 2.25u + 1.75u + 2.25u split, on the same board. There are no per-key LEDs. The
 RP2350B and its parts sit under the spacebar and the outline stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab
@@ -8,16 +8,23 @@ under the bottom row out to x 326 (below y 140) for the arrow cluster. The scree
 the case, cabled to three connectors on the board's right edge.
 
 Status: schematic ERC 0 errors; board DRC 0 errors, 0 unconnected, schematic parity clean (kicad-cli 10.0 in Docker; the
-only warnings are library-footprint mismatches). 3D models: `hardware/step/Dachshund70-Wired-rev3.5.step` (bare board) and
-`-rev3.5-assembly.step` (with parts; the RP2350B and the two buttons have no model). Order files:
-`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.5-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
+only warnings are library-footprint mismatches). 3D models: `hardware/step/Dachshund70-Wired-rev3.6.step` (bare board) and
+`-rev3.6-assembly.step` (with parts; the RP2350B and the two buttons have no model). Order files:
+`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.6-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
 port is in `SCHEDULED_TASKS.md`.
+
+**Rev 3.6 (2026-12-24)** follows the RP2350 datasheet's own regulator layout rules (section 6.3.8). Four signal tracks (COL6,
+TP_SDA, ROW5, TP_SCL) crossed the front under the regulator and cut its two ground vias off from the chip's exposed pad;
+they now go round it, so that ground is one solid area. The regulator's ground (C9, C10, VREG_PGND) joins the main
+ground only at those two vias (rule area VREG_PGND; a second thin link is gone). The second 4.7 µF is now C19, at pin 32 on
+the edge across from the regulator, and C8 is 100 nF again. `tools/rev36_regulator_ground.py` made the change. Outline,
+holes, part positions and pin map are rev 3.5's. Never ordered: rev 3.5.
 
 **Rev 3.5 (2026-12-24)** puts a 100 nF capacitor beside each of the RP2350B's three 1.1 V core supply pins (C20 at pin 10,
 C19 at pin 32, C18 at pin 51: 1.5, 3.0 and 0.6 mm of copper, no via; the nearest was 11 to 23 mm away) and makes C8 4.7 µF,
 Raspberry Pi's second bulk capacitor, across the chip from the regulator. A few back-side tracks and two vias next to the
 chip moved to make room (`tools/rev35_caps.py`). Everything else is rev 3.4: outline, holes, switches, connectors, pin map.
-Point-by-point check against the design guide: `design-guide-check-v01.md`.
+Point-by-point check: `design-guide-check-v02.md`.
 
 **Rev 3.4 (2026-12-22, Tiam)** cuts the 77 LEDs with everything that only served them (level shifter U4, power switch
 Q1/Q2, R6-R9, 82 capacitors) and brings back the split spacebar: two more hot-swap sockets, one more 2u stabiliser and no

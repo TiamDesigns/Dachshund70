@@ -6,12 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### Wired mainboard rev 3.5: capacitors at the 1.1 V pins (2026-12-24)
+### Wired mainboard rev 3.6: regulator ground, capacitors at the 1.1 V pins (2026-12-24)
 
+- **Rev 3.6 is the one to order.** RP2350 datasheet section 6.3.8 was read after rev 3.5 and showed two faults kept since rev 3.3: signal tracks cut the ground between the core regulator and the chip's exposed pad, and the regulator's ground met the main ground in more than one place. Both are fixed; the second 4.7 µF moved from C8 to C19 (pin 32). Same 203 parts in the same places. ERC and DRC 0 errors, 0 unconnected, parity 0.
+- Order files `Dachshund70-Wired-rev3.6-v01-*`. JLC's preview not checked yet. The bullets below are rev 3.5, never ordered.
 - A pre-order check found that RP2350B pins 10, 32 and 51 (1.1 V core supply) had their nearest capacitors 11 to 23 mm of copper away. Rev 3.5 adds C20, C19 and C18 (100 nF) 1.5, 3.0 and 0.6 mm from them and changes C8 to 4.7 µF. No new part type; 203 assembled parts (was 200).
 - Unchanged from rev 3.4: outline, non-plated holes, front mask, paste and silkscreen, all 210 old part positions, pin map. 43 tracks or vias removed and 43 added, all beside the chip.
-- ERC and DRC 0 errors, 0 unconnected, schematic parity 0. Guide check: `hardware/Dachshund70-Wired/design-guide-check-v01.md` (the RP2350 datasheet's own section 6.3.8 could not be opened).
-- Order files `Dachshund70-Wired-rev3.5-v01-*` replace rev 3.4's. JLC's placement preview has not been checked for the three new parts. Nothing tested on real hardware.
+- ERC and DRC 0 errors, 0 unconnected, schematic parity 0. Guide check: `hardware/Dachshund70-Wired/design-guide-check-v02.md`.
+- Nothing tested on real hardware.
 
 ### Wired mainboard rev 3.4 and FR4 plate v13: split spacebar, no LEDs (2026-12-22)
 

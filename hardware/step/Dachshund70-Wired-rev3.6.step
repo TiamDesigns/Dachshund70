@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('KiCad electronic assembly'),'2;1');
-FILE_NAME('Dachshund70-Wired-rev3.5.step','2026-12-24T01:55:48',(
+FILE_NAME('Dachshund70-Wired-rev3.6.step','2026-12-24T02:09:25',(
     'Pcbnew'),('Kicad'),'Open CASCADE STEP processor 7.8',
   'KiCad to STEP converter','Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
@@ -15,7 +15,7 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('Dachshund70-Wired-rev3.5 1','Dachshund70-Wired-rev3.5 1',
+#7 = PRODUCT('Dachshund70-Wired-rev3.6 1','Dachshund70-Wired-rev3.6 1',
   '',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
