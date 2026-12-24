@@ -135,4 +135,4 @@ branches unchanged, so the case's sock pockets are too. The v09 plate model give
 (x 165.8, 170) gains nothing.
 v14 (2026-12-24): eleven separate arms with 1.0 mm slots and notches; rejected by Tiam (socks hard to fit, odd cuts), files deleted.
 v15 (2026-12-24, Tiam): v13's branches again with shorter arms, outer trunks 5 mm further in (back right 1 mm), for evenly
-spaced case screws. Cutouts, logos and plate body unchanged. Order files are made once Tiam approves it.
+spaced case screws. Cutouts, logos and plate body unchanged. Approved by Tiam the same day.

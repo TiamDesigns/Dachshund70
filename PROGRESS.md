@@ -10,7 +10,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 - Plate v14 (separate arms, narrow slots, notches) was rejected by Tiam and removed. v15 is v13 with shorter arms and the outer trunks moved in 5 mm (back right 1 mm). Twelve gaskets, 2.0 mm slots, cutouts, logos and plate body as v13.
 - Plate model: 83 µm/N mean (v13 101), softest key 2.57× the stiffest (1.85×); the end keys are 13 % softer than the rest (3 %).
-- DRC 0 errors, all 89 cutouts identical to v13. STEP `Dachshund70-Wired-Plate-FR4-v15.step`. No order files until Tiam approves it. Not tested on hardware.
+- DRC 0 errors, all 89 cutouts identical to v13. STEP `Dachshund70-Wired-Plate-FR4-v15.step`. Approved by Tiam; order file `Dachshund70-Wired-Plate-FR4-v15-gerbers.zip`. Not ordered, not tested on hardware.
 
 ### Wired mainboard rev 3.6: regulator ground, capacitors at the 1.1 V pins (2026-12-24)
 
