@@ -1,0 +1,2 @@
+U="timeout 590 uv run -q --no-project --with trimesh,numpy,scipy,networkx,matplotlib,shapely,manifold3d python"
+$U r7/top71b.py a && $U r7/top71v.py v71/a.sc v71/v1.sc ncx .5 .55 && [ v71/v1.sc -nt v71/a.sc ] && $U r7/top71c.py v71/v1.sc v71/x1.sc && $U r7/top71s.py v71/x1.sc v71/x2.sc U,C,K,S,W,P x2 && $U r7/top71u.py v71/x2.sc v71/x3.sc f && $U r7/top71y.py v71/x3.sc v71/x4.sc .3 1 9 && $U r7/top71w.py v71/x4.sc v71/w_2.sc .3 0 1 2 && $U r7/top71z.py v71/w_2.sc v71/z_1.sc .5 6 1

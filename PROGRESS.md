@@ -6,6 +6,12 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case v71 draft (even keycap gaps) (2026-12-24)
+
+- **Unfinished, do not order.** Draft shells, build scripts and the list of what is left: `hardware/case/3dp-quote-v71/README.md`. v70 should not be ordered either: with JLC's wall error counted at the bezel edge, a key beside the screen can touch the bezel in a badly shrunk print.
+- The plate, the left bezel edge and the bars between the key groups move 0.38 mm left, so every keycap gap is 0.92 to 0.94 mm. In 4,000 simulated kits none touch; with 0.3 mm of keycap wobble (a rough figure) 0.03 % do, against 3.5 % for v70.
+- Foam goes in back edge first. Dropped straight down it catches about 1 mm under the back sock seats.
+
 ### Resin case rev4-v27 / v70 (walls that hold the gasket socks) (2026-12-24)
 
 - **`hardware/case/Dachshund70-Case-rev4-v27-3dp.sc`; print files, insert drawings, foam cutting guide and pictures in `hardware/case/3dp-quote-v70/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v27-report-v19.pdf`; numbers and cuts in `hardware/case/final-review-v70/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15. Plate, boards, screws, feet and inserts did not change.
