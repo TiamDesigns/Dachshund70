@@ -6,6 +6,13 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Do not order case v66 or earlier: the real screen does not fit (2026-12-23)
+
+- The screen in the case model was a stand-in with the wrong size, so every fit check passed. Waveshare's 2D drawing (`files.waveshare.com/wiki/2.8inch-Capacitive-Touch-LCD/2.8inch-Capacitive-Touch-LCD.pdf`): glass 50.54 x 73.06 x 0.7 mm, R2; board 49.90 x 69.00; holes 41.00 x 60.00; 6.00 mm from the glass to the back of the board; 10.00 mm with the standoffs. The stand-in was 49.1 x 69.0, 2.9 and 6.0 mm.
+- On v66's posts the glass stands 4 mm too high and the case can't close. With posts 4 mm shorter, the glass still runs 0.4 mm into the left wall, and about 1 mm into the knob and its cover. Picture: `hardware/case/3dp-quote-v66/Screen_real_size_in_v66.png`.
+- The direction is right: the wide border (10.4 mm) is at the 13-pin connector end, at the front, hidden under the case. The window matches the lit area to within 0.3 mm.
+- Waiting for Tiam's choice on how to make room before v67. The encoder stand-in matches Bourns' drawing. The key switches are not in the case model at all.
+
 ### Resin case rev4-v22 (the knob can be fitted) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v22-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v66/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v22-report-v14.pdf`.** Replaces rev4-v21 (v65), whose knob can't be fitted. Hub rev 1.5 and plate v13 unchanged.
