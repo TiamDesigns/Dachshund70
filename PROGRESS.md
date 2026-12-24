@@ -6,11 +6,13 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### JLC cart with mainboard rev 3.6, hub rev 1.5 and case v67 (2026-12-23)
+### Final JLC cart: mainboard rev 3.8, hub rev 1.5, plate v15, case v69 (2026-12-24)
 
-- The cart (not ordered) has mainboard rev 3.6, hub rev 1.5, encoder rev 5.5, plate v13 and the v67 shells and knobs. Don't order it: mainboard rev 3.8 (rev 3.6 and 3.7 have vias cutting into solder pads), plate v15 and case v69 replace what is in it. Goods US$214.20; cheapest shipped C$364 as two orders (C$307 to 361 after JLCONE's random discount), import tax extra, coupons unconfirmed. All mainboard part types were checked in JLC's preview and every part is in stock.
+- The cart holds the final set for two keyboards, **not ordered**; Tiam places the orders. Goods US$214.78. Cheapest shipped: two orders (the hub on its own by direct line, a $15 coupon on each) US$254.39, about C$365, or C$308 to 362 after JLCONE's random discount; import tax extra (about C$54), coupons unconfirmed.
+- Rev 3.8's placement, the plate's outline and slots and the shells' volumes were checked in JLC's previews. JLC's placement confirmation is on for the mainboard and the hub.
+- Open: JLC hasn't confirmed inserts in 9600 resin; measure the screen (holes 60 x 41 mm, glass 73.06 x 50.54 mm) before paying for the shells. Not tested on hardware.
 - The hub's first placement file lacked JLC's corrections (10 parts turned or shifted); a corrected v02 was uploaded and all 27 parts checked in JLC's preview. The corrections are in `hardware/export_fab.py` on this branch.
-- All 10 insert holes in v67 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. The top shell STL must be turned level before uploading, or JLC charges for its 4 degree tilt. Details: `hardware/fab/Dachshund70-order-notes-v32.md`.
+- All 10 insert holes in v69 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. Upload `Top_Shell_v69.stl`, which lies level, not the tilted assembly-position file. Details: `hardware/fab/Dachshund70-order-notes-v33.md`.
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
