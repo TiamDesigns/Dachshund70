@@ -114,7 +114,8 @@ The form lists the inserts for "Nylon, Plastic, and Resin parts" and wants a 3.6
 3.0 mm wall. It raised no flag on wall thickness or flatness. JLC still reviews price and parts after ordering.
 
 ## To do when mainboard rev 3.7, case v69 and plate v15 are final
-- Board files: project files `fab/final-boards-v01/` (commit fd07520). Mainboard rev 3.7's parts list and placement file are identical to rev 3.6's, and so
+- Board files: project files `fab/final-boards-v01/` (commit fd07520). **Don't use the mainboard rev3.7-v01 files:** one via still cuts 0.10 mm into
+  the pad of processor pin 69, and corrected files are coming. In v01, mainboard rev 3.7's parts list and placement file are identical to rev 3.6's, and so
   are its outline, solder mask, paste and unplated holes; only copper, plated holes and back print differ. The hub and encoder files are the ones already in the cart.
 - Swap all three in: check the mainboard's placement preview again, measure the holes, lay the top shell flat, then recheck prices, weight and shipping.
 - "Confirm Parts Placement" is off for the hub. It costs US$0.45 on the mainboard, so probably the same there; turn it on with the swap if so.
