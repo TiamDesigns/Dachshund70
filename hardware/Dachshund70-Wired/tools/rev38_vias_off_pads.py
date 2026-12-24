@@ -1,8 +1,9 @@
-"""Turns the rev 3.6 board into rev 3.7: moves every via whose hole touches a solder pad to clear board beside it, so solder
-can't run down the hole during assembly. The exposed-pad vias under U1 stay (they are meant to be there). Each via keeps its
-net, size and drill; short tracks join its new place to the old one on the layers that need it.
+"""Turns the rev 3.6 board into rev 3.8: moves every via whose hole touches a solder pad, or comes closer to one than GAP, to
+clear board beside it, so solder can't run down the hole during assembly. (Rev 3.7 was the same change but missed one at
+U1's pins 68 and 69.) The exposed-pad vias under U1 stay; they are meant to be there. Each via keeps its net and drill, and
+its size unless only a 0.5 mm one fits; short tracks join its new place to the old one on the layers that need it.
 
-usage: kpy python3 rev37_vias_off_pads.py <rev 3.6 board> <out board>, then finalfill.py on the result and restore .kicad_pro"""
+usage: kpy python3 rev38_vias_off_pads.py <rev 3.6 board> <out board>, then finalfill.py on the result and restore .kicad_pro"""
 import math, sys
 import pcbnew
 src, dst = sys.argv[1:3]
@@ -18,6 +19,9 @@ outline = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(outline, False)
 rim = outline.Outline(0); edges = [rim.CSegment(i) for i in range(rim.SegmentCount())]
 reg = [z for z in b.Zones() if z.GetIsRuleArea()]
 P, TR = pads, []     # pads and copper near the via being moved
+
+
+def under_chip(r, p): return r == 'U1' and p.GetNumber() in ('81', '')     # exposed pad and its paste windows
 
 
 def pad_gap(p, pos, r):
@@ -55,7 +59,8 @@ def fits(v, pos):
 moved, stuck = [], []
 for v in vias:
     old = v.GetPosition(); rad = T(v.GetDrillValue()) / 2
-    hit = [(r, p) for r, p in smd if r != 'U1' and near(p, old, F(4)) and pad_gap(p, old, rad) < 0.05]
+    hit = [(r, p) for r, p in smd if not under_chip(r, p) and near(p, old, F(4)) and pad_gap(p, old, rad) < GAP - 0.001]
+    if any(under_chip(r, p) and near(p, old, F(4)) and pad_gap(p, old, rad) < 0 for r, p in smd): continue   # a ground pad via
     if not hit: continue
     box = pcbnew.BOX2I(old, pcbnew.VECTOR2I(0, 0)); box.Inflate(F(5))
     P = [(r, p) for r, p in pads if p.GetBoundingBox().Intersects(box)]; TR = [t for t in b.GetTracks() if t.GetBoundingBox().Intersects(box)]
@@ -87,9 +92,9 @@ for v in vias:
 for t in [t for t in b.GetTracks() if t.GetNetname() == '+3V3' and t.GetClass() != VIA and T(t.GetStart().x) == 160.55 and T(t.GetEnd().x) == 160.25]: b.Remove(t)
 print('moved', len(moved), 'stuck', stuck)
 for m in moved: print(' ', *m)
-b.GetTitleBlock().SetRevision('3.7')
+b.GetTitleBlock().SetRevision('3.8')
 for d in b.GetDrawings():
     if d.GetClass() == 'PCB_TEXT':
-        if 'rev 3.6' in d.GetText(): d.SetText(d.GetText().replace('3.6', '3.7'))
+        if 'rev 3.6' in d.GetText(): d.SetText(d.GetText().replace('3.6', '3.8'))
         if d.GetText() in ('CLK', 'DIO'): d.SetTextSize(pcbnew.VECTOR2I(F(1), F(1))); d.SetTextThickness(F(.15)); d.Move(pcbnew.VECTOR2I(F(.55 if d.GetText() == 'CLK' else -.55), F(-.25)))
 b.Save(dst)

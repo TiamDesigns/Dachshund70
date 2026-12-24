@@ -6,11 +6,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### Final review of the four boards, wired mainboard rev 3.7 (2026-12-24)
+### Final review of the four boards, wired mainboard rev 3.8 (2026-12-24)
 
-- Mainboard rev 3.7, hub rev 1.5, encoder board rev 5.5 and FR4 plate v15 pass the DFM, DFA, DFU and DFC checks on paper. Report with numbers and pictures: `/mnt/project-files/fab/final-pcb-review-v01/`; order files for all four: `/mnt/project-files/fab/final-boards-v01/`.
-- **Rev 3.7 is the mainboard to order.** Rev 3.6 had 95 plated holes cutting into solder pads. They were moved beside the pads; same shape, parts, placement and pin map. ERC and DRC 0 errors, 0 unconnected, parity clean.
-- Not ordered, nothing tested on hardware. JLC's viewer hasn't shown rev 3.7 yet.
+- Mainboard rev 3.8, hub rev 1.5, encoder board rev 5.5 and FR4 plate v15 pass the DFM, DFA, DFU and DFC checks on paper. Report with numbers and pictures: `/mnt/project-files/fab/final-pcb-review-v02/`; order files for all four: `/mnt/project-files/fab/final-boards-v02/`.
+- **Rev 3.8 is the mainboard to order.** Rev 3.6 had 96 plated holes cutting into solder pads, and rev 3.7 still had one, at U1's pin 69. All were moved beside the pads; same shape, parts, placement and pin map. ERC and DRC 0 errors, 0 unconnected, parity clean.
+- Not ordered, nothing tested on hardware. JLC's viewer hasn't shown rev 3.8 yet.
 
 ### FR4 plate v15: v13 with shorter branches (2026-12-24)
 
@@ -20,7 +20,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ### Wired mainboard rev 3.6: regulator ground, capacitors at the 1.1 V pins (2026-12-24)
 
-- Superseded by rev 3.7. RP2350 datasheet section 6.3.8 was read after rev 3.5 and showed two faults kept since rev 3.3: signal tracks cut the ground between the core regulator and the chip's exposed pad, and the regulator's ground met the main ground in more than one place. Both are fixed; the second 4.7 µF moved from C8 to C19 (pin 32). Same 203 parts in the same places. ERC and DRC 0 errors, 0 unconnected, parity 0.
+- Superseded by rev 3.8. RP2350 datasheet section 6.3.8 was read after rev 3.5 and showed two faults kept since rev 3.3: signal tracks cut the ground between the core regulator and the chip's exposed pad, and the regulator's ground met the main ground in more than one place. Both are fixed; the second 4.7 µF moved from C8 to C19 (pin 32). Same 203 parts in the same places. ERC and DRC 0 errors, 0 unconnected, parity 0.
 - Order files `Dachshund70-Wired-rev3.6-v01-*`. JLC's preview not checked yet. The bullets below are rev 3.5, never ordered.
 - A pre-order check found that RP2350B pins 10, 32 and 51 (1.1 V core supply) had their nearest capacitors 11 to 23 mm of copper away. Rev 3.5 adds C20, C19 and C18 (100 nF) 1.5, 3.0 and 0.6 mm from them and changes C8 to 4.7 µF. No new part type; 203 assembled parts (was 200).
 - Unchanged from rev 3.4: outline, non-plated holes, front mask, paste and silkscreen, all 210 old part positions, pin map. 43 tracks or vias removed and 43 added, all beside the chip.
