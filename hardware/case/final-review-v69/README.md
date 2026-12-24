@@ -1,6 +1,6 @@
 # Case v69 (rev4-v26): final review
 
-Numbers, pictures and program output behind `../dfx-report/Dachshund70-Case-rev4-v26-report-v17.pdf` (19 pages, plain language). Model: `../Dachshund70-Case-rev4-v26-3dp.sc`. Print files, insert drawings and build pictures: `../3dp-quote-v69/`. All results are calculated; nothing has been printed.
+Numbers, pictures and program output behind `../dfx-report/Dachshund70-Case-rev4-v26-report-v18.pdf` (19 pages, plain language). Model: `../Dachshund70-Case-rev4-v26-3dp.sc`. Print files, insert drawings and build pictures: `../3dp-quote-v69/`. All results are calculated; nothing has been printed.
 
 **Verdict: passes, with the limits below.** Only the top shell differs from v68. The bottom shell and knob have the same shape under a new name. No board, plate, screw, foot or insert moved.
 
@@ -34,7 +34,7 @@ Numbers, pictures and program output behind `../dfx-report/Dachshund70-Case-rev4
 
 ## Strength
 
-Compared with about 50 MPa, published for a similar JLC resin (LEDO 6060). No published figure was found for 9600.
+Compared with 55 MPa, JLC's published tensile strength for 9600 resin (81 MPa in bending; stiffness 3,200 MPa, the value used in the runs): https://jlc3dp.com/help/article/photosensitive-9600-resin. Report v17 compared with 50 MPa from a similar resin; no verdict changed. The 48 and 54 MPa cases stay limits because they leave little or no margin.
 
 | Load | Movement | Peak stress | Verdict |
 |---|---|---|---|
@@ -54,7 +54,8 @@ Compared with about 50 MPa, published for a similar JLC resin (LEDO 6060). No pu
 - SolidCraft's stricter check flags two edges of the bottom shell as needing repair. FreeCAD finds the file valid, the mesh is closed and the cuts show nothing wrong.
 - The screen must go in before the mainboard, and the case must close with its back edges 3 to 13 mm apart.
 - The sweep program marks 23 "cracks" and 29 "thin" spots in the two shells, and many on the knob's grooves. Each is a cut that grazes a slope, boss, tongue, groove or the port icon.
-- Not checked: loose wires, drops, heat, or any printed part.
+- Heat: JLC lists 9600 as softening under load from 53 to 59 °C and not suited to sunlight or high temperatures. Keep it out of hot cars and direct sun.
+- Not checked: loose wires, drops, or any printed part.
 - Before ordering: measure the screen (holes 60 x 41 mm, glass 73.06 x 50.54 mm) and have JLC confirm the ten inserts.
 
 ## Files

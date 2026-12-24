@@ -104,5 +104,16 @@
    "mm": 2.1,
    "MPa": 54
   }
- ]
+ ],
+ "resin_9600_jlc": {
+  "tensile_MPa": 55,
+  "flexural_MPa": 81,
+  "tensile_modulus_MPa": 3200,
+  "hdt_C": {
+   "0.45MPa": 59,
+   "1.82MPa": 53
+  },
+  "min_wall_mm": 0.8,
+  "source": "https://jlc3dp.com/help/article/photosensitive-9600-resin"
+ }
 }

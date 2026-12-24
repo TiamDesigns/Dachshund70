@@ -8,9 +8,9 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ### Resin case rev4-v26 / v69 (final review) (2026-12-24)
 
-- **`hardware/case/Dachshund70-Case-rev4-v26-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v69/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v26-report-v17.pdf`; numbers, zebra and cut pictures in `hardware/case/final-review-v69/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15.
+- **`hardware/case/Dachshund70-Case-rev4-v26-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v69/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v26-report-v18.pdf`; numbers, zebra and cut pictures in `hardware/case/final-review-v69/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15.
 - Only the top shell changed from v68: screen lip 1.7 mm (was 0.65, under JLC's 0.8 minimum), two sharp inside corners rounded, 19 of 20 tiny steps removed. Bottom shell and knob keep the v68 shape. No board, plate, screw, foot or insert moved.
-- All fit, way-in, wall, printing and strength checks were repeated on the v69 files and pass. Limits: thin bars beside the screen rest on the glass when pressed hard, two outside roundings are G1 instead of G2, SolidCraft's strict check flags two bottom-shell edges (FreeCAD says valid).
+- All fit, way-in, wall, printing and strength checks were repeated on the v69 files and pass. Limits: thin bars beside the screen rest on the glass when pressed hard, two outside roundings are G1 instead of G2, SolidCraft's strict check flags two bottom-shell edges (FreeCAD says valid). Resin 9600: 55 MPa tensile per JLC, softens under load from 53 to 59 °C, so keep it out of sun and hot cars.
 
 ### Resin case rev4-v25 / v68 (bosses at every screw, even spacing, plate v15) (2026-12-24)
 
