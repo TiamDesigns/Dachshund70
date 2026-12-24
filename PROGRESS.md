@@ -6,11 +6,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### JLC cart with hub rev 1.5 and case v66 (2026-12-23)
+### JLC cart with mainboard rev 3.6, hub rev 1.5 and case v67 (2026-12-23)
 
-- The cart (not ordered) has hub rev 1.5, plate v13 and the v66 shells and knobs, which replace v65. v66 is not for ordering: the real screen module reportedly doesn't fit it, and a v67 is being built. Mainboard rev 3.4 is not for ordering either: rev 3.6 replaces it. Goods US$214.11; cheapest shipped C$364 as two orders (C$307 to 361 after JLCONE's random discount), import tax extra, coupons unconfirmed.
+- The cart (not ordered) has mainboard rev 3.6, hub rev 1.5, encoder rev 5.5, plate v13 and the v67 shells and knobs. Plate v13 and v67 are not for ordering: plate v14 and case v68 are coming. Goods US$214.20; cheapest shipped C$364 as two orders (C$307 to 361 after JLCONE's random discount), import tax extra, coupons unconfirmed. All mainboard part types were checked in JLC's preview and every part is in stock.
 - The hub's first placement file lacked JLC's corrections (10 parts turned or shifted); a corrected v02 was uploaded and all 27 parts checked in JLC's preview. The corrections are in `hardware/export_fab.py` on this branch.
-- All 10 insert holes in v66 measure 5.0 mm deep with about 3.0 mm of wall beside the insert, and the ends of the two tapered corner holes have at least 1.53 mm to the outside. The new post for the knob's pin makes the bottom shell taller and the cart 5.14 kg, so UPS costs US$4.42 more in one order. Details: `hardware/fab/Dachshund70-order-notes-v30.md`.
+- All 10 insert holes in v67 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. The top shell STL must be turned level before uploading, or JLC charges for its 4 degree tilt. Details: `hardware/fab/Dachshund70-order-notes-v31.md`.
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
