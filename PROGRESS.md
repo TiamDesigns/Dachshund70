@@ -12,6 +12,8 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 - On v66's posts the glass stands 4 mm too high and the case can't close. With posts 4 mm shorter, the glass still runs 0.4 mm into the left wall, and about 1 mm into the knob and its cover. Picture: `hardware/case/3dp-quote-v66/Screen_real_size_in_v66.png`.
 - The direction is right: the wide border (10.4 mm) is at the 13-pin connector end, at the front, hidden under the case. The window matches the lit area to within 0.3 mm.
 - Waiting for Tiam's choice on how to make room before v67. The encoder stand-in matches Bourns' drawing. The key switches are not in the case model at all.
+- Bought parts compared (2026-12-23). Match their maker's drawing: encoder (Bourns PEC09-N), USB-A (Jing 905-761A2022S10206, 13.15 x 11.00 x 5.70), USB-C (HRO TYPE-C-31-M-12), JST SH and GH headers. Standard sizes only, not a maker's drawing: MX switches (plate to board 4.99 of 5.0; at least 1.8 mm to the bezel and 2.9 mm from the pins to the bottom shell). Not checked against a drawing: stabilizers, dowel pin. Feet match the ordered listing (30 x 9 x 2); inserts are the M3 x 4 x 3 that JLC's form lists.
+- **For v67:** JST cable plugs are modelled too small. At true size (SHR-05V-S 6.0 x 2.8, SHR-06V-S 7.0 x 2.8, GHR-13V-S 17.5 x 4.15 mm) the knob cable's plug has 0.05 mm to the bottom shell and the screen cable's mainboard plug 0.58. Hold the knob's pin lower and sturdier than v66's 5 x 2.7 mm post, which stands 6.4 mm above the bottom shell. Keep insert holes 5.0 mm deep.
 
 ### Resin case rev4-v22 (the knob can be fitted) (2026-12-23)
 
