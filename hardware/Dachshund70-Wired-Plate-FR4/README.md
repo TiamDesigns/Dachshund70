@@ -30,8 +30,9 @@ DRC clean (KiCad 10.0.8).
 ## Flex and gaskets (v15)
 
 v15 (Tiam, 2026-12-24) is v13 with shorter arms and the outer trunks moved in: six T branches with 24 mm trunks, 2.0 mm slots
-and twelve gaskets. It is laid out for evenly spaced case screws at KiCad x 19.25, 127.07, 234.88 and 342.70 on both rows: every
-sock ends at least 7 mm from a screw's x and its centre is at least 11 mm away.
+and twelve gaskets. The case's screws are evenly spaced
+at KiCad x 20.05, 128.15, 236.25 and 344.35 on both rows (set C, case thread), at least 1.1 mm between any screw boss and any
+branch or sock.
 
 | | trunks, x | arms, left/right of each trunk |
 | --- | --- | --- |
