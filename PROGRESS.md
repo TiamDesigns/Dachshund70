@@ -6,11 +6,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### JLC cart with hub rev 1.5 and case v65 (2026-12-23)
+### JLC cart with hub rev 1.5 and case v66 (2026-12-23)
 
-- The cart (not ordered) has hub rev 1.5, plate v13 and the v65 shells and knobs, which replace v62 and v64. v65 is not for ordering: the knob's pin reportedly can't get into the top shell, and v66 will probably replace it. Goods US$213.29; cheapest shipped C$363 as two orders (C$306 to 360 after JLCONE's random discount), import tax extra, coupons unconfirmed.
+- The cart (not ordered) has hub rev 1.5, plate v13 and the v66 shells and knobs, which replace v65. v66 is not for ordering: the real screen module reportedly doesn't fit it, and a v67 is planned. Goods US$214.11; cheapest shipped C$364 as two orders (C$307 to 361 after JLCONE's random discount), import tax extra, coupons unconfirmed.
 - The hub's first placement file lacked JLC's corrections (10 parts turned or shifted); a corrected v02 was uploaded and all 27 parts checked in JLC's preview. The corrections are in `hardware/export_fab.py` on this branch.
-- All 10 insert holes in v65 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. The empty end of the back left hole (R1) is 1.11 mm from the outside slope; JLC asks for walls over 1.2 mm. Details: `hardware/fab/Dachshund70-order-notes-v27.md`.
+- All 10 insert holes in v66 measure 5.0 mm deep with about 3.0 mm of wall beside the insert, and the ends of the two tapered corner holes have at least 1.53 mm to the outside. The new post for the knob's pin makes the bottom shell taller and the cart 5.14 kg, so UPS costs US$4.42 more in one order. Details: `hardware/fab/Dachshund70-order-notes-v28.md`.
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
