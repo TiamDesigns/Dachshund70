@@ -6,9 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v26 / v69 (final review) (2026-12-24)
+
+- **`hardware/case/Dachshund70-Case-rev4-v26-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v69/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v26-report-v17.pdf`; numbers, zebra and cut pictures in `hardware/case/final-review-v69/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15.
+- Only the top shell changed from v68: screen lip 1.7 mm (was 0.65, under JLC's 0.8 minimum), two sharp inside corners rounded, 19 of 20 tiny steps removed. Bottom shell and knob keep the v68 shape. No board, plate, screw, foot or insert moved.
+- All fit, way-in, wall, printing and strength checks were repeated on the v69 files and pass. Limits: thin bars beside the screen rest on the glass when pressed hard, two outside roundings are G1 instead of G2, SolidCraft's strict check flags two bottom-shell edges (FreeCAD says valid).
+
 ### Resin case rev4-v25 / v68 (bosses at every screw, even spacing, plate v15) (2026-12-24)
 
-- **`hardware/case/Dachshund70-Case-rev4-v25-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v68/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v25-report-v16.pdf`.** Waiting for Tiam's review; nothing ordered or printed. Needs plate v15 (v13 does not fit).
+- **`hardware/case/Dachshund70-Case-rev4-v25-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v68/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v25-report-v16.pdf`.** Replaced by v69 above; do not order. Needs plate v15 (v13 does not fit).
 - Same 9.6 mm boss, 2 mm proud, at all 8 case screws (v67 had none at screws 1 and 3). Screws at x -158.2, -50.1, 58.0, 166.1 (108.1 apart, left ones 15.6 mm from the edge), feet halfway between them. Rib pockets, sock ledges and sock recesses follow; wall behind the socks 1.3 mm.
 - `Top_Shell_v68.stl/.step` lie level for printing (24.7 mm tall, was 33.1); `Top_Shell_v68_assembly_position.stl` is the same part where it sits in the case.
 - Checks on the model: every part goes in (USB board: 20 mm forward of the ports, then slide back; screen before the mainboard; back edges at least 3 mm apart when closing), no shell overlap at 0.3% size error or 0.35 mm shift, insert holes 5.0 mm deep with 6.9 mm or more of resin above, front height 19.0 mm. Twist bend is 14% more than v67, peak stress slightly lower. Strength runs predate the last two small top-shell fixes (about 10 mm3).

@@ -1,0 +1,3 @@
+C closing 0.0 [0.0, 0.0, 0.0, 0.0, 0.0]
+  plate gap top 0.70 bottom 1.73 board gap top 0.72 bottom 0.50
+    F-148 rests on 36.8 mm2 squeeze 10.20    F-92.25 rests on 36.8 mm2 squeeze 10.20    F-32 rests on 36.8 mm2 squeeze 10.20    F32 rests on 36.8 mm2 squeeze 10.20    F87 rests on 36.8 mm2 squeeze 10.20    F142.75 rests on 36.8 mm2 squeeze 10.20    B-148 rests on 36.0 mm2 squeeze 10.20    B-92.25 rests on 36.0 mm2 squeeze 10.20    B-39.5 rests on 36.0 mm2 squeeze 10.20    B24.5 rests on 36.0 mm2 squeeze 10.20    B68 rests on 36.0 mm2 squeeze 10.20    B124 rests on 36.0 mm2 squeeze 10.20

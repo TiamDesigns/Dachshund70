@@ -1,0 +1,10 @@
+hub part loose triangles 808 -> components 5 thin 0 largest [1.8, 1.8, 1.8, 1.8, 3.2]
+other loose triangles 1594 -> components 20 thin 4 largest [0.9, 1.2, 1.2, 4.2, 5.0, 5.8]
+parts 2829 empty 0
+unassigned [] | 969,970 other [-29.9  58.1  -8.8] other [41.6 60.6 -9. ] | screen [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1454] screws [15, 16, 17, 18]
+encoder board screws 30 [] encoder board screws 31 [] 
+hub screws 969 [] hub screws 970 [] 
+case screws 19 [] case screws 20 [] case screws 21 [] case screws 22 [] case screws 23 [] case screws 24 [] case screws 25 [] case screws 26 [] 
+screen screws 15 [] screen screws 16 [] screen screws 17 [] screen screws 18 [] 
+3 mm of wire room under encoder board, closed case: [('M2 screw#30', 2.33), ('M2 screw#31', 3.75), ('encoder#1459', 1.15), ('encoder#1460', 1.15), ('encoder#1461', 1.15)]
+J5 plug straight down path, shell open: [('other#1462', 5.8), ('other#1951', 2.39), ('other#2727', 2.31)]

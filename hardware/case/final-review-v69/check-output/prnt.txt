@@ -1,0 +1,18 @@
+Top shell outer face cm2 276.40569374767585
+  flat, seam down              trapped    0.0 cm3  overhang  194.8 cm2 (outer    0.0)  height    25  biggest layer   122 cm2
+  flat, seam up                trapped   21.2 cm3  overhang  208.0 cm2 (outer  208.0)  height    25  biggest layer   122 cm2
+  tilted 30, seam up           trapped   15.5 cm3  overhang  148.0 cm2 (outer  148.0)  height    84  biggest layer    70 cm2
+  tilted 45, seam up           trapped   16.4 cm3  overhang  140.8 cm2 (outer  106.4)  height   113  biggest layer    58 cm2
+  tilted 60, seam up           trapped    9.2 cm3  overhang  158.6 cm2 (outer   66.8)  height   137  biggest layer    40 cm2
+  tilted 45, seam down         trapped    0.0 cm3  overhang  161.0 cm2 (outer    1.0)  height   113  biggest layer    56 cm2
+  on its long edge             trapped    0.0 cm3  overhang  110.5 cm2 (outer   10.2)  height   158  biggest layer    43 cm2
+  tilted 45+15 twist, seam up  trapped    4.4 cm3  overhang   67.8 cm2 (outer   66.0)  height   194  biggest layer     9 cm2
+Bottom shell outer face cm2 666.7857227125767
+  flat, seam down              trapped    1.8 cm3  overhang  580.1 cm2 (outer    0.0)  height    26  biggest layer   232 cm2
+  flat, seam up                trapped   41.8 cm3  overhang  579.6 cm2 (outer  565.2)  height    26  biggest layer   236 cm2
+  tilted 30, seam up           trapped   13.4 cm3  overhang  576.6 cm2 (outer  562.1)  height    82  biggest layer    42 cm2
+  tilted 45, seam up           trapped   11.7 cm3  overhang  598.4 cm2 (outer  562.1)  height   113  biggest layer    42 cm2
+  tilted 60, seam up           trapped    7.9 cm3  overhang  101.6 cm2 (outer   26.5)  height   137  biggest layer    38 cm2
+  tilted 45, seam down         trapped    0.2 cm3  overhang  124.8 cm2 (outer    4.1)  height   120  biggest layer    48 cm2
+  on its long edge             trapped    0.0 cm3  overhang  101.2 cm2 (outer   18.7)  height   158  biggest layer    51 cm2
+  tilted 45+15 twist, seam up  trapped    8.1 cm3  overhang  489.9 cm2 (outer  472.4)  height   194  biggest layer    15 cm2

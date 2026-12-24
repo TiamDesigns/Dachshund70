@@ -1,0 +1,108 @@
+{
+ "case": "rev4-v26",
+ "print_files": "v69",
+ "volume_cm3": {
+  "top": 111.02,
+  "bottom": 178.41,
+  "knob": 8.53
+ },
+ "faces": {
+  "top": 887,
+  "bottom": 1476,
+  "knob": 141
+ },
+ "size_mm": {
+  "top": [
+   366.5,
+   157.7,
+   24.7
+  ]
+ },
+ "height_mm": {
+  "front": 19.0,
+  "back": 27.8,
+  "floor_above_desk": 0.5
+ },
+ "min_wall_mm": {
+  "top": 0.85,
+  "bottom_structural": 0.81,
+  "bottom_icon": 0.35,
+  "screen_lip": 1.7,
+  "screen_lip_v68": 0.65
+ },
+ "play_mm": {
+  "side": 0.49,
+  "front_back": 0.4
+ },
+ "cuts": 1434,
+ "trapped_resin_cm3_joint_down": {
+  "top": 0.0,
+  "bottom": 1.8
+ },
+ "screws": {
+  "M3x6_countersunk_case": 8,
+  "M3x6_pan_hub": 2,
+  "M2x5_encoder": 2,
+  "M2.5x10_screen": 4
+ },
+ "inserts_M3x4x3": {
+  "top": 8,
+  "bottom": 2
+ },
+ "strength": [
+  {
+   "load": "bottom rim",
+   "N": 200,
+   "mm": 1.68,
+   "MPa": 17.7
+  },
+  {
+   "load": "floor",
+   "N": 50,
+   "mm": 2.28,
+   "MPa": 21.0
+  },
+  {
+   "load": "twist, open bottom shell",
+   "N": 60,
+   "mm": 13.8,
+   "MPa": 48.4
+  },
+  {
+   "load": "bar between key rows",
+   "N": 30,
+   "mm": 1.79,
+   "MPa": 27.4
+  },
+  {
+   "load": "front bar",
+   "N": 30,
+   "mm": 0.96,
+   "MPa": 14.2
+  },
+  {
+   "load": "strip left of screen, glass ignored",
+   "N": 30,
+   "mm": 2.5,
+   "MPa": 40.6
+  },
+  {
+   "load": "bar between screen and knob, glass ignored",
+   "N": 30,
+   "mm": 1.37,
+   "MPa": 60.5
+  },
+  {
+   "load": "screw boss pull",
+   "N": 250,
+   "mm": 0.03,
+   "MPa": 19.4
+  },
+  {
+   "load": "gasket ledge over USB board",
+   "N": 60,
+   "mm": 2.1,
+   "MPa": 54
+  }
+ ]
+}

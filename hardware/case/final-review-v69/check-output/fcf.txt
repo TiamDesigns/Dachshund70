@@ -1,0 +1,19 @@
+FC v69/Top_Shell_v69.step valid True vol 114.12 faces 887 tol max 0.0001
+FC  face 335 BSplineSurface exact 6104.500 mesh 6237.555 verts [-173.59, -77.21, 6.57] [156.4, 56.59, 25.63]
+FC worst edge tolerance [(0.00014425291830079339, [-173.59, 0.37, 11.98]), (0.00013777875207961275, [179.48, -58.7, 13.68]), (4.199725303807339e-05, [129.2, -40.54, 16.91]), (4.000039999812504e-05, [159.05, -61.35, 13.24]), (4.000039999800113e-05, [129.2, -40.4, 14.96]), (4.000039999800113e-05, [128.9, -40.4, 14.96])]
+FreeCAD 1.1.0, Libs: 1.1.0R20260325 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+FC v69/Bottom_Shell_v69.step valid True vol 178.40 faces 1476 tol max 0.0084
+FC worst edge tolerance [(0.008355807416976984, [178.2, -58.69, 1.2]), (0.008355807416717773, [-159.95, -58.69, 1.2]), (0.00817769335549722, [178.67, -23.96, 1.66]), (0.008177693355489853, [137.67, -23.96, 1.66]), (0.008004846829385103, [-99.03, 63.85, 2.88]), (0.008004846829378872, [117.22, 63.85, 2.88])]
+FreeCAD 1.1.0, Libs: 1.1.0R20260325 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+FC v69/Encoder_Knob_v69.step valid True vol 8.53 faces 141 tol max 0.0000
+FC worst edge tolerance [(1e-07, [141.3, 49.04, 25.84]), (1e-07, [141.3, 49.04, 25.84]), (1e-07, [144.95, 52.83, 26.11]), (1e-07, [148.6, 49.04, 25.84]), (1e-07, [148.6, 49.12, 24.6]), (1e-07, [148.6, 48.93, 27.38])]
+FreeCAD 1.1.0, Libs: 1.1.0R20260325 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+

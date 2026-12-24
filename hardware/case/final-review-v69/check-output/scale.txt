@@ -1,0 +1,12 @@
+Top_Shell True 1 111.02
+Bottom_Shell True 1 178.41
+Encoder_Knob True 1 8.53
+top scale 1 overlap mm3 0.0000
+top scale 0.997 overlap mm3 0.0000
+top scale 0.9985 overlap mm3 0.0000
+top scale 1.0015 overlap mm3 0.0000
+top scale 1.003 overlap mm3 0.0000
+top shift (0.35, 0) 0.0000
+top shift (-0.35, 0) 0.0000
+top shift (0, 0.35) 0.0000
+top shift (0, -0.35) 0.0000
