@@ -2,9 +2,11 @@
 
 The cart holds the final set. **Nothing is ordered; Tiam places the orders.** Step by step instructions: the Claude Doc "Dachshund70 JLC ordering instructions".
 
-Two things to settle before paying:
-- **Measure the screen first.** The case expects mounting holes 60 x 41 mm apart and a glass of 73.06 x 50.54 mm (maker's drawing).
+To settle before paying:
 - **JLC hasn't confirmed inserts in 9600 resin.** Its form accepts them; its engineers only look after the order is submitted.
+
+Optional: measure the screen (mounting holes 60 x 41 mm apart, glass 73.06 x 50.54 mm). Waveshare's own 3D model of the ordered screen fits case v69 with at least 0.2 mm
+around the glass (checked by the engineering report's thread).
 
 Don't use older versions: mainboard rev 3.4 to 3.7, plate v13 or v14, or any case before v69. Hub rev 1.5 and the shells only fit each other, so order both or neither.
 
@@ -111,7 +113,7 @@ No via hole in mainboard rev 3.8 or in the hub comes within 0.05 mm of a solder 
 The same measurement finds the faults in rev 3.6.
 
 ## Before paying
-- Measure the screen (top of this file).
+- Optional: measure the screen (top of this file).
 - Approve JLC's placement checks for the mainboard and the hub within 72 hours, or it is approved automatically: sockets clear of the centre holes,
   D114 and D506 bands at the closed end of the printed box, L1's dot at the silkscreen dot, pin 1 of U1, U2, U3 and Y1.
 - On the hub: pin 1 of U1 to U6, Y1 and J2 at the printed mark, USB ports at the board edge.
