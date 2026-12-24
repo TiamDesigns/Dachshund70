@@ -22,7 +22,7 @@ V = lambda x, y: pcbnew.VECTOR2I(F(x), F(y))
 b = pcbnew.LoadBoard(tpl)
 _all = list(b.GetFootprints()) + list(b.GetTracks()) + list(b.Zones()) + list(b.GetDrawings())
 for it in _all: b.Remove(it)
-tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.6'); tb.SetDate('2026-12-24')
+tb = b.GetTitleBlock(); tb.SetTitle('Dachshund70 wired mainboard'); tb.SetRevision('3.7'); tb.SetDate('2026-12-24')
 tb.SetCompany('Doghouse Boards')
 
 # --- netlist ---
@@ -115,7 +115,7 @@ def text(s, x, y, ang, size=1.5):
     t.SetTextSize(V(size, size)); t.SetTextThickness(F(size * 0.15)); t.SetTextAngleDegrees(ang); b.Add(t)
 TEXTS = [('KNOB', 303.15, 66.8, 0, 1.0), ('USB', 303.15, 86.1, 0), ('SCREEN', 296.2, 112.0, 90),
          ('DIO', 170.4, 157.4, 0, 0.8), ('CLK', 173.1, 157.4, 0, 0.8),      # SWD test pads TP5, TP6
-         ('Dachshund70 Wired rev 3.6', 238.0, 157.8, 0, 1.0)]
+         ('Dachshund70 Wired rev 3.7', 238.0, 157.8, 0, 1.0)]
 for a_ in TEXTS: text(*a_)
 l1 = json.load(open(os.path.join(HERE, 'place_mcu.json')))['L1']
 z = pcbnew.ZONE(b); z.SetLayer(pcbnew.B_Cu); z.SetIsRuleArea(True); z.SetZoneName('VREG')

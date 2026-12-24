@@ -1,4 +1,4 @@
-"""Dachshund70 wired mainboard (rev 3.6) netlist source: every part, its fields and what each pin connects to.
+"""Dachshund70 wired mainboard (rev 3.7) netlist source: every part, its fields and what each pin connects to.
 
 gen_sch.py draws this as the schematic (labels on every pin); the board takes its nets from the schematic.
 The MCU block is the same RP2350B circuit as rev 2.0 and the Dachshund100, under the spacebar, with the

@@ -1,6 +1,6 @@
 # Dachshund70 wired mainboard
 
-Rev 3.6 (2026-12-24). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
+Rev 3.7 (2026-12-24). A wired-only mainboard next to the tri-mode one (`hardware/Dachshund70/`, unchanged): no
 radio, no battery, an RP2350B and hot-swap sockets on every key. KiCad 10, 2 layers, every part on the back. The
 spacebar is either one 6.25u key or a 2.25u + 1.75u + 2.25u split, on the same board. There are no per-key LEDs. The
 RP2350B and its parts sit under the spacebar and the outline stops at the keys: x 19 to 306.2, y 39 to 160.1, plus a tab
@@ -9,9 +9,15 @@ the case, cabled to three connectors on the board's right edge.
 
 Status: schematic ERC 0 errors; board DRC 0 errors, 0 unconnected, schematic parity clean (kicad-cli 10.0 in Docker; the
 only warnings are library-footprint mismatches). 3D models: `hardware/step/Dachshund70-Wired-rev3.6.step` (bare board) and
-`-rev3.6-assembly.step` (with parts; the RP2350B and the two buttons have no model). Order files:
-`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.6-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
+`-rev3.6-assembly.step` (with parts; the RP2350B and the two buttons have no model); rev 3.7 has the same shape. Order files:
+`python hardware/export_fab.py` (`Dachshund70-Wired-rev3.7-v01-*`). Not ordered, not tested. No firmware yet: the RP2350
 port is in `SCHEDULED_TASKS.md`.
+
+**Rev 3.7 (2026-12-24)** moves 100 vias off the solder pads. 95 of them had holes cutting into a pad (6 in the middle: U3, C16, C23, U2
+and both of Y1's ground pads; most of the rest at the row diodes) and 5 came within 0.05 mm, where solder can run down the hole during
+assembly. Every hole now stays 0.10 mm or more off every pad, except the ones under U1's exposed pad (`tools/rev37_vias_off_pads.py`). KiCad's
+DRC doesn't flag this, so check it after any reroute. The CLK and DIO labels are 1.0 mm high. Outline, unplated holes, masks,
+paste, parts, placement and pin map are rev 3.6's.
 
 **Rev 3.6 (2026-12-24)** follows the RP2350 datasheet's own regulator layout rules (section 6.3.8). Four signal tracks (COL6,
 TP_SDA, ROW5, TP_SCL) crossed the front under the regulator and cut its two ground vias off from the chip's exposed pad;
