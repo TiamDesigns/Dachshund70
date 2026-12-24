@@ -1,6 +1,8 @@
 # Dachshund70 JLC cart, notes v33, 2026-12-24 (two kits, not ordered)
 
-The cart holds the final set. **Nothing is ordered; Tiam places the orders.** Step by step instructions: the Claude Doc "Dachshund70 JLC ordering instructions".
+**DON'T ORDER YET (2026-12-24):** case v70 will replace the v69 shells in the cart; it adds walls that keep the gasket socks from slipping off. The boards and the plate stay as they are.
+
+**Nothing is ordered; Tiam places the orders.** Step by step instructions: the Claude Doc "Dachshund70 JLC ordering instructions".
 
 To settle before paying:
 - **JLC hasn't confirmed inserts in 9600 resin.** Its form accepts them; its engineers only look after the order is submitted.
