@@ -5,7 +5,7 @@ Mainboard rev 3.6 against Raspberry Pi's "Hardware design with RP2350" (RP-00828
 CH334 datasheet. Distances are from the board files: pad centre to pad centre in a straight line, or along the copper
 where it says so.
 
-Everything in the first two tables was checked on the board files; nothing has been measured on a real board.
+Everything below was checked on the board files; nothing has been measured on a real board.
 
 ## Regulator layout (datasheet 6.3.8)
 
