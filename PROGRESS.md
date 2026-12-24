@@ -6,12 +6,22 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v24 / v67 (screen moved to the front, equal gaps) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v24-3dp.sc`; print files, insert drawings, before/after and build-step pictures in `hardware/case/3dp-quote-v67/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v24-report-v15.pdf`.** Waiting for Tiam's review; nothing ordered or printed.
+- Screen modelled from Waveshare's drawing. Border 1.50 mm on all four sides of the picture; gaps between keys, screen, knob and key rows all 3.80 mm (v66: 4.18, 3.50, 3.80); window corners R1.0 like the key openings and knob cover. Case 2.0 mm wider (366.5), knob 32.2 mm long and 19.4 mm across.
+- **New building order:** the screen, with its cable plugged in, lies in the top shell before the mainboard goes in; its cable plugs into the mainboard while the case is open; the four screen screws go in last, from below. They are now **M2.5 x 10**.
+- Mainboard rev 3.6 in the model. Its knob connector is a 6-pin JST SH (SHR-06V-S on the cable). Cable plugs are at the sizes in JST's drawings.
+- The knob pin's post is 4.4 x 8.1 mm (was 5 x 2.7). Insert holes 5.0 mm deep, front height 19.0 mm. Resin 293.6 cm3 (was 292.3).
+- Passed: way in for every part, closing, 0.3 % scale either way, 0.35 mm shifts, insert walls, stresses, STEP in FreeCAD. Peak stress at the back edge by the knob rose from 57.5 to 63.4 MPa (a sharp inside corner).
+- Still stand-ins: small parts on the back of the screen, the 3 x 6 pin, hub cable and cable routes. Switches are checked but left out of the SolidCraft file to keep it quick. This file is built from v66's STEP files, so the older feature history stays in rev4-v22.
+
 ### Do not order case v66 or earlier: the real screen does not fit (2026-12-23)
 
 - The screen in the case model was a stand-in with the wrong size, so every fit check passed. Waveshare's 2D drawing (`files.waveshare.com/wiki/2.8inch-Capacitive-Touch-LCD/2.8inch-Capacitive-Touch-LCD.pdf`): glass 50.54 x 73.06 x 0.7 mm, R2; board 49.90 x 69.00; holes 41.00 x 60.00; 6.00 mm from the glass to the back of the board; 10.00 mm with the standoffs. The stand-in was 49.1 x 69.0, 2.9 and 6.0 mm.
 - On v66's posts the glass stands 4 mm too high and the case can't close. With posts 4 mm shorter, the glass still runs 0.4 mm into the left wall, and about 1 mm into the knob and its cover. Picture: `hardware/case/3dp-quote-v66/Screen_real_size_in_v66.png`.
 - The direction is right: the wide border (10.4 mm) is at the 13-pin connector end, at the front, hidden under the case. The window matches the lit area to within 0.3 mm.
-- Waiting for Tiam's choice on how to make room before v67. The encoder stand-in matches Bourns' drawing. The key switches are not in the case model at all.
+- Fixed in v67. The encoder stand-in matches Bourns' drawing. The key switches were not in the case model at all.
 - Bought parts compared (2026-12-23). Match their maker's drawing: encoder (Bourns PEC09-N), USB-A (Jing 905-761A2022S10206, 13.15 x 11.00 x 5.70), USB-C (HRO TYPE-C-31-M-12), JST SH and GH headers. Standard sizes only, not a maker's drawing: MX switches (plate to board 4.99 of 5.0; at least 1.8 mm to the bezel and 2.9 mm from the pins to the bottom shell). Not checked against a drawing: stabilizers, dowel pin. Feet match the ordered listing (30 x 9 x 2); inserts are the M3 x 4 x 3 that JLC's form lists.
 - **For v67:** JST cable plugs are modelled too small. At true size (SHR-05V-S 6.0 x 2.8, SHR-06V-S 7.0 x 2.8, GHR-13V-S 17.5 x 4.15 mm) the knob cable's plug has 0.05 mm to the bottom shell and the screen cable's mainboard plug 0.58. Hold the knob's pin lower and sturdier than v66's 5 x 2.7 mm post, which stands 6.4 mm above the bottom shell. Keep insert holes 5.0 mm deep.
 
