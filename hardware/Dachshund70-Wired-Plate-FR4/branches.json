@@ -1,21 +1,10 @@
 {
-  "_comment": "FR4 art plate gasket branches, plate v14: flex study v04, evenly spaced case screws (README 'Flex and gaskets').",
+  "_comment": "FR4 art plate gasket branches, plate v15: v13's six T branches with shorter arms, outer trunks moved in, clear of case screw set B (README 'Flex and gaskets').",
   "accent_gap": 0.25,
   "copper_edge_clearance": 0.25,
-  "arm_slot": 1.0,
-  "sock_notch": 0.5,
-  "arms": [
-    {"edge": "back", "neck": [44.25, 56.25], "side": -1, "length": 10},
-    {"edge": "back", "neck": [83, 95], "side": 1, "length": 20},
-    {"edge": "back", "neck": [143, 155], "side": 1, "length": 20},
-    {"edge": "back", "neck": [195, 207], "side": 1, "length": 20},
-    {"edge": "back", "neck": [276, 288], "side": 1, "length": 11},
-    {"edge": "front", "neck": [44.25, 56.25], "side": -1, "length": 10},
-    {"edge": "front", "neck": [83, 95], "side": 1, "length": 20},
-    {"edge": "front", "neck": [143, 155], "side": 1, "length": 20},
-    {"edge": "front", "neck": [195, 207], "side": 1, "length": 20},
-    {"edge": "front", "neck": [258, 270], "side": 1, "length": 19},
-    {"edge": "front", "neck": [299, 311], "side": 1, "length": 12}
-  ],
+  "back_x": [54.0, 170.75, 274.25],
+  "back_arms": [[7.75, 16], [16, 16], [12, 12]],
+  "front_x": [54.0, 178.25, 297.25],
+  "front_arms": [[7.75, 16], [16, 16], [16, 7.75]],
   "slots": []
 }

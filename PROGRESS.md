@@ -6,12 +6,11 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### FR4 plate v14: gasket arms closer in, round evenly spaced case screws (2026-12-24)
+### FR4 plate v15: v13 with shorter branches (2026-12-24)
 
-- Arms and socks stick out 1 mm less. Eleven gaskets (five back, six front) instead of twelve, placed clear of the raised bosses at case v68's evenly spaced screws. Cutouts, logos, plate body and mainboard unchanged.
-- Plate model: 101 µm/N mean (v13 101), softest key 1.79× the stiffest (1.85×), spread 10.8 % (13.0 %), arm roots 94 MPa at 10 N (92). Less spread than v13 in all 12 sets of assumptions tried.
-- Checks: DRC 0 errors, all 89 cutouts identical to v13, screw centres at least 5.51 mm from plate and socks. Order file `Dachshund70-Wired-Plate-FR4-v14-gerbers.zip`, STEP `Dachshund70-Wired-Plate-FR4-v14.step`.
-- Not ordered, not tested on hardware. The travel room under the `\` and Tab keys in case v68 is still to be measured.
+- Plate v14 (separate arms, narrow slots, notches) was rejected by Tiam and removed. v15 is v13 with shorter arms and the outer trunks moved in 5 mm (back right 1 mm). Twelve gaskets, 2.0 mm slots, cutouts, logos and plate body as v13.
+- Plate model: 83 µm/N mean (v13 101), softest key 2.57× the stiffest (1.85×); the end keys are 13 % softer than the rest (3 %).
+- DRC 0 errors, all 89 cutouts identical to v13. STEP `Dachshund70-Wired-Plate-FR4-v15.step`. No order files until Tiam approves it. Not tested on hardware.
 
 ### Wired mainboard rev 3.6: regulator ground, capacitors at the 1.1 V pins (2026-12-24)
 

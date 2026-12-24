@@ -269,7 +269,7 @@ def build(board):
     branch_count = 0
     for i in range(nubs.OutlineCount()):
         nb = nubs.Outline(i).BBox()
-        if nb.GetWidth() < mm(20):
+        if nb.GetWidth() < mm(40):
             continue  # a sliver, not a branch
         branch_count += 1
         top = nb.GetBottom() <= mm(PLATE_TOP) + 10
@@ -293,10 +293,7 @@ def build(board):
         for side in (-1, 1):
             # The dots stop DOT_SOCK_CLEAR short of this arm's sock (its outline is on Cmts.User).
             ins = [abs((sx0 if side > 0 else sx1) - cx) for sx0, sy0, sx1, sy1 in socks
-                   if ((sy0 + sy1) / 2 < PLATE_TOP) == top and (sx0 - cx) * side > 0
-                   and sx1 > nb.GetLeft() / 1e6 and sx0 < nb.GetRight() / 1e6]
-            if not ins:
-                continue   # a single-armed branch: nothing on this side
+                   if (sy1 < PLATE_TOP) == top and (sx0 - cx) * side > 0]
             reach = min(ins)
             n = int((reach - DOT_SOCK_CLEAR - DOT_MAX / 2 - DOT_FROM) / DOT_PITCH) + 1
             for j in range(n):

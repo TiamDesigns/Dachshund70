@@ -27,27 +27,25 @@ stays 0.25 mm from every routed edge. Silkscreen only sits on mask, 0.1 mm clear
 (SemiBold, 1.5 mm and 1.28 mm caps; each logo stacks its 10 mm mark over the words), baked into polygons, so the board files don't need the font.
 DRC clean (KiCad 10.0.8).
 
-## Flex and gaskets (v14)
+## Flex and gaskets (v15)
 
-v14 (Tiam, 2026-12-24) brings the gasket arms 1 mm closer in and fits them round the case's evenly spaced screws (case v68:
-KiCad x 19.24, 131.57, 243.90, 356.23 on both rows). Rules: 5.5 mm clear round every screw centre, sock centres at least 11 mm
-from a screw's x, no back sock over the hub's right screw opening (KiCad x 215.05 to 224.55), arms at most 20 mm.
+v15 (Tiam, 2026-12-24) is v13 with shorter arms and the outer trunks moved in: six T branches with 24 mm trunks, 2.0 mm slots
+and twelve gaskets. It is laid out for evenly spaced case screws at KiCad x 19.25, 127.07, 234.88 and 342.70 on both rows: every
+sock ends at least 7 mm from a screw's x and its centre is at least 11 mm away.
 
-- **Eleven gaskets:** five at the back, six at the front, one per arm. A sixth at the back, tried in each stretch between
-  screws, crowds the arms and makes the softest key 2.7 to 3.3 times the stiffest.
-- **Arms** (`branches.json`): slot 1.0 mm (JLC's smallest unplated slot; was 2.0) and a 0.5 mm notch in the plate behind each
-  sock. Arms stick out 3.8 mm (was 4.8), socks 4.9 mm (was 5.9).
-
-| 20 mm arms, plate model as below | v13 | **v14** |
+| | trunks, x | arms, left/right of each trunk |
 | --- | --- | --- |
-| mean deflection | 101 µm/N | **101 µm/N** |
-| stiffest / softest key | 71 / 132 (1.85×) | **72 / 128 (1.79×)** |
-| spread over all keys | 13.0 % | **10.8 %** |
-| arm root stress, 10 N | 92 MPa | **94 MPa** |
-| softest key (`\`) at 10 N | 1.32 mm | **1.28 mm** |
+| back | 54.0, 170.75, 274.25 | 7.75/16, 16/16, 12/12 |
+| front | 54.0, 178.25, 297.25 | 7.75/16, 16/16, 16/7.75 |
 
-Shorter arms are firmer but less even (16 mm: 88 µm/N, 2.17×; 12 mm: 77 µm/N, 2.56×). The thinnest wall is 1.86 mm (was 2.36),
-17 MPa at 10 N. Model results only; nothing is measured on a real plate. Study: project files `fab/plate-fr4-flex-study-v04/`.
+| plate model, as below | v13 | **v15** |
+| --- | --- | --- |
+| mean deflection | 101 µm/N | **83 µm/N** |
+| stiffest / softest key | 71 / 132 (1.85×) | **48 / 124 (2.57×)** |
+| end keys against the rest | 3 % softer | **13 % softer** |
+| arm root stress, 10 N | 92 MPa | **86 MPa** |
+
+Shorter arms firm up the keys near the branches most (F1, F2, F11, F12, the bottom row's ends). Model results only.
 
 ## Earlier flex study (v09 to v13)
 
@@ -100,13 +98,13 @@ Rerun it whenever the plain plate is regenerated.
 
 ## Ordering at JLCPCB
 
-`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v14-gerbers.zip`
+`python hardware/export_fab.py <out> Dachshund70-Wired-Plate-FR4` writes `Dachshund70-Wired-Plate-FR4-v15-gerbers.zip`
 (bump the tag in `TAGS` for each new export). Order it as a standard PCB: 2 layers, FR4, 1.6 mm, solder mask
 **white**, silkscreen black, surface finish **OSP** (Tiam, 2026-12-22: the art shows as bare
 copper and may patina; free, where ENIG gold adds about US$21; HASL would leave the art lumpy and silver), no assembly, Mark on PCB: **Remove Mark** (free). JLC no longer offers "Specify a location", so a JLCJLCJLCJLC
-marker would be printed as it is; it was taken off the back on 2026-12-22, and v11 on never have it. The board is about 312 × 129 mm with no holes but the cutouts.
+marker would be printed as it is; it was taken off the back on 2026-12-22, and v11 on never have it. The board is about 307 × 131 mm with no holes but the cutouts.
 
-STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v14.step`.
+STEP: `hardware/step/Dachshund70-Wired-Plate-FR4-v15.step`.
 
 ## Versions
 
@@ -134,5 +132,6 @@ two more stabiliser slots; the outer slots moved 0.04 mm. Logos stacked and narr
 branches unchanged, so the case's sock pockets are too. The v09 plate model gives 100 µm/N mean, 130 / 70 (1.87×), the same
 93 MPa at the arm roots, and 87 MPa at most round the spacebar (80 before) at 10 N; moving the front middle branch
 (x 165.8, 170) gains nothing.
-v14 (2026-12-24, Tiam): gasket arms 1 mm closer in, eleven separate arms round the case's evenly spaced screws (see "Flex and
-gaskets"). Switch and stabiliser cutouts, logos and the plate's body are unchanged. Needs case v68 or later.
+v14 (2026-12-24): eleven separate arms with 1.0 mm slots and notches; rejected by Tiam (socks hard to fit, odd cuts), files deleted.
+v15 (2026-12-24, Tiam): v13's branches again with shorter arms, outer trunks 5 mm further in (back right 1 mm), for evenly
+spaced case screws. Cutouts, logos and plate body unchanged. Order files are made once Tiam approves it.
