@@ -76,25 +76,25 @@ The shells include 20 M3*4*3 inserts (10 per keyboard), about US$10.52.
 | Knob (STEP) | 8.53 cm3 | 8.54 cm3 | none |
 
 **Lay the top shell flat before uploading.** The design file is tilted 4 degrees. JLC read the tilted STL as 33.1 mm tall, which put the 3D parts at
-2.11 kg and the top shells at US$21.00 for two before inserts. The same mesh turned level is 24.7 mm tall: 1.85 kg and US$20.02. The STEP is read
+2.11 kg and the top shells at US$29.42 for two with inserts. The same mesh turned level is 24.7 mm tall: 1.85 kg and US$28.44. The STEP is read
 flat too, but with a wrong volume (111.07 cm3). `Top_Shell_v67_flat_insert_drawing.pdf` is the case drawing with only its file name and tilt note changed.
 
 All three have the customs description "Plastic Keyboard Enclosure, HS 847330". Changing the insert size in the form removes an uploaded
 drawing: choose the size first.
 
 **Insert holes, measured in the files:** all 10 are 3.6 mm wide and 5.0 mm deep, as JLC's form asks for an M3*4*3 insert. The wall beside the insert
-is 2.98 to 3.24 mm (JLC's example shows 3.0). The two left corner holes, F1 and R1, taper over their last 0.6 mm; their ends are 1.89 and 1.53 mm
+is 2.98 to 3.23 mm (JLC's example shows 3.0). The two left corner holes, F1 and R1, taper over their last 0.6 mm; their ends are 1.89 and 1.53 mm
 from the sloped outside, and JLC asks for walls over 1.2 mm. The form raised no flag; JLC's own file review only happens after ordering.
 
 ## Stock
 Every part on the mainboard and hub was in stock at JLC on 2026-12-23. The lowest are the 13-pin connector C54618752 (1,340, 2 needed), the USB-A
-socket C2763019 (1,825, 4 needed), the crystal C20625731 (4,039) and the RP2350B C42415655 (4,455).
+socket C2763019 (1,825, 4 needed). The crystal C20625731 has 3,999 and the RP2350B C42415655 has 4,455.
 
 ## Placement check in JLC's 3D preview
 Each part type was viewed up close against its pads, holes and pin-1 mark.
 - **Mainboard rev 3.6 (placement v01), all 20 types right:** U1, U2, U3, Y1 and J1/J4/J5 have pin 1 at the printed mark, L1's dot is at the
   silkscreen dot, and the sockets clear their centre holes in the full-board view. The bands of D114 and D506 are at the closed end of the printed box.
-  C8, C18 and C20 are the 100 nF part (C1525) and C19 the 4.7 uF part (C23733), each on its pads. Not every one of the 79 sockets and 77 diodes
+  C8, C18 and C20 are the 100 nF part (C1525) and C19 the 4.7 uF part (C23733), each on its pads. Not every one of the 79 sockets and 80 diodes
   was zoomed into; their positions and turns are the same as in the rev 3.4 v02 file, checked before. J4 (C54618752) must be picked by hand after
   a parts list upload. Pictures: `fab/wired-build-v13/jlc-preview-tiles/mainboard-rev3.6-*`.
 - **Hub rev 1.5 (placement v02), all 27 parts of 16 types right:** C1 to C8, F1, FB1, J1 to J5, R1, R2, R4 to R6, U1 to U6 and Y1, each at its
