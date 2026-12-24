@@ -1,0 +1,32 @@
+plate parts 81
+seated overlap 0.0
+plate out of the top 1 mm clear
+plate out of the top 2 mm clear
+plate out of the top 4 mm clear
+plate out of the top 7 mm clear
+plate out of the top 11 mm clear
+plate out of the top 16 mm clear
+plate out of the top 24 mm clear
+plate out of the top 34 mm clear
+hinge about the back edge, then the last bit straight down
+gap 3 angle 1 clear
+gap 3 angle 2 clear
+gap 3 angle 4 clear
+gap 3 angle 8 clear
+gap 3 angle 15 clear
+gap 3 angle 30 clear
+gap 3 angle 60 clear
+gap 5 angle 1 clear
+gap 5 angle 2 clear
+gap 5 angle 4 clear
+gap 5 angle 8 clear
+gap 5 angle 15 clear
+gap 5 angle 30 clear
+gap 5 angle 60 clear
+gap 8 angle 1 clear
+gap 8 angle 2 clear
+gap 8 angle 4 clear
+gap 8 angle 8 clear
+gap 8 angle 15 clear
+gap 8 angle 30 clear
+gap 8 angle 60 clear

@@ -1,0 +1,16 @@
+77 caps
+smallest gap keycap to top shell at rest 0.55
+left free travel before a keycap touches 0.93 | gap with the plate pushed 0.1 0.65, 0.2 0.73
+right free travel before a keycap touches 0.55 | gap with the plate pushed 0.1 0.45, 0.2 0.35
+front free travel before a keycap touches 0.92 | gap with the plate pushed 0.1 0.55, 0.2 0.55
+back free travel before a keycap touches 0.93 | gap with the plate pushed 0.1 0.55, 0.2 0.55
+knob to nearest cap 14.25
+--- gaps by side
+left Counter({0.93: 7, 0.94: 4})
+    [(0.93, -148.7, 26.3), (0.93, -148.7, 50.1), (0.93, -146.3, -49.9), (0.93, -136.8, -30.9)]
+back Counter({0.93: 29})
+    [(0.93, -148.7, 26.3), (0.93, -148.7, 50.1), (0.93, -129.7, 26.3), (0.93, -124.9, 50.1)]
+front Counter({0.94: 23, 0.92: 1})
+    [(0.92, 91.8, -30.9), (0.94, -148.7, 50.1), (0.94, -146.3, -49.9), (0.94, -124.9, 50.1)]
+right Counter({0.93: 5, 0.55: 5, 0.94: 1})
+    [(0.55, 106.1, -11.8), (0.55, 108.5, 26.3), (0.55, 113.2, 7.2), (0.55, 118.0, -30.9)]

@@ -1,0 +1,16 @@
+0 x-148.5 sock h 5.00 w 5.00 above min/med -0.66/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left -0.27 right 56.38
+1 x-91.8 sock h 5.00 w 5.00 above min/med -0.49/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left 56.48 right -0.37
+2 x-32.5 sock h 5.00 w 5.00 above min/med -0.49/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left -0.37 right 64.63
+3 x32.5 sock h 5.00 w 5.00 above min/med -0.49/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left 64.63 right -0.37
+4 x86.5 sock h 5.00 w 5.00 above min/med -0.49/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left -0.37 right 56.48
+5 x143.2 sock h 5.00 w 5.00 above min/med -0.69/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left 56.38 right -0.27
+6 x-148.5 sock h 5.00 w 5.00 above min/med -0.61/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left -0.27 right 56.38
+7 x-91.8 sock h 5.00 w 5.00 above min/med -0.67/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left 56.48 right -0.37
+8 x-40.0 sock h 5.00 w 5.00 above min/med -0.67/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left -0.37 right 64.63
+9 x25.0 sock h 5.00 w 5.00 above min/med -0.67/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left 64.63 right -0.37
+10 x67.5 sock h 5.00 w 5.00 above min/med -0.67/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.16 left -0.37 right 56.73
+11 x124.5 sock h 5.00 w 5.00 above min/med -0.60/-0.25 covered above 97% below min/med -0.005/-0.005 supported 86% outer wall -0.17 left 56.63 right -0.27
+plate down min gap [1.73 1.73 1.73] [[-31.2, -62.8, 9.9], [143.3, -62.9, 9.9], [121.1, 64.3, 18.8]]
+plate up min gap [1.5 1.5 1.5] [[95.1, 62.3, 20.1], [-31.3, 62.8, 20.2], [-135.9, 59.5, 19.9]]
+mainboard down min gap [1.79 1.79 1.79] [[-155.4, -59.6, 5.1], [-153.3, -59.9, 5.1], [-153.4, -59.9, 5.1]]
+mainboard up min gap [6.49 6.49 6.49] [[-158.8, 54.4, 14.6], [-54.5, 54.3, 14.6], [-137.1, 45.4, 14.0]]

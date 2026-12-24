@@ -6,9 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v27 / v70 (walls that hold the gasket socks) (2026-12-24)
+
+- **`hardware/case/Dachshund70-Case-rev4-v27-3dp.sc`; print files, insert drawings, foam cutting guide and pictures in `hardware/case/3dp-quote-v70/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v27-report-v19.pdf`; numbers and cuts in `hardware/case/final-review-v70/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15. Plate, boards, screws, feet and inserts did not change.
+- Tiam found that nothing stopped a gasket sock from sliding off its arm. Each of the 12 arms now has an end wall in the top shell (presses the sock 0.10 mm on the four outer arms, 0.20 mm on the others) and a side rib (0.20 mm). By calculation the plate stays within 0.08 mm of its place over JLC's tolerance. Smallest keycap gap: 0.55 mm, right of five keys beside the screen; about 0.93 mm elsewhere. Sock hardness (50 Shore A) is assumed.
+- Foam: 122 mm stays uncut, cut the other side to 311 mm, with a cut-out by the screen and two notches for the USB board posts. Foam goes in before the USB board. Push every sock fully onto its arm.
+- Sharp inside corners rounded in both shells. All fit, way-in, wall, printing and strength checks repeated and passed, with the same limits as v69.
+
 ### Resin case rev4-v26 / v69 (final review) (2026-12-24)
 
-- **`hardware/case/Dachshund70-Case-rev4-v26-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v69/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v26-report-v18.pdf`; numbers, zebra and cut pictures in `hardware/case/final-review-v69/`.** Waiting for Tiam's OK; nothing ordered or printed. Needs plate v15.
+- **`hardware/case/Dachshund70-Case-rev4-v26-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v69/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v26-report-v18.pdf`; numbers, zebra and cut pictures in `hardware/case/final-review-v69/`.** Replaced by v70 above; do not order. Needs plate v15.
 - Only the top shell changed from v68: screen lip 1.7 mm (was 0.65, under JLC's 0.8 minimum), two sharp inside corners rounded, 19 of 20 tiny steps removed. Bottom shell and knob keep the v68 shape. No board, plate, screw, foot or insert moved.
 - All fit, way-in, wall, printing and strength checks were repeated on the v69 files and pass. Limits: thin bars beside the screen rest on the glass when pressed hard, two outside roundings are G1 instead of G2, SolidCraft's strict check flags two bottom-shell edges (FreeCAD says valid). Resin 9600: 55 MPa tensile per JLC, softens under load from 53 to 59 °C, so keep it out of sun and hot cars.
 
