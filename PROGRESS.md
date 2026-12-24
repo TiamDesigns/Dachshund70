@@ -6,6 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v25 / v68 (bosses at every screw, even spacing, plate v15) (2026-12-24)
+
+- **`hardware/case/Dachshund70-Case-rev4-v25-3dp.sc`; print files, insert drawings and pictures in `hardware/case/3dp-quote-v68/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v25-report-v16.pdf`.** Waiting for Tiam's review; nothing ordered or printed. Needs plate v15 (v13 does not fit).
+- Same 9.6 mm boss, 2 mm proud, at all 8 case screws (v67 had none at screws 1 and 3). Screws at x -158.2, -50.1, 58.0, 166.1 (108.1 apart, left ones 15.6 mm from the edge), feet halfway between them. Rib pockets, sock ledges and sock recesses follow; wall behind the socks 1.3 mm.
+- `Top_Shell_v68.stl/.step` lie level for printing (24.7 mm tall, was 33.1); `Top_Shell_v68_assembly_position.stl` is the same part where it sits in the case.
+- Checks on the model: every part goes in (USB board: 20 mm forward of the ports, then slide back; screen before the mainboard; back edges at least 3 mm apart when closing), no shell overlap at 0.3% size error or 0.35 mm shift, insert holes 5.0 mm deep with 6.9 mm or more of resin above, front height 19.0 mm. Twist bend is 14% more than v67, peak stress slightly lower. Strength runs predate the last two small top-shell fixes (about 10 mm3).
+- Found in review and fixed: tight end pockets, seven small leftovers, a pointed knob bay corner, and the back left boss poking through the outside slope.
+- Opening again: the four screen screws come out first, then the eight case screws. The 15 cm screen cable goes tight at about 145 mm of lift.
+- Not tested on hardware. Measure the screen (holes 60 x 41, glass 73.06 x 50.54 mm) before ordering the shells.
+
 ### Resin case rev4-v24 / v67 (screen moved to the front, equal gaps) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v24-3dp.sc`; print files, insert drawings, before/after and build-step pictures in `hardware/case/3dp-quote-v67/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v24-report-v15.pdf`.** Waiting for Tiam's review; nothing ordered or printed.
