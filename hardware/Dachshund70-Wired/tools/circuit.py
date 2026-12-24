@@ -1,4 +1,4 @@
-"""Dachshund70 wired mainboard (rev 3.4) netlist source: every part, its fields and what each pin connects to.
+"""Dachshund70 wired mainboard (rev 3.5) netlist source: every part, its fields and what each pin connects to.
 
 gen_sch.py draws this as the schematic (labels on every pin); the board takes its nets from the schematic.
 The MCU block is the same RP2350B circuit as rev 2.0 and the Dachshund100, under the spacebar, with the
@@ -87,14 +87,17 @@ def mcu_parts():
     for ref, net, d in tp:
         P.append(part(ref, 'Connector:TestPoint', {'1': net}, net, 'TestPoint:TestPoint_Pad_D%.1fmm' % d, bom=False))
     caps = [('C1', '+3V3'), ('C2', '+3V3'), ('C3', '+3V3'), ('C4', '+3V3'), ('C5', '+3V3'), ('C6', '+3V3'),
-            ('C7', '+1V1'), ('C8', '+1V1'), ('C11', '+3V3'), ('C12', '+3V3'), ('C15', '+3V3'),
-            ('C24', '+3V3'), ('C25', '+3V3'), ('C26', '+3V3')]
+            ('C7', '+1V1'), ('C11', '+3V3'), ('C12', '+3V3'), ('C15', '+3V3'),
+            ('C24', '+3V3'), ('C25', '+3V3'), ('C26', '+3V3'),
+            ('C18', '+1V1'), ('C19', '+1V1'), ('C20', '+1V1')]     # rev 3.5: beside U1's DVDD pins 51, 32 and 10
     for ref, net in caps:
         P.append(part(ref, 'Device:C_Small', {'1': net, '2': 'GND'}, **C100N))
     C47 = dict(value='4.7uF', fp='Capacitor_SMD:C_0402_1005Metric', LCSC='C23733', MPN='Samsung CL05A475MP5NRNC')
     CREG = dict(C47, fp='Dachshund70:C_0402_1005Metric_RP2350_VREG')
     P += [part('C9', 'Device:C_Small', {'1': '+3V3', '2': 'GND'}, **CREG),
           part('C10', 'Device:C_Small', {'1': '+1V1', '2': 'GND'}, **CREG),
+          # rev 3.5: 4.7 uF (was 100 nF), Raspberry Pi's second 1.1 V bulk capacitor, across the chip from the regulator
+          part('C8', 'Device:C_Small', {'1': '+1V1', '2': 'GND'}, **C47),
           part('C27', 'Device:C_Small', {'1': 'VREG_AVDD', '2': 'GND'}, **C47),
           part('C13', 'Device:C_Small', {'1': 'XIN', '2': 'GND'}, '15pF', 'Capacitor_SMD:C_0402_1005Metric',
                LCSC='C1548', MPN='FH 0402CG150J500NT'),
