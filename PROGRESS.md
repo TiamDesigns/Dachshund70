@@ -6,6 +6,13 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### FR4 plate v14: gasket arms closer in, round evenly spaced case screws (2026-12-24)
+
+- Arms and socks stick out 1 mm less. Eleven gaskets (five back, six front) instead of twelve, placed clear of the raised bosses at case v68's evenly spaced screws. Cutouts, logos, plate body and mainboard unchanged.
+- Plate model: 101 µm/N mean (v13 101), softest key 1.79× the stiffest (1.85×), spread 10.8 % (13.0 %), arm roots 94 MPa at 10 N (92). Less spread than v13 in all 12 sets of assumptions tried.
+- Checks: DRC 0 errors, all 89 cutouts identical to v13, screw centres at least 5.51 mm from plate and socks. Order file `Dachshund70-Wired-Plate-FR4-v14-gerbers.zip`, STEP `Dachshund70-Wired-Plate-FR4-v14.step`.
+- Not ordered, not tested on hardware. The travel room under the `\` and Tab keys in case v68 is still to be measured.
+
 ### Wired mainboard rev 3.6: regulator ground, capacitors at the 1.1 V pins (2026-12-24)
 
 - **Rev 3.6 is the one to order.** RP2350 datasheet section 6.3.8 was read after rev 3.5 and showed two faults kept since rev 3.3: signal tracks cut the ground between the core regulator and the chip's exposed pad, and the regulator's ground met the main ground in more than one place. Both are fixed; the second 4.7 µF moved from C8 to C19 (pin 32). Same 203 parts in the same places. ERC and DRC 0 errors, 0 unconnected, parity 0.

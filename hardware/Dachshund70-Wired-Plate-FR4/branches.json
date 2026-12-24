@@ -1,44 +1,21 @@
 {
-  "_comment": "FR4 art plate gasket branches, from the plate FEA of 2026-12-07 (round 3: tuned spots, arms <= 20 mm, no relief slots; README 'Flex and gaskets').",
+  "_comment": "FR4 art plate gasket branches, plate v14: flex study v04, evenly spaced case screws (README 'Flex and gaskets').",
   "accent_gap": 0.25,
   "copper_edge_clearance": 0.25,
-  "back_x": [
-    49.0,
-    170.75,
-    275.25
-  ],
-  "back_arms": [
-    [
-      11,
-      20
-    ],
-    [
-      20,
-      20
-    ],
-    [
-      20,
-      12
-    ]
-  ],
-  "front_x": [
-    49.0,
-    178.25,
-    302.25
-  ],
-  "front_arms": [
-    [
-      11,
-      20
-    ],
-    [
-      20,
-      20
-    ],
-    [
-      16,
-      11
-    ]
+  "arm_slot": 1.0,
+  "sock_notch": 0.5,
+  "arms": [
+    {"edge": "back", "neck": [44.25, 56.25], "side": -1, "length": 10},
+    {"edge": "back", "neck": [83, 95], "side": 1, "length": 20},
+    {"edge": "back", "neck": [143, 155], "side": 1, "length": 20},
+    {"edge": "back", "neck": [195, 207], "side": 1, "length": 20},
+    {"edge": "back", "neck": [276, 288], "side": 1, "length": 11},
+    {"edge": "front", "neck": [44.25, 56.25], "side": -1, "length": 10},
+    {"edge": "front", "neck": [83, 95], "side": 1, "length": 20},
+    {"edge": "front", "neck": [143, 155], "side": 1, "length": 20},
+    {"edge": "front", "neck": [195, 207], "side": 1, "length": 20},
+    {"edge": "front", "neck": [258, 270], "side": 1, "length": 19},
+    {"edge": "front", "neck": [299, 311], "side": 1, "length": 12}
   ],
   "slots": []
 }

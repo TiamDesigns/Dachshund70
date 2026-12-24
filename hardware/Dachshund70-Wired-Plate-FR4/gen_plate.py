@@ -62,6 +62,7 @@ MIN_ACCENT_AREA = 2.0  # mm²
 # SLOT wide separates each arm from the plate edge, so the arm is a cantilever
 # spring held only by the neck and the material flexes. Each arm's free end carries
 # one prong (the 2.8 x 6.5 mm tab the sock slides over): twelve gaskets on six nubs.
+# A branches file with an "arms" list (the FR4 plate, v14 on) replaces the nubs with separate arms.
 # The prongs continue the arms along the plate edge (parallel to it, not pointing
 # outward), so a sock lies along the edge and the nub reaches only ~5 mm past the plate
 # edge, which is what fits the case's bezel. The sock's open end sits against the arm's end.
@@ -113,6 +114,10 @@ PLATE_CORNER_RADIUS = 1.5
 # plate's simulated layout, hardware/Dachshund70-Wired-Plate-FR4/branches.json):
 #   "back_x" / "front_x": nub centres (mainboard mm) on the top / bottom edge, replacing BACK_NUBS / FRONT_NUBS;
 #   "back_arms" / "front_arms": [left, right] arm length (neck side face to the prong) for each nub;
+#   or "arms" (v14): every arm on its own, {"edge": "back"/"front", "neck": [x0, x1], "side": -1 left / 1 right,
+#   "length": neck side face to the prong}; necks that touch become one;
+#   "arm_slot": plate edge to arm, replacing SLOT; "sock_notch": how far the plate edge is cut back beside each sock,
+#   0.5 mm longer than the sock at both ends;
 #   "slots": [x0, y, x1] centrelines of SLOT_WIDTH-wide slots with round ends (flex cuts).
 BRANCHES = json.load(open(os.environ["PLATE_BRANCHES"])) if os.environ.get("PLATE_BRANCHES") else None
 SLOT_WIDTH = 1.0
@@ -120,10 +125,15 @@ if BRANCHES:
     # The FR4 art plate brings its gold rings closer to the cutouts (Tiam: no visible gap); JLC's minimum is 0.2.
     ACCENT_GAP = BRANCHES.get("accent_gap", ACCENT_GAP)
     COPPER_EDGE_CLEARANCE = BRANCHES.get("copper_edge_clearance", COPPER_EDGE_CLEARANCE)
+    SLOT = BRANCHES.get("arm_slot", SLOT)
+    ARM_OUTER = SLOT + ARM_WIDTH
+SOCK_NOTCH = (BRANCHES or {}).get("sock_notch", 0.0)
+SOCK_NOTCH_END = 0.5
 SLOT_MIN_WEB = 2.0   # slot to plate edge
 
 # Every inside corner of the outline gets at least this radius (tab roots).
-OUTLINE_INSIDE_RADIUS = 0.5
+# Under half the arm slot, or the rounding would close the slot.
+OUTLINE_INSIDE_RADIUS = min(0.5, SLOT / 2 - 0.02)
 # Every outside corner gets at least this radius (tab tips, notch ends). Rounding is a morphological opening,
 # so anything thinner than twice this vanishes: it must stay under half the arm width (ARM_WIDTH 2.8).
 OUTLINE_OUTSIDE_RADIUS = 0.7
@@ -323,32 +333,38 @@ def build(mb):
     outline = rounded_rect(x0, y0, x1, y1, PLATE_CORNER_RADIUS)
 
     cx = (x0 + x1) / 2
-    # Nubs: the top edge is y0 (the keyboard's back), the bottom edge y1 (its front).
-    top_nubs = BRANCHES["back_x"] if BRANCHES else [cx + f for f in BACK_NUBS]
-    bottom_nubs = BRANCHES["front_x"] if BRANCHES else [cx + f for f in FRONT_NUBS]
-    top_arms = BRANCHES["back_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(top_nubs)
-    bottom_arms = BRANCHES["front_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(bottom_nubs)
+    # Arms: the top edge is y0 (the keyboard's back), the bottom edge y1 (its front). One entry per arm:
+    # (on the top edge, neck x0, neck x1, side, length from the neck's side face to the prong).
+    if BRANCHES and "arms" in BRANCHES:
+        arms = [(a["edge"] == "back", *a["neck"], a["side"], a["length"]) for a in BRANCHES["arms"]]
+    else:
+        top = BRANCHES["back_x"] if BRANCHES else [cx + f for f in BACK_NUBS]
+        bottom = BRANCHES["front_x"] if BRANCHES else [cx + f for f in FRONT_NUBS]
+        top_arms = BRANCHES["back_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(top)
+        bottom_arms = BRANCHES["front_arms"] if BRANCHES else [[ARM_LENGTH, ARM_LENGTH]] * len(bottom)
+        arms = [(is_top, *sorted((n, n + s * NECK_WIDTH / 2)), s, lengths[0 if s < 0 else 1])
+                for is_top, nubs, per in ((True, top, top_arms), (False, bottom, bottom_arms))
+                for n, lengths in zip(nubs, per) for s in (-1, 1)]
 
-    def prong_start(arms, i, s):   # nub centre to the arm's end, where the prong and the sock start
-        return NECK_WIDTH / 2 + arms[i][0 if s < 0 else 1]
-
-    top_prongs = [n + s * (prong_start(top_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(top_nubs) for s in (-1, 1)]
-    bottom_prongs = [n + s * (prong_start(bottom_arms, i, s) + TAB_LENGTH / 2) for i, n in enumerate(bottom_nubs)
-                     for s in (-1, 1)]
     reach = PRONG_START
     arm_mid = SLOT + ARM_WIDTH / 2                  # the arm's (and the prong's) centre line, past the plate edge
-    tabs = []
-    # Overlaps of 0.5-1 mm between the pieces keep the union free of seams.
-    for i, n in enumerate(top_nubs):
-        tabs.append(rect(n - NECK_WIDTH / 2, y0 - ARM_OUTER, n + NECK_WIDTH / 2, y0 + 1))              # neck
-        tabs.append(rect(n - prong_start(top_arms, i, -1), y0 - ARM_OUTER, n + prong_start(top_arms, i, 1), y0 - SLOT))  # arms
-    for i, n in enumerate(bottom_nubs):
-        tabs.append(rect(n - NECK_WIDTH / 2, y1 - 1, n + NECK_WIDTH / 2, y1 + ARM_OUTER))
-        tabs.append(rect(n - prong_start(bottom_arms, i, -1), y1 + SLOT, n + prong_start(bottom_arms, i, 1), y1 + ARM_OUTER))
-    for tx in top_prongs:
-        tabs.append(rect(tx - TAB_LENGTH / 2 - 0.5, y0 - arm_mid - TAB_WIDTH / 2, tx + TAB_LENGTH / 2 + 0.5, y0 - arm_mid + TAB_WIDTH / 2))
-    for tx in bottom_prongs:
-        tabs.append(rect(tx - TAB_LENGTH / 2 - 0.5, y1 + arm_mid - TAB_WIDTH / 2, tx + TAB_LENGTH / 2 + 0.5, y1 + arm_mid + TAB_WIDTH / 2))
+    tabs, notches, socks = [], [], []
+    for is_top, n0, n1, s, length in arms:
+        out = -1 if is_top else 1
+        edge = y0 if is_top else y1
+        root = n0 if s < 0 else n1                  # the neck face the arm leaves from
+        start = root + s * length                   # the arm's end, where the prong and the sock start
+
+        def band(xa, xb, d0, d1):                   # a rectangle between two distances past the plate edge
+            return rect(min(xa, xb), min(edge + out * d0, edge + out * d1), max(xa, xb), max(edge + out * d0, edge + out * d1))
+
+        # Overlaps of 0.5-1 mm between the pieces keep the union free of seams.
+        tabs.append(band(n0, n1, -1, ARM_OUTER))                                                         # neck
+        tabs.append(band(root - s * 0.5, start, SLOT, ARM_OUTER))                                        # arm
+        tabs.append(band(start - s * 0.5, start + s * (TAB_LENGTH + 0.5), arm_mid - TAB_WIDTH / 2, arm_mid + TAB_WIDTH / 2))   # prong
+        socks.append((start, start + s * SOCK_LENGTH, edge + out * arm_mid))   # x start, x end, y centre
+        if SOCK_NOTCH:
+            notches.append(band(start - s * SOCK_NOTCH_END, start + s * (SOCK_LENGTH + SOCK_NOTCH_END), -SOCK_NOTCH, SLOT / 2))
     # Left edge (x0): the same T, turned to run along y.
     cy = (y0 + y1) / 2
     left_nubs = [cy + f for f in LEFT_NUBS]
@@ -367,6 +383,8 @@ def build(mb):
         tabs.append(rect(x1 - 1, neck_back, x1 + ARM_OUTER, neck_front))
         tabs.append(rect(x1 + SLOT, arm_end, x1 + ARM_OUTER, neck_front))
         tabs.append(rect(x1 + arm_mid - TAB_WIDTH / 2, right_prong - TAB_LENGTH / 2, x1 + arm_mid + TAB_WIDTH / 2, arm_end + 0.5))
+    if notches:
+        outline.BooleanSubtract(union(notches))
     outline = union([outline] + tabs)
 
     ex0, ey0, ex1, ey1 = mb["encoder"]
@@ -446,16 +464,6 @@ def build(mb):
     mask.Inflate(-mm(MASK_INSET), ROUND, MAX_ERROR)
     mask.Simplify()
 
-    socks = []
-    # (x start, x end, y centre): the sock's open end at the arm's end, lying along the edge
-    for i, n in enumerate(top_nubs):
-        for s in (-1, 1):
-            ps = prong_start(top_arms, i, s)
-            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y0 - arm_mid))
-    for i, n in enumerate(bottom_nubs):
-        for s in (-1, 1):
-            ps = prong_start(bottom_arms, i, s)
-            socks.append((n + s * ps, n + s * (ps + SOCK_LENGTH), y1 + arm_mid))
     # (y start, y end, x centre) for the socks on the end edges
     end_socks = []
     for n in left_nubs:
@@ -469,8 +477,8 @@ def build(mb):
     return {
         "end_socks": end_socks, "left_nubs": left_nubs, "left_prongs": left_prongs, "right_prong": right_prong,
         "right_neck": (neck_back, neck_front),
-        "plate": plate, "copper": copper, "mask": mask, "socks": socks,
-        "top_prongs": top_prongs, "bottom_prongs": bottom_prongs, "top_nubs": top_nubs, "bottom_nubs": bottom_nubs, "notch_bottom": notch_bottom, "sidebar_bottom": sidebar_bottom, "led_windows": led_windows,
+        "plate": plate, "copper": copper, "mask": mask, "socks": socks, "arms": arms,
+        "notch_bottom": notch_bottom, "sidebar_bottom": sidebar_bottom, "led_windows": led_windows,
     }
 
 
@@ -559,10 +567,9 @@ def main():
           f"(mainboard {mb['corner_radius']} mm)")
     print(f"{len(mb['switches'])} switch cutouts, {len(mb['stabs'])} stabilizer cutouts, "
           f"LED windows over {', '.join(geo['led_windows'])}")
-    print("nubs, top edge (y = %s): x = " % y0 + ", ".join(f"{x:.2f}" for x in geo["top_nubs"]))
-    print("prongs, top edge: x = " + ", ".join(f"{x:.2f}" for x in geo["top_prongs"]))
-    print("nubs, bottom edge (y = %s): x = " % y1 + ", ".join(f"{x:.2f}" for x in geo["bottom_nubs"]))
-    print("prongs, bottom edge: x = " + ", ".join(f"{x:.2f}" for x in geo["bottom_prongs"]))
+    for (is_top, n0, n1, _, length), (xa, xb, yc) in zip(geo["arms"], geo["socks"]):
+        print(f"{'top' if is_top else 'bottom'} arm: neck x {n0:.2f}..{n1:.2f}, length {length:g}, "
+              f"sock x {min(xa, xb):.2f}..{max(xa, xb):.2f}, y {yc:.2f}")
     print("nub, left edge (x = %s): y = " % x0 + ", ".join(f"{y:.2f}" for y in geo["left_nubs"])
           + "; prongs y = " + ", ".join(f"{y:.2f}" for y in geo["left_prongs"]))
     print("nub, right edge (x = %s): neck y %.2f..%.2f, prong centre y %.2f" % (x1, *geo["right_neck"], geo["right_prong"]))
