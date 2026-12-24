@@ -7,6 +7,7 @@ To settle before paying:
 
 Optional: measure the screen (mounting holes 60 x 41 mm apart, glass 73.06 x 50.54 mm). Waveshare's own 3D model of the ordered screen fits case v69 with at least 0.2 mm
 around the glass (checked by the engineering report's thread).
+Waveshare sells two versions and doesn't say which one the model shows. If the back is marked "V2" or "Rev1.1", the size could differ slightly, so measure that one.
 
 Don't use older versions: mainboard rev 3.4 to 3.7, plate v13 or v14, or any case before v69. Hub rev 1.5 and the shells only fit each other, so order both or neither.
 
