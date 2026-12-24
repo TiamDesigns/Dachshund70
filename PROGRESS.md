@@ -6,6 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v22 (the knob can be fitted) (2026-12-23)
+
+- **`hardware/case/Dachshund70-Case-rev4-v22-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v66/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v22-report-v14.pdf`.** Replaces rev4-v21 (v65), whose knob can't be fitted. Hub rev 1.5 and plate v13 unchanged.
+  - Fault, found while drawing the assembly manual: the knob's steel pin (3 x 6 mm) went 2.86 mm into a closed hole in the right-hand cover, but the knob can move only 0.68 mm sideways. The way-in check had covered only the plate, mainboard, keycaps and closing the case, not the knob, pin or encoder.
+  - Fix: the hole is now a slot open from below. Encoder, knob and pin drop in as one unit with the shell face down, and a post on the bottom shell sits 0.11 mm under the pin once the case is closed.
+  - The empty ends of insert holes F1 and R1 are tapered by 0.6 mm: 1.89 and 1.54 mm to the outside, measured square to the slope (were 1.48 and 1.12; JLC asks for 1.2). The screws did not move.
+  - The way in is now checked for every part in building order, and the same check blocks on v65. Loose wires can't be checked in the model. All other v65 checks were repeated and pass. Resin 292.3 cm3. Nothing printed or ordered.
+
 ### Resin case rev4-v21 (3 mm walls round the two left corner inserts) (2026-12-23)
 
 - **`hardware/case/Dachshund70-Case-rev4-v21-3dp.sc`; print files, insert drawings and build-step pictures in `hardware/case/3dp-quote-v65/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v21-report-v13.pdf`.** Replaces rev4-v20 (v64). Hub rev 1.5 and plate v13 unchanged.
