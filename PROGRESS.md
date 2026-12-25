@@ -6,14 +6,14 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
-### JLC cart: mainboard rev 3.8, hub rev 1.5, plate v15, case v71 (2026-12-25)
+### JLC cart: mainboard rev 3.8, hub rev 1.5, plate v15, case v72 (2026-12-25)
 
-- Case v71 replaced v69 in the cart on 2026-12-25 (JLC reads 110.48, 178.38 and 8.54 cm³, as designed). Tiam still has to look over v71 before ordering.
-- The cart holds a full set for two keyboards, **not ordered**; Tiam places the orders. Goods US$214.70. Cheapest shipped: two orders (the hub on its own by direct line, a $15 coupon on each) US$254.31, about C$365, or C$308 to 362 after JLCONE's random discount; import tax extra (about C$54), coupons unconfirmed.
+- Case v72, approved by Tiam, replaced v71 in the cart on 2026-12-25 (JLC reads 110.46, 178.39 and 8.54 cm³, as designed). The board and plate files used for the upload match the PCB review's checksums.
+- The cart holds a full set for two keyboards, **not ordered**; Tiam places the orders. Goods US$214.84. Tiam chose one order: US$272.37 (C$391) with UPS and a $15 coupon, about C$438 with estimated import tax and fee. The coupon is unconfirmed until payment.
 - Rev 3.8's placement, the plate's outline and slots and the shells' volumes were checked in JLC's previews. JLC's placement confirmation is on for the mainboard and the hub.
 - Open: JLC hasn't confirmed inserts in 9600 resin. Measuring the screen first (holes 60 x 41 mm, glass 73.06 x 50.54 mm) is optional: Waveshare's 3D model fits case v69. Not tested on hardware.
 - The hub's first placement file lacked JLC's corrections (10 parts turned or shifted); a corrected v02 was uploaded and all 27 parts checked in JLC's preview. The corrections are in `hardware/export_fab.py` on this branch.
-- All 10 insert holes in v71 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. Upload `Top_Shell_v71.stl`, which lies level, not the tilted assembly-position file. Details: `hardware/fab/Dachshund70-order-notes-v34.md`.
+- All 10 insert holes in v72 measure 5.0 mm deep with about 3.0 mm of wall beside the insert. Upload `Top_Shell_v72.stl`, which lies level, not the tilted assembly-position file. Details: `hardware/fab/Dachshund70-order-notes-v35.md`.
 
 ### Lowest shipped price for the JLC cart (2026-12-23)
 
