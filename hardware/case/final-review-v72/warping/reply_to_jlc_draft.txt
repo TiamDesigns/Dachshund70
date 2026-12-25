@@ -1,0 +1,14 @@
+Hello,
+
+Thank you for checking the files. I accept the warping risk for Bottom_Shell_v72 and Top_Shell_v72. Please go ahead with the current files, with these requests:
+
+1. Please do not print the shells flat. Print both standing on their long edge or steeply tilted, the same way and in the same batch if possible.
+2. Please keep the supports on during the final UV cure, and cure the parts evenly from all sides.
+3. Please put supports on the inside and the underside where you can, not on the visible outside of the top shell.
+4. The two shells are screwed together, so they need to be flat to within about 1.5 mm. If a part comes out worse than that, please contact me before shipping.
+5. Please confirm that you will install the M3 x 4 x 3 inserts as shown in the drawings: 8 in the top shell and 2 in the bottom shell.
+
+If you cannot do one of these, please tell me before you start.
+
+Thank you,
+Tiam

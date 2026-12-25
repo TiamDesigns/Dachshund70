@@ -6,9 +6,15 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Case v72: JLC's warping warning (2026-12-25)
+
+- **Tiam ordered v72; JLC put it on hold and warned that both shells may warp.** Review: `hardware/case/dfx-report/Dachshund70-Case-v72-warping-review-v01.pdf`; scripts, numbers and the drafted reply in `hardware/case/final-review-v72/warping/`. Advice: accept the risk with v72 unchanged, but ask JLC not to print the shells flat and to confirm the ten inserts. Tiam decides and replies.
+- Calculated: the closed case copes with about 1.5 mm of warp per shell; from about 2 mm in the same direction it rocks on the desk. Printed flat, the bottom shell warps about 6 times more than on its long edge. Ribs, a thicker floor or break-out bars help 6 to 25%. The size of the warp is assumed, because JLC publishes no shrink figure for 9600 resin.
+- v72 meets JLC's 0.8 mm wall limit but not its 1.5 mm advice for flat parts. The knob pin has 0.05 mm of room against JLC's 0.2 mm, so the hole may need clearing with a 3 mm drill bit.
+
 ### Resin case rev4-v29 / v72 (cradle for the knob pin, gaskets turned round) (2026-12-25)
 
-- **`hardware/case/Dachshund70-Case-rev4-v29-3dp.sc`; print files, insert drawings, foam guide and pictures in `hardware/case/3dp-quote-v72/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v29-report-v21.pdf`; numbers in `hardware/case/final-review-v72/`.** Waiting for Tiam's OK; nothing ordered or printed. Order both v72 shells together: the v72 bottom does not fit the v71 top.
+- **`hardware/case/Dachshund70-Case-rev4-v29-3dp.sc`; print files, insert drawings, foam guide and pictures in `hardware/case/3dp-quote-v72/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v29-report-v21.pdf`; numbers in `hardware/case/final-review-v72/`.** Ordered by Tiam, on hold at JLC (above); not printed. Order both v72 shells together: the v72 bottom does not fit the v71 top.
 - The post under the knob pin ends in a rounded cradle, and the top shell has room for it. The pin's up and down play goes from 0.16 to 0.05 mm (calculated).
 - Tiam found that some gaskets were backwards in the assembly: 6 of 12. Only the assembly file was wrong, not the shells or plate. The drawn encoder cable also went through the mainboard and is redrawn.
 - Clash check on the whole assembly file: no unwanted overlaps (54 pairs with open shapes can't be tested). Fit, way-in, wall, printing and top shell strength checks repeated, with the same limits as v71.
