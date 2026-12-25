@@ -1,25 +1,19 @@
-# Dachshund70 JLC cart, notes v33, 2026-12-24 (two kits, not ordered)
+# Dachshund70 JLC cart, notes v34, 2026-12-25 (two kits, not ordered)
 
-**DON'T ORDER YET (2026-12-25):** the cart still holds the v69 shells and knobs; case v71 replaces them (skip v70). The boards and the plate stay. The swap needs Tiam at the PC, after Tiam has looked at v71.
-
-**v71 files, measured** (`hardware/case/3dp-quote-v71/`, commit 32c17d5, `claude/project-thread-gpncl2`; copies in project files `fab/wired-build-v13/shells-v71/` and in `build/jlc-v12` on the PC):
-- Top shell 110.48 cm3, 24.71 mm tall, lies level (v69: 111.02). Bottom shell 178.40 cm3 (v69: 178.41). Knob mesh identical to v69's. Bottom shell and knob meshes identical to v70's. Each part is one closed piece.
-- All 10 insert holes are 3.6 mm wide and 5.00 mm deep, at the drawings' positions, with walls and resin beyond as in v69. Drawings: 8 and 2 inserts.
-- Expect about the same price as v69; not quoted yet. Upload `Top_Shell_v71.stl`, not the `_assembly_position` file.
-- Beside the bosses at R1 to R3 the new gasket walls leave notches as narrow as 0.4 to 0.8 mm. They may partly fill with resin; they have no function.
+**The cart holds the newest version of everything (2026-12-25, 05:08 UTC):** mainboard rev 3.8, hub rev 1.5, encoder board rev 5.5, plate v15, and case v71 (both shells and the knob). The v69 rows are removed. Order once Tiam is happy with v71.
 
 **Nothing is ordered; Tiam places the orders.** Step by step instructions: the Claude Doc "Dachshund70 JLC ordering instructions".
 
 To settle before paying:
 - **JLC hasn't confirmed inserts in 9600 resin.** Its form accepts them; its engineers only look after the order is submitted.
 
-Optional: measure the screen (mounting holes 60 x 41 mm apart, glass 73.06 x 50.54 mm). Waveshare's own 3D model of the ordered screen fits case v69 with at least 0.2 mm
+Optional: measure the screen (mounting holes 60 x 41 mm apart, glass 73.06 x 50.54 mm). Waveshare's own 3D model of the ordered screen fitted case v69 with at least 0.2 mm
 around the glass (checked by the engineering report's thread).
 Waveshare sells two versions and doesn't say which one the model shows. If the back is marked "V2" or "Rev1.1", the size could differ slightly, so measure that one.
 
-Don't use older versions: mainboard rev 3.4 to 3.7, plate v13 or v14, or any case before v69. Hub rev 1.5 and the shells only fit each other, so order both or neither.
+Don't use older versions: mainboard rev 3.4 to 3.7, plate v13 or v14, or any case before v71. Hub rev 1.5 and the shells only fit each other, so order both or neither.
 
-US$ as shown by JLC; C$ at 1.435. Files: project files `fab/final-boards-v02/` (commit bd364a7) and `hardware/case/3dp-quote-v69/` (commit bbcd338, `claude/project-thread-gpncl2`). The mainboard uses the rev 3.8 v01 files. The hub uses gerbers v01 with parts list and placement file v02.
+US$ as shown by JLC; C$ at 1.435. Files: project files `fab/final-boards-v02/` (commit bd364a7) and `hardware/case/3dp-quote-v71/` (commit 32c17d5, `claude/project-thread-gpncl2`). The mainboard uses the rev 3.8 v01 files. The hub uses gerbers v01 with parts list and placement file v02.
 
 | Item | Settings | US$ | C$ |
 |---|---|---|---|
@@ -29,24 +23,24 @@ US$ as shown by JLC; C$ at 1.435. Files: project files `fab/final-boards-v02/` (
 | Hub assembly, 2 boards | Economic, top side, 16 part types, placement confirmation on (0.45) | 40.10 | 57.54 |
 | FR4 plate v15, 5 plates | white, black text, OSP, 306.78 x 130.7 mm | 23.30 | 33.44 |
 | Encoder rev 5.5, 5 bare boards | leaded HASL | 2.20 | 3.16 |
-| Bottom shell v69, 2 | 9600 resin, white, general sanding, inserts fitted by JLC | 32.90 | 47.21 |
-| Top shell v69, 2 | same | 28.70 | 41.18 |
-| Knobs v69, 2 | same, no inserts | 1.34 | 1.92 |
-| **Goods** | | **214.78** | **308.21** |
+| Bottom shell v71, 2 | 9600 resin, white, general sanding, inserts fitted by JLC | 32.90 | 47.21 |
+| Top shell v71, 2 | same | 28.62 | 41.07 |
+| Knobs v71, 2 | same, no inserts | 1.34 | 1.92 |
+| **Goods** | | **214.70** | **308.09** |
 | Coupon the cart applies by itself (4-layer PCB $5) | | -5.00 | -7.18 |
 | Shipping to Canada, UPS Express Saver, 5.10 kg | | 72.53 | 104.08 |
-| **Shipped, after coupon, before import tax** | | **282.31** | **405.11** |
+| **Shipped, after coupon, before import tax** | | **282.23** | **405.00** |
 
 ## Lowest shipped price
 Evidence pictures are in the project files, `fab/wired-build-v13/cart-evidence/`.
 
 | Way to order | Before JLCONE's random discount | After it ($1 to $20 per order) |
 |---|---|---|
-| Cart as it is, $5 coupon | US$282.31, C$405 | not counted |
-| One order, a $15 coupon | US$272.31, C$391 | C$362 to 389 |
-| **Two orders: everything but the hub, then the hub** | US$254.39, C$365 | **C$308 to 362** |
+| Cart as it is, $5 coupon | US$282.23, C$405 | not counted |
+| One order, a $15 coupon | US$272.23, C$391 | C$362 to 389 |
+| **Two orders: everything but the hub, then the hub** | US$254.31, C$365 | **C$308 to 362** |
 
-Two orders: 214.78 goods - 15 (3D printing coupon) - 15 (assembly coupon) + 68.11 UPS + 1.50 Global Standard Direct Line for the hub
+Two orders: 214.70 goods - 15 (3D printing coupon) - 15 (assembly coupon) + 68.11 UPS + 1.50 Global Standard Direct Line for the hub
 (0.29 kg). JLC allows one coupon per order, so the second order is what makes the second $15 usable. Both coupons read "orders over $1
 excluding freight" and end 2027-01-19. The JLCONE discount is random, so C$350 is possible but not certain.
 
@@ -56,7 +50,7 @@ paid afterwards, so the coupons are picked at payment. If they don't appear ther
 ### Shipping
 - UPS Express Saver is the cheapest courier for the whole order (without the hub: UPS 68.11, DHL 77.52, FedEx 96.27). The cheaper direct line only takes parcels up to
   1.5 kg, US$99 and 55 x 40 cm. JLC's combined shipping isn't offered on this account.
-- Direct line prices (the hub read 2026-12-24, the others with the v58 cart): hub 1.50, encoder 1.50, hub + encoder 10.16, bottom shells + knobs 17.10, plate 17.42, top shells + knobs 18.71.
+- Direct line prices (the hub read 2026-12-25, the others with the v58 cart): hub 1.50, encoder 1.50, hub + encoder 10.16, bottom shells + knobs 17.10, plate 17.42, top shells + knobs 18.71.
   Splitting more than the hub off costs more than it saves, because UPS's price for the rest falls slowly (4.93 kg without the hub is 68.11,
   3.81 kg 57.07).
 - The whole cart is 5.10 kg by JLC's estimate, past a price step: UPS is 68.11 at 4.96 kg and 72.53 now. Taking the hub off brings the rest
@@ -79,18 +73,21 @@ on break-off tabs goes past JLC's 250 x 250 mm assembly limit; the free-parts an
 
 The shells include 20 M3*4*3 inserts (10 per keyboard), about US$10.52.
 
-## Shells v69 as JLC reads them
+## Shells v71 as JLC reads them
 | Part | Volume in the design | Volume in JLC | Inserts per part |
 |---|---|---|---|
-| Top shell (`Top_Shell_v69.stl`) | 111.02 cm3 | 111.02 cm3 | 8, with drawing |
-| Bottom shell (STEP) | 178.41 cm3 | 178.39 cm3 | 2, with drawing |
+| Top shell (`Top_Shell_v71.stl`) | 110.48 cm3 | 110.48 cm3 | 8, with drawing |
+| Bottom shell (STEP) | 178.40 cm3 | 178.38 cm3 | 2, with drawing |
 | Knob (STEP) | 8.53 cm3 | 8.54 cm3 | none |
 
-`Top_Shell_v69.stl` already lies level (24.71 mm tall). Don't upload `Top_Shell_v69_assembly_position.stl`: it is tilted, and JLC charges for the extra height.
+`Top_Shell_v71.stl` already lies level (24.71 mm tall). Don't upload `Top_Shell_v71_assembly_position.stl`: it is tilted, and JLC charges for the extra height.
 All three have the customs description "Plastic Keyboard Enclosure". Changing the insert size in the form removes an uploaded drawing: choose the size first.
 
 **Insert holes, measured in the files:** all 10 are 3.6 mm wide and 5.00 mm deep, as JLC's form asks for an M3*4*3 insert, with 2.98 to 3.23 mm of wall beside
 them (JLC's example shows 3.0). At least 8.2 mm of resin lies beyond the top shell's holes, and 0.85 mm under H1 and H2 in the bottom shell. The form raised no flag.
+
+The saved cart rows were opened afterwards: top shell M3*4*3 (8) and bottom shell M3*4*3 (2), each with its v71 drawing. Beside the bosses at R1 to R3 the gasket walls leave notches as narrow
+as 0.4 to 0.8 mm. They may partly fill with resin; they have no function.
 
 ## Stock
 Every part on the mainboard and hub was in stock at JLC on 2026-12-24. The lowest are the 13-pin connector C54618752 (1,340, 2 needed), the USB-A
