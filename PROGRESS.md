@@ -10,7 +10,8 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 - Mainboard rev 3.8, hub rev 1.5, encoder board rev 5.5 and FR4 plate v15 pass the DFM, DFA, DFU and DFC checks on paper. Report with numbers and pictures: `/mnt/project-files/fab/final-pcb-review-v02/`; order files for all four: `/mnt/project-files/fab/final-boards-v02/`.
 - **Rev 3.8 is the mainboard to order.** Rev 3.6 had 96 plated holes cutting into solder pads, and rev 3.7 still had one, at U1's pin 69. All were moved beside the pads; same shape, parts, placement and pin map. ERC and DRC 0 errors, 0 unconnected, parity clean.
-- Not ordered, nothing tested on hardware. JLC's viewer hasn't shown rev 3.8 yet.
+- Confirmed again on 2026-12-25 on the exact order files, and against the shells of case v72, which Tiam approved: no overlap, smallest side gap 0.21 mm (hub). Details: `/mnt/project-files/fab/final-pcb-review-v02/confirmation-case-v72/`.
+- All four are in the JLC cart. Not ordered, nothing tested on hardware.
 
 ### FR4 plate v15: v13 with shorter branches (2026-12-24)
 
