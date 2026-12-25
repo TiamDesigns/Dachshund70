@@ -1,0 +1,150 @@
+{
+ "case": "rev4-v28",
+ "print_files": "v71",
+ "volume_cm3": {
+  "top": 110.48,
+  "bottom": 178.4,
+  "knob": 8.53
+ },
+ "faces": {
+  "top": 1241,
+  "bottom": 1551,
+  "knob": 141
+ },
+ "size_mm": {
+  "top": [
+   366.5,
+   157.7,
+   24.7
+  ]
+ },
+ "height_mm": {
+  "front": 19.0,
+  "back": 27.8,
+  "floor_above_desk": 0.5
+ },
+ "min_wall_mm": {
+  "top": 0.85,
+  "bottom_structural": 0.8,
+  "bottom_icon": 0.35,
+  "screen_lip": 1.7
+ },
+ "play_mm": {
+  "side": 0.49,
+  "front_back": 0.4
+ },
+ "trapped_resin_cm3_joint_down": {
+  "top": 0.0,
+  "bottom": 1.8
+ },
+ "screws": {
+  "M3x6_countersunk_case": 8,
+  "M3x6_pan_hub": 2,
+  "M2x5_encoder": 2,
+  "M2.5x10_screen": 4
+ },
+ "inserts_M3x4x3": {
+  "top": 8,
+  "bottom": 2
+ },
+ "strength": [
+  {
+   "load": "bottom rim",
+   "N": 200,
+   "mm": 1.68,
+   "MPa": 17.7
+  },
+  {
+   "load": "floor",
+   "N": 50,
+   "mm": 2.28,
+   "MPa": 21.0
+  },
+  {
+   "load": "twist, open bottom shell",
+   "N": 60,
+   "mm": 13.8,
+   "MPa": 48.4
+  },
+  {
+   "load": "bar between key rows",
+   "N": 30,
+   "mm": 1.92,
+   "MPa": 29.0
+  },
+  {
+   "load": "front bar",
+   "N": 30,
+   "mm": 0.96,
+   "MPa": 14.3
+  },
+  {
+   "load": "strip left of screen, glass ignored",
+   "N": 30,
+   "mm": 2.56,
+   "MPa": 40.7
+  },
+  {
+   "load": "bar between screen and knob, glass ignored",
+   "N": 30,
+   "mm": 1.4,
+   "MPa": 59.7
+  },
+  {
+   "load": "screw boss pull",
+   "N": 250,
+   "mm": 0.03,
+   "MPa": 19.4
+  },
+  {
+   "load": "gasket ledge over USB board",
+   "N": 60,
+   "mm": 2.8,
+   "MPa": 54.0
+  }
+ ],
+ "resin_9600_jlc": {
+  "tensile_MPa": 55,
+  "flexural_MPa": 81,
+  "tensile_modulus_MPa": 3200,
+  "hdt_C": {
+   "0.45MPa": 59,
+   "1.82MPa": 53
+  },
+  "min_wall_mm": 0.8,
+  "source": "https://jlc3dp.com/help/article/photosensitive-9600-resin"
+ },
+ "gasket_walls": {
+  "end_press_mm": {
+   "B1_B6_F1_F6": 0.1,
+   "others": 0.2
+  },
+  "side_press_mm": 0.2,
+  "plate_shift_max_mm": {
+   "side": 0.08,
+   "front_back": 0.07
+  },
+  "hardest_press_mm": {
+   "end": 0.69,
+   "side": 0.54
+  },
+  "sock_shore_A_assumed": 50
+ },
+ "keycap_gap_min_mm": {
+  "left": 0.93,
+  "right": 0.93,
+  "front": 0.92,
+  "back": 0.93
+ },
+ "foam_mm": {
+  "length_uncut": 122,
+  "width_cut": 311,
+  "thickness": 2.8
+ },
+ "touch_percent_4000_kits": {
+  "cap_still": 0,
+  "cap_wobble_0_3": 0.03,
+  "smallest_scale_cap_still": 0,
+  "smallest_scale_cap_wobble_0_3": 0.73
+ }
+}

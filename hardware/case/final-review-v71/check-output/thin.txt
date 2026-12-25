@@ -1,0 +1,2 @@
+v71/Top_Shell_v71.stl samples thinner than 1.0 between near-parallel faces: 61
+61 min 0.85 [176.8, 48.6, 12.8] [177.6, 51.6, 14.2]

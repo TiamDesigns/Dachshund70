@@ -1,0 +1,15 @@
+scale random 4000 kits
+  v70 cap still touch 0.12% smallest -0.02 1% 0.06 | right of the five min -0.02; right of the arrows min 0.25; left column min 0.30; left of the arrow block min 0.45; left of Delete min 0.34; right of Ctrl min 0.47
+  v70 cap wobble up to 0.3 and plate/cap error 0.1 too touch 3.52% smallest -0.31 1% -0.10 | right of the five min -0.31; right of the arrows min -0.00; left column min 0.05; left of the arrow block min 0.13; left of Delete min 0.18; right of Ctrl min 0.19
+  v71 cap still touch 0.00% smallest 0.25 1% 0.35 | right of the five min 0.36; right of the arrows min 0.25; left column min 0.30; left of the arrow block min 0.45; left of Delete min 0.34; right of Ctrl min 0.47
+  v71 cap wobble up to 0.3 and plate/cap error 0.1 too touch 0.03% smallest -0.00 1% 0.15 | right of the five min 0.07; right of the arrows min -0.00; left column min 0.05; left of the arrow block min 0.13; left of Delete min 0.18; right of Ctrl min 0.19
+scale -0.003 4000 kits
+  v70 cap still touch 5.62% smallest -0.08 1% -0.03 | right of the five min -0.08; right of the arrows min 0.24; left column min 0.24; left of the arrow block min 0.99; left of Delete min 1.05; right of Ctrl min 0.44
+  v70 cap wobble up to 0.3 and plate/cap error 0.1 too touch 27.35% smallest -0.38 1% -0.29 | right of the five min -0.38; right of the arrows min -0.07; left column min -0.06; left of the arrow block min 0.68; left of Delete min 0.72; right of Ctrl min 0.14
+  v71 cap still touch 0.00% smallest 0.24 1% 0.27 | right of the five min 0.30; right of the arrows min 0.24; left column min 0.24; left of the arrow block min 0.99; left of Delete min 1.05; right of Ctrl min 0.44
+  v71 cap wobble up to 0.3 and plate/cap error 0.1 too touch 0.73% smallest -0.07 1% 0.01 | right of the five min 0.00; right of the arrows min -0.07; left column min -0.06; left of the arrow block min 0.68; left of Delete min 0.72; right of Ctrl min 0.14
+scale 0.003 4000 kits
+  v70 cap still touch 0.00% smallest 0.32 1% 0.39 | right of the five min 0.71; right of the arrows min 1.14; left column min 1.13; left of the arrow block min 0.41; left of Delete min 0.32; right of Ctrl min 0.94
+  v70 cap wobble up to 0.3 and plate/cap error 0.1 too touch 0.00% smallest 0.01 1% 0.14 | right of the five min 0.39; right of the arrows min 0.83; left column min 0.84; left of the arrow block min 0.09; left of Delete min 0.01; right of Ctrl min 0.65
+  v71 cap still touch 0.00% smallest 0.32 1% 0.39 | right of the five min 1.09; right of the arrows min 1.14; left column min 1.13; left of the arrow block min 0.41; left of Delete min 0.32; right of Ctrl min 0.94
+  v71 cap wobble up to 0.3 and plate/cap error 0.1 too touch 0.00% smallest 0.01 1% 0.14 | right of the five min 0.77; right of the arrows min 0.83; left column min 0.84; left of the arrow block min 0.09; left of Delete min 0.01; right of Ctrl min 0.65

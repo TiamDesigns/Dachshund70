@@ -1,13 +1,18 @@
-# Case v71: draft, do not order yet
+# Case v71 (rev4-v28): print files
 
-The top shell and the plate position changed from v70. The bottom shell and knob have the same shape as v70 under a new name.
+Report: `../dfx-report/Dachshund70-Case-rev4-v28-report-v20.pdf`. Numbers and check output: `../final-review-v71/`. Waiting for Tiam's OK. Nothing has been printed.
 
-- The plate sits 0.38 mm further left, held by the 12 gasket walls. The left bezel edge and the bars between the key groups moved with it, so every keycap gap is 0.92 to 0.94 mm (v70: 0.55 mm beside the screen). The 3.8 mm strips are unchanged.
-- The slope that guides each sock past its end wall is 0.8 mm wide (v70: 0.5), and the side ribs start lower.
-- Foam: tuck the back edge in first, then lower the front. Dropped straight down it catches about 1 mm under the six back sock seats.
+| Upload to JLC3DP | Amount per kit |
+|---|---|
+| `Top_Shell_v71` (.stl or .step) with `Top_Shell_v71_insert_drawing.pdf` | 1, white 9600 resin, 8 inserts M3x4x3 installed |
+| `Bottom_Shell_v71` with `Bottom_Shell_v71_insert_drawing.pdf` | 1, white 9600 resin, 2 inserts M3x4x3 installed |
+| `Encoder_Knob_v71` | 1 |
 
-Passed on these files: closed solids, keycap gaps, way in, screwdriver access, insert walls, shell scale and play.
+Do not upload `Top_Shell_v71_assembly_position.stl`. It is the same shell tilted 4 degrees, for checking the fit.
 
-Still to do: look for slivers and cracks in the new top shell, the CAD validity check outside SolidCraft, strength, front height, cable and foam cut-out clearances with the moved mainboard, a level copy of the top shell for printing, insert drawings, the full assembly file (rev4-v28), pictures and report v20. The Top_Shell_v71 files here are in the assembly position, tilted 4 degrees.
+## Changed from v70
 
-`work-in-progress/` holds the build scripts and check output. `ch71.sh` gives the order, after `open71.py`.
+- Every keycap gap is 0.92 to 0.94 mm (v70: 0.55 mm beside the screen). The plate, the left bezel edge and the bars in the top row sit 0.38 mm further left. The 3.8 mm strips are unchanged.
+- The wall behind the gaskets is flat, without recessed steps. The 12 gasket walls have a 2.3 mm inside radius and a round nose, and a wider slope to guide the socks in.
+- Foam: same size. Tuck the back edge in first, then lower the front.
+- Bottom shell and knob: same shape as v70, new name.
