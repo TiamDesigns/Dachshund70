@@ -1,0 +1,15 @@
+C closing 0.0 [0.0, 0.0, 0.0, 0.0, 0.0]
+  plate gap top 0.70 bottom 1.73 board gap top 0.70 bottom 0.50
+    B1 rests on 33.2 mm2 squeeze 10.10 sock middle u -152.9 end wall/rib press (sock against top shell): [0.674, 0.444, 6.727] plate to wall 0.00
+    B2 rests on 35.5 mm2 squeeze 10.70 sock middle u -96.1 end wall/rib press (sock against top shell): [1.228, 8.216, 0.445] plate to wall 0.00
+    B3 rests on 33.2 mm2 squeeze 10.70 sock middle u -44.4 end wall/rib press (sock against top shell): [1.227, 0.444, 8.215] plate to wall 0.00
+    B4 rests on 35.5 mm2 squeeze 10.70 sock middle u 20.6 end wall/rib press (sock against top shell): [1.228, 8.217, 0.444] plate to wall 0.00
+    B5 rests on 33.2 mm2 squeeze 10.70 sock middle u 63.1 end wall/rib press (sock against top shell): [1.227, 0.444, 8.215] plate to wall 0.00
+    B6 rests on 35.5 mm2 squeeze 10.10 sock middle u 120.1 end wall/rib press (sock against top shell): [0.675, 6.73, 0.445] plate to wall 0.00
+    F1 rests on 33.9 mm2 squeeze 10.09 sock middle u -152.9 end wall/rib press (sock against top shell): [0.658, 0.442, 6.675] plate to wall 0.00
+    F2 rests on 36.2 mm2 squeeze 10.68 sock middle u -96.1 end wall/rib press (sock against top shell): [1.209, 8.158, 0.442] plate to wall 0.00
+    F3 rests on 33.9 mm2 squeeze 10.68 sock middle u -36.9 end wall/rib press (sock against top shell): [1.209, 0.442, 8.157] plate to wall 0.00
+    F4 rests on 36.2 mm2 squeeze 10.68 sock middle u 28.1 end wall/rib press (sock against top shell): [1.209, 8.158, 0.442] plate to wall 0.00
+    F5 rests on 33.9 mm2 squeeze 10.68 sock middle u 82.1 end wall/rib press (sock against top shell): [1.209, 0.442, 8.16] plate to wall 0.00
+    F6 rests on 36.2 mm2 squeeze 10.08 sock middle u 138.9 end wall/rib press (sock against top shell): [0.658, 6.673, 0.442] plate to wall 0.00
+

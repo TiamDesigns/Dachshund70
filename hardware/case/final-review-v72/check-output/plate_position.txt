@@ -1,0 +1,17 @@
+scale -0.3% push (0, 0) moves u 0.02 v 0.00 end press -0.07..0.56 side press 0.38..0.40 end walls touching 8 side ribs touching 12
+scale -0.3% push (10, 0) moves u 0.09 v 0.00 end press -0.14..0.63 side press 0.38..0.40 end walls touching 10 side ribs touching 12
+scale -0.3% push (-10, 0) moves u -0.05 v 0.00 end press -0.12..0.61 side press 0.38..0.40 end walls touching 9 side ribs touching 12
+scale -0.3% push (0, 10) moves u 0.02 v 0.06 end press -0.07..0.56 side press 0.32..0.46 end walls touching 8 side ribs touching 12
+scale -0.3% push (0, -10) moves u 0.02 v -0.06 end press -0.07..0.56 side press 0.33..0.45 end walls touching 8 side ribs touching 12
+scale +0.0% push (0, 0) moves u -0.00 v 0.00 end press 0.10..0.20 side press 0.19..0.20 end walls touching 12 side ribs touching 12
+scale +0.0% push (10, 0) moves u 0.07 v 0.00 end press 0.03..0.27 side press 0.19..0.21 end walls touching 12 side ribs touching 12
+scale +0.0% push (-10, 0) moves u -0.07 v 0.00 end press 0.03..0.27 side press 0.19..0.21 end walls touching 12 side ribs touching 12
+scale +0.0% push (0, 10) moves u -0.00 v 0.06 end press 0.09..0.21 side press 0.13..0.27 end walls touching 12 side ribs touching 12
+scale +0.0% push (0, -10) moves u -0.00 v -0.06 end press 0.10..0.20 side press 0.13..0.27 end walls touching 12 side ribs touching 12
+scale +0.3% push (0, 0) moves u -0.02 v 0.00 end press -0.35..0.46 side press -0.01..0.02 end walls touching 8 side ribs touching 10
+scale +0.3% push (10, 0) moves u 0.07 v 0.00 end press -0.43..0.55 side press -0.01..0.02 end walls touching 8 side ribs touching 9
+scale +0.3% push (-10, 0) moves u -0.11 v 0.00 end press -0.44..0.56 side press -0.01..0.02 end walls touching 7 side ribs touching 9
+scale +0.3% push (0, 10) moves u -0.02 v 0.18 end press -0.35..0.46 side press -0.20..0.21 end walls touching 8 side ribs touching 6
+scale +0.3% push (0, -10) moves u -0.02 v -0.18 end press -0.35..0.46 side press -0.18..0.20 end walls touching 8 side ribs touching 6
+120 random kits: shift u max 0.08 v max 0.07; hardest end press 0.69, side press 0.54; fewest walls touching 6, ribs 5
+Counter({'other': 1756, 'hub part': 832, 'USB port': 84, 'keycap': 77, 'gasket': 12, 'screw': 8, 'insert': 8, 'foot': 6, 'encoder': 6, 'glass': 2, 'M2 screw': 2, 'plate': 2, 'mainboard': 2, 'knob': 1, 'screen frame': 1, 'screen board': 1, 'encoder board': 1, 'foam': 1, 'pin': 1, 'hub board': 1})

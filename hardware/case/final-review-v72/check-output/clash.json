@@ -1,0 +1,6179 @@
+{
+"boolean_ms": 7256938.211,
+"budget_exceeded": false,
+"budget_s": 420.0,
+"checked": 399,
+"count": 112,
+"interferences": [
+{
+"a": "Encoder_PCB_v55_bare",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 6.39999999999605,
+"b": "Encoder PEC09 pin 1",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+47.50736841939674,
+19.209289704863366
+],
+"min": [
+135.08,
+46.59770682119909,
+17.557382045452403
+]
+},
+"center": [
+135.48000000000002,
+47.052537620297926,
+18.38333587515789
+],
+"intent": "unintended",
+"volume_mm3": 1.0239999999989453
+},
+{
+"a": "Encoder_PCB_v55_bare",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 6.400000000000478,
+"b": "Encoder PEC09 pin 2",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+50.00127854504671,
+19.383680889223708
+],
+"min": [
+135.08,
+49.09161694684814,
+17.73177322981268
+]
+},
+"center": [
+135.48000000000002,
+49.54644774594744,
+18.5577270595182
+],
+"intent": "unintended",
+"volume_mm3": 1.0240000000001284
+},
+{
+"a": "Encoder_PCB_v55_bare",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 6.400000000000514,
+"b": "Encoder PEC09 pin 3",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+52.49518867069669,
+19.55807207358405
+],
+"min": [
+135.08,
+51.58552707249812,
+17.906164414173027
+]
+},
+"center": [
+135.48000000000002,
+52.04035787159742,
+18.732118243878542
+],
+"intent": "unintended",
+"volume_mm3": 1.0240000000001348
+},
+{
+"a": "Screw_M3x6_CSK_F1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.21628726186592,
+"b": "Insert M3x4x3 F1",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-156.69999999999996,
+-64.20369624544657,
+6.16914225998082
+],
+"min": [
+-159.69999999999993,
+-67.40565781745836,
+2.9671806879689813
+]
+},
+"center": [
+-158.1999999999999,
+-65.80467703145244,
+4.568161473974902
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038805054
+},
+{
+"a": "Screw_M3x6_CSK_F2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.216287261866796,
+"b": "Insert M3x4x3 F2",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-48.6,
+-64.20369624544654,
+6.169142259980824
+],
+"min": [
+-51.60000000000003,
+-67.40565781745842,
+2.9671806879689795
+]
+},
+"center": [
+-50.10000000000005,
+-65.80467703145251,
+4.568161473974896
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806449
+},
+{
+"a": "Screw_M3x6_CSK_F3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.21628726186673,
+"b": "Insert M3x4x3 F3",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+59.5,
+-64.20369624544654,
+6.1691422599808226
+],
+"min": [
+56.499999999999964,
+-67.40565781745842,
+2.9671806879689795
+]
+},
+"center": [
+57.99999999999994,
+-65.80467703145258,
+4.568161473974892
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806718
+},
+{
+"a": "Screw_M3x6_CSK_F4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.21628726186645,
+"b": "Insert M3x4x3 F4",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+167.60000000000002,
+-64.20369624544654,
+6.169142259980824
+],
+"min": [
+164.59999999999997,
+-67.40565781745839,
+2.967180687968981
+]
+},
+"center": [
+166.10000000000002,
+-65.80467703145251,
+4.5681614739748975
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806401
+},
+{
+"a": "Screw_M3x6_CSK_R1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.216287261866775,
+"b": "Insert M3x4x3 R1",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-156.69999999999996,
+69.51976469188287,
+15.519997565380821
+],
+"min": [
+-159.7,
+66.31780311987102,
+12.318035993368975
+]
+},
+"center": [
+-158.20000000000007,
+67.9187839058768,
+13.919016779374884
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038807128
+},
+{
+"a": "Screw_M3x6_CSK_R2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.216287261867116,
+"b": "Insert M3x4x3 R2",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-48.6,
+69.5197646918829,
+15.519997565380827
+],
+"min": [
+-51.600000000000044,
+66.31780311987103,
+12.31803599336898
+]
+},
+"center": [
+-50.10000000000008,
+67.91878390587692,
+13.919016779374898
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806718
+},
+{
+"a": "Screw_M3x6_CSK_R3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.216287261867066,
+"b": "Insert M3x4x3 R3",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+59.5,
+69.51976469188291,
+15.519997565380827
+],
+"min": [
+56.49999999999996,
+66.31780311987102,
+12.318035993368975
+]
+},
+"center": [
+57.99999999999985,
+67.91878390587684,
+13.91901677937489
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038807107
+},
+{
+"a": "Screw_M3x6_CSK_R4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.21628726186689,
+"b": "Insert M3x4x3 R4",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+167.60000000000005,
+69.5197646918829,
+15.519997565380825
+],
+"min": [
+164.59999999999997,
+66.31780311987104,
+12.318035993368976
+]
+},
+"center": [
+166.09999999999985,
+67.9187839058769,
+13.9190167793749
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038807015
+},
+{
+"a": "Cable_USB_v48",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 2.5384553018298366,
+"b": "Cable plug USB hub",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+30.176762229086837,
+54.57402612467601,
+9.328037320331491
+],
+"min": [
+29.32098019061062,
+54.134999999999906,
+7.643143426589388
+]
+},
+"center": [
+29.64038819276867,
+54.26539601093512,
+8.438918913584347
+],
+"intent": "unintended",
+"volume_mm3": 0.1582750341842431
+},
+{
+"a": "Cable_USB_v48",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 6.809042271184708,
+"b": "Cable plug USB board end",
+"b_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"bbox": {
+"max": [
+128.9700000000002,
+8.453349314453893,
+8.860000000000001
+],
+"min": [
+128.70999999999998,
+6.28,
+7.031683040832987
+]
+},
+"center": [
+128.84380179234353,
+7.240519229737211,
+7.940460932069083
+],
+"intent": "unintended",
+"volume_mm3": 0.6372073177783245
+},
+{
+"a": "Screw_M2x5_Pan_Encoder_Back",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 41.04490801915025,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+137.7,
+59.01895041159073,
+23.41398025316206
+],
+"min": [
+135.7,
+56.78951031576456,
+19.923649660851048
+]
+},
+"center": [
+136.70000000000002,
+57.578359440592855,
+21.64602784225014
+],
+"intent": "unintended",
+"volume_mm3": 2.4732679039237624
+},
+{
+"a": "Screw_M2x5_Pan_Encoder_Front",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 41.04490801915047,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+137.7,
+42.41948461526725,
+22.25323253005981
+],
+"min": [
+135.7,
+40.190044519441074,
+18.762901937748808
+]
+},
+"center": [
+136.69999999999993,
+41.17441619812024,
+20.49895238800175
+],
+"intent": "unintended",
+"volume_mm3": 2.4732679039235745
+},
+{
+"a": "Insert M3x4x3 F1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.77345431968362,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-156.2,
+-63.72936142155018,
+6.204020496852889
+],
+"min": [
+-160.20000000000002,
+-67.90443984258829,
+3.2810110761044227
+]
+},
+"center": [
+-158.20000000000022,
+-65.8222256829681,
+4.790950171581267
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961071581
+},
+{
+"a": "Insert M3x4x3 F2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.7734543196872,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-48.099999999999994,
+-63.72936142155018,
+6.204020496852889
+],
+"min": [
+-52.10000000000001,
+-67.90443984258832,
+3.2810110761040967
+]
+},
+"center": [
+-50.10000000000037,
+-65.82222568296831,
+4.790950171581251
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961072967
+},
+{
+"a": "Insert M3x4x3 F3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.7734543196873,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+60.000000000000014,
+-63.72936142155016,
+6.204020496852889
+],
+"min": [
+55.99999999999999,
+-67.90443984258829,
+3.28101107610414
+]
+},
+"center": [
+57.99999999999954,
+-65.82222568296827,
+4.790950171581254
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961073095
+},
+{
+"a": "Insert M3x4x3 F4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.77345431968497,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+168.1,
+-63.729361421550166,
+6.204020496852889
+],
+"min": [
+164.1,
+-67.90443984258832,
+3.2810110761044684
+]
+},
+"center": [
+166.09999999999954,
+-65.82222568296812,
+4.790950171581296
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961071532
+},
+{
+"a": "Insert M3x4x3 R1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.77345431968627,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-156.2,
+69.99409951577927,
+15.554875802252885
+],
+"min": [
+-160.20000000000002,
+65.81902109474115,
+12.63186638150392
+]
+},
+"center": [
+-158.2000000000003,
+67.90123525436125,
+14.141805476981258
+],
+"intent": "unintended",
+"volume_mm3": 6.0925959610717735
+},
+{
+"a": "Insert M3x4x3 R2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.773454319687,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-48.099999999999994,
+69.99409951577925,
+15.55487580225289
+],
+"min": [
+-52.10000000000001,
+65.81902109474112,
+12.631866381503936
+]
+},
+"center": [
+-50.10000000000036,
+67.90123525436104,
+14.141805476981245
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961072985
+},
+{
+"a": "Insert M3x4x3 R3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.77345431968772,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+60.000000000000014,
+69.99409951577927,
+15.554875802252885
+],
+"min": [
+55.99999999999999,
+65.81902109474113,
+12.63186638150398
+]
+},
+"center": [
+57.99999999999949,
+67.90123525436108,
+14.141805476981235
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961073672
+},
+{
+"a": "Insert M3x4x3 R4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 66.77345431968554,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+168.1,
+69.99409951577927,
+15.55487580225289
+],
+"min": [
+164.1,
+65.81902109474115,
+12.631866381504256
+]
+},
+"center": [
+166.0999999999997,
+67.90123525436134,
+14.141805476981263
+],
+"intent": "unintended",
+"volume_mm3": 6.092595961071831
+},
+{
+"a": "Insert M3x4x3 H1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.216287261866526,
+"b": "Screw M3x6 button head - hub L",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-28.45,
+59.959999999999994,
+5.500000000000001
+],
+"min": [
+-31.450000000000003,
+56.959999999999994,
+2.499999999999999
+]
+},
+"center": [
+-29.949999999999996,
+58.45999999999997,
+4.000000000000001
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806063
+},
+{
+"a": "Insert M3x4x3 H1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 76.40353333530372,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-27.95,
+60.460000000000015,
+5.500000000000002
+],
+"min": [
+-31.95,
+56.459999999999994,
+2.4999999999999987
+]
+},
+"center": [
+-29.949999999999992,
+58.460000000000015,
+3.999999999999997
+],
+"intent": "unintended",
+"volume_mm3": 7.162831250184572
+},
+{
+"a": "Insert M3x4x3 H2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 56.21628726186651,
+"b": "Screw M3x6 button head - hub R",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+43.05,
+62.459999999999994,
+5.500000000000001
+],
+"min": [
+40.05,
+59.45999999999999,
+2.499999999999999
+]
+},
+"center": [
+41.55,
+60.95999999999998,
+4.000000000000001
+],
+"intent": "unintended",
+"volume_mm3": 6.004526038806225
+},
+{
+"a": "Insert M3x4x3 H2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 76.40353333530368,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+43.550000000000004,
+62.96000000000001,
+5.500000000000002
+],
+"min": [
+39.55,
+58.959999999999994,
+2.499999999999999
+]
+},
+"center": [
+41.55,
+60.95999999999996,
+3.999999999999999
+],
+"intent": "unintended",
+"volume_mm3": 7.162831250184998
+},
+{
+"a": "Hub USB-C to PC",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 2.157522032857781,
+"b": "ref_hub_assembly (5)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+40.2150000121861,
+72.86000000000001,
+7.574890004839572
+],
+"min": [
+33.885,
+72.30999999999999,
+7.195
+]
+},
+"center": [
+37.049999998266564,
+72.58500000000126,
+7.374397848904921
+],
+"intent": "unintended",
+"volume_mm3": 0.16563598305164862
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.06070992492145644,
+"b": "ref_hub_assembly (30)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+40.29425979167837,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+40.1,
+71.76499999999999,
+7.555039370688997
+]
+},
+"center": [
+40.168541444835675,
+71.82499999999999,
+7.580733226409515
+],
+"intent": "unintended",
+"volume_mm3": 0.0005268196243268959
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.14799999999999397,
+"b": "ref_hub_assembly (31)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+39.7,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+39.3,
+71.765,
+7.545
+]
+},
+"center": [
+39.5,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0023999999999998753
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999417,
+"b": "ref_hub_assembly (32)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+38.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+38.7,
+71.765,
+7.545
+]
+},
+"center": [
+38.800000000000004,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998947
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999417,
+"b": "ref_hub_assembly (33)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+38.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+38.2,
+71.765,
+7.545
+]
+},
+"center": [
+38.300000000000004,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.001199999999999895
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999417,
+"b": "ref_hub_assembly (34)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+37.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+37.7,
+71.765,
+7.545
+]
+},
+"center": [
+37.8,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.001199999999999895
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999316,
+"b": "ref_hub_assembly (35)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+37.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+37.2,
+71.765,
+7.545
+]
+},
+"center": [
+37.3,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998952
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999617,
+"b": "ref_hub_assembly (36)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+36.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+36.7,
+71.765,
+7.545
+]
+},
+"center": [
+36.8,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998947
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999331,
+"b": "ref_hub_assembly (37)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+36.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+36.2,
+71.765,
+7.545
+]
+},
+"center": [
+36.3,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998947
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.0799999999999935,
+"b": "ref_hub_assembly (38)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+35.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+35.7,
+71.765,
+7.544999999999999
+]
+},
+"center": [
+35.8,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998947
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999617,
+"b": "ref_hub_assembly (39)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+35.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+35.2,
+71.765,
+7.545
+]
+},
+"center": [
+35.3,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999998947
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.14799999999999117,
+"b": "ref_hub_assembly (40)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+34.8,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+34.4,
+71.765,
+7.545
+]
+},
+"center": [
+34.599999999999994,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.002399999999999832
+},
+{
+"a": "ref_hub_assembly (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.06070992492138551,
+"b": "ref_hub_assembly (41)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+34.0,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+33.80574020832157,
+71.765,
+7.555039370688982
+]
+},
+"center": [
+33.931458555164305,
+71.82499999999999,
+7.580733226409507
+],
+"intent": "unintended",
+"volume_mm3": 0.0005268196243274074
+},
+{
+"a": "Hub USB-C spare port",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 2.1575220328576843,
+"b": "ref_hub_assembly (46)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+19.715000012186113,
+72.86000000000001,
+7.574890004839572
+],
+"min": [
+13.384999999999994,
+72.30999999999999,
+7.195
+]
+},
+"center": [
+16.549999998266532,
+72.58500000000126,
+7.374397848904922
+],
+"intent": "unintended",
+"volume_mm3": 0.16563598305162522
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.06070992492145682,
+"b": "ref_hub_assembly (71)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+19.79425979167837,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+19.6,
+71.765,
+7.555039370688997
+]
+},
+"center": [
+19.668541444835668,
+71.82499999999999,
+7.580733226409515
+],
+"intent": "unintended",
+"volume_mm3": 0.0005268196243268923
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.14799999999999155,
+"b": "ref_hub_assembly (72)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+19.2,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+18.8,
+71.765,
+7.545
+]
+},
+"center": [
+19.0,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0023999999999998324
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999556,
+"b": "ref_hub_assembly (73)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+18.40000000000001,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+18.2,
+71.765,
+7.544999999999999
+]
+},
+"center": [
+18.3,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999164
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999859,
+"b": "ref_hub_assembly (74)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+17.90000000000001,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+17.7,
+71.765,
+7.545
+]
+},
+"center": [
+17.800000000000004,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999802
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999823,
+"b": "ref_hub_assembly (75)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+17.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+17.2,
+71.765,
+7.545
+]
+},
+"center": [
+17.299999999999997,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999164
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999359,
+"b": "ref_hub_assembly (76)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+16.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+16.7,
+71.765,
+7.545
+]
+},
+"center": [
+16.799999999999997,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999168
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999254,
+"b": "ref_hub_assembly (77)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+16.4,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+16.2,
+71.765,
+7.545
+]
+},
+"center": [
+16.299999999999997,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999164
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999599,
+"b": "ref_hub_assembly (78)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+15.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+15.7,
+71.765,
+7.545
+]
+},
+"center": [
+15.8,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999268
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.079999999999999,
+"b": "ref_hub_assembly (79)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+15.40000000000001,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+15.2,
+71.765,
+7.545
+]
+},
+"center": [
+15.300000000000004,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0011999999999999802
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.07999999999999578,
+"b": "ref_hub_assembly (80)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+14.9,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+14.7,
+71.765,
+7.545
+]
+},
+"center": [
+14.8,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.001199999999999927
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.14799999999999344,
+"b": "ref_hub_assembly (81)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+14.30000000000001,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+13.9,
+71.765,
+7.545
+]
+},
+"center": [
+14.100000000000001,
+71.82499999999999,
+7.57
+],
+"intent": "unintended",
+"volume_mm3": 0.0023999999999998432
+},
+{
+"a": "ref_hub_assembly (46)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 0.060709924921378625,
+"b": "ref_hub_assembly (82)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+13.5,
+71.88499999999999,
+7.595000000000001
+],
+"min": [
+13.305740208321605,
+71.765,
+7.55503937068899
+]
+},
+"center": [
+13.431458555164328,
+71.82499999999999,
+7.580733226409514
+],
+"intent": "unintended",
+"volume_mm3": 0.0005268196243269725
+},
+{
+"a": "Encoder PEC09 body",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 4.479999999997886,
+"b": "Encoder PEC09 pin 1",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+47.395748690101584,
+20.206987771022
+],
+"min": [
+135.08,
+46.52794097615,
+19.153618541767095
+]
+},
+"center": [
+135.48000000000002,
+46.961844833126,
+19.68030315639468
+],
+"intent": "unintended",
+"volume_mm3": 0.6399999999994124
+},
+{
+"a": "Encoder PEC09 body",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 4.4799999999986895,
+"b": "Encoder PEC09 pin 2",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+49.88965881575155,
+20.381378955382
+],
+"min": [
+135.08,
+49.0218511018,
+19.328009726127352
+]
+},
+"center": [
+135.48000000000002,
+49.45575495877553,
+19.854694340754808
+],
+"intent": "unintended",
+"volume_mm3": 0.6399999999999414
+},
+{
+"a": "Encoder PEC09 body",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 4.479999999999499,
+"b": "Encoder PEC09 pin 3",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+135.88,
+52.383568941401535,
+20.555770139743
+],
+"min": [
+135.08,
+51.515761227449,
+19.502400910487673
+]
+},
+"center": [
+135.48000000000002,
+51.94966508442551,
+20.029085525115004
+],
+"intent": "unintended",
+"volume_mm3": 0.6399999999997851
+},
+{
+"a": "Gasket sock B1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 97.44501587271125,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-144.87999999999997,
+66.05480168365233,
+22.13569675552811
+],
+"min": [
+-152.88000000000002,
+60.80305355149466,
+18.36135221552935
+]
+},
+"center": [
+-148.73579637469422,
+63.436439661408606,
+21.706626541372366
+],
+"intent": "unintended",
+"volume_mm3": 10.219561886513459
+},
+{
+"a": "Gasket sock B1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 63.47391568220223,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-144.88,
+65.64087414638456,
+17.117886269418303
+],
+"min": [
+-152.0,
+61.15149411781433,
+16.79909413550831
+]
+},
+"center": [
+-148.40371899212178,
+63.41248480254396,
+16.959630056380018
+],
+"intent": "unintended",
+"volume_mm3": 0.15523815910596894
+},
+{
+"a": "Gasket sock B1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.53329039844334,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-144.88,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+-151.38,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+-148.09186981582508,
+63.462130615579,
+19.441971809824473
+],
+"intent": "unintended",
+"volume_mm3": 5.603914928398718
+},
+{
+"a": "Gasket sock B2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.37081968489836,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-88.13,
+66.05480168365236,
+22.13569675552811
+],
+"min": [
+-96.13,
+60.80305355149466,
+18.245835942396948
+]
+},
+"center": [
+-92.04806267966748,
+63.43946253193522,
+21.615678334448628
+],
+"intent": "unintended",
+"volume_mm3": 10.83688435913501
+},
+{
+"a": "Gasket sock B2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 67.9394805518092,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-88.24999999999991,
+65.6408741463847,
+17.117886269418324
+],
+"min": [
+-96.13,
+61.151494117814345,
+16.79909413550831
+]
+},
+"center": [
+-92.34397279323956,
+63.42930948348728,
+16.960806552680353
+],
+"intent": "unintended",
+"volume_mm3": 0.16617235238863765
+},
+{
+"a": "Gasket sock B2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906288,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-89.63,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+-96.13,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+-92.9180935291743,
+63.462107433657756,
+19.441970534440355
+],
+"intent": "unintended",
+"volume_mm3": 5.603993102309037
+},
+{
+"a": "Gasket sock B3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.37087930208469,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-36.379999999999995,
+66.05480168365233,
+22.13569675552811
+],
+"min": [
+-44.380000000000024,
+60.80305355149466,
+18.245835942396848
+]
+},
+"center": [
+-40.461937321039116,
+63.4394625328712,
+21.615678334558464
+],
+"intent": "unintended",
+"volume_mm3": 10.836884362008604
+},
+{
+"a": "Gasket sock B3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 63.473915682202204,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-36.38,
+65.64087414638456,
+17.117886269418303
+],
+"min": [
+-43.5,
+61.15149411781432,
+16.79909413550831
+]
+},
+"center": [
+-39.90371899212176,
+63.412484802543936,
+16.959630056380018
+],
+"intent": "unintended",
+"volume_mm3": 0.15523815910596897
+},
+{
+"a": "Gasket sock B3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.53329039844338,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-36.38,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+-42.88,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+-39.59186981582509,
+63.462130615579,
+19.441971809824473
+],
+"intent": "unintended",
+"volume_mm3": 5.6039149283987175
+},
+{
+"a": "Gasket sock B4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.37081968489706,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+28.620000000000005,
+66.05480168365236,
+22.13569675552811
+],
+"min": [
+20.619999999999997,
+60.80305355149465,
+18.24583594239693
+]
+},
+"center": [
+24.701937320332505,
+63.43946253193516,
+21.615678334448624
+],
+"intent": "unintended",
+"volume_mm3": 10.836884359134945
+},
+{
+"a": "Gasket sock B4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 67.93948055180937,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+28.50000000000006,
+65.64087414638466,
+17.11788626941831
+],
+"min": [
+20.619999999999997,
+61.15149411781434,
+16.79909413550831
+]
+},
+"center": [
+24.406027206760488,
+63.42930948348727,
+16.960806552680353
+],
+"intent": "unintended",
+"volume_mm3": 0.16617235238863398
+},
+{
+"a": "Gasket sock B4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906285,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+27.12,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+20.61999999999999,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+23.831906470825736,
+63.462107433657756,
+19.44197053444035
+],
+"intent": "unintended",
+"volume_mm3": 5.603993102308963
+},
+{
+"a": "Gasket sock B5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.37087930211055,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+71.12,
+66.05480168365237,
+22.13569675552811
+],
+"min": [
+63.11999999999998,
+60.80305355149466,
+18.24583594239609
+]
+},
+"center": [
+67.03806267895844,
+63.439462532871374,
+21.615678334557483
+],
+"intent": "unintended",
+"volume_mm3": 10.83688436201584
+},
+{
+"a": "Gasket sock B5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 63.47391568220232,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+71.12,
+65.64087414638455,
+17.117886269418303
+],
+"min": [
+64.0,
+61.151494117814316,
+16.79909413550831
+]
+},
+"center": [
+67.59628100787823,
+63.41248480254394,
+16.959630056380018
+],
+"intent": "unintended",
+"volume_mm3": 0.15523815910596986
+},
+{
+"a": "Gasket sock B5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.53329039844311,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+71.12,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+64.62,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+67.9081301841749,
+63.462130615579,
+19.44197180982447
+],
+"intent": "unintended",
+"volume_mm3": 5.603914928398711
+},
+{
+"a": "Gasket sock B6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 97.44500236025407,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+128.12,
+66.05480168365236,
+22.13569675552811
+],
+"min": [
+120.12000000000002,
+60.80305355149465,
+18.36135221552866
+]
+},
+"center": [
+123.97579637484536,
+63.43643966050345,
+21.706626541250007
+],
+"intent": "unintended",
+"volume_mm3": 10.219561886434743
+},
+{
+"a": "Gasket sock B6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 67.93948055180911,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+128.0000000000002,
+65.6408741463848,
+17.117886269418324
+],
+"min": [
+120.12,
+61.15149411781434,
+16.79909413550831
+]
+},
+"center": [
+123.90602720676046,
+63.429309483487295,
+16.960806552680353
+],
+"intent": "unintended",
+"volume_mm3": 0.16617235238863878
+},
+{
+"a": "Gasket sock B6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906278,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+126.62000000000002,
+64.91697617568062,
+20.31284870236998
+],
+"min": [
+120.12,
+62.01846455959949,
+18.611208859994093
+]
+},
+"center": [
+123.33190647082571,
+63.462107433657756,
+19.441970534440355
+],
+"intent": "unintended",
+"volume_mm3": 5.603993102308964
+},
+{
+"a": "Gasket sock F1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 97.44398998622722,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-144.88,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+-152.88000000000002,
+-66.78538847673683,
+9.090716854934533
+]
+},
+"center": [
+-148.73577996874542,
+-64.39415856887776,
+12.767840345078392
+],
+"intent": "unintended",
+"volume_mm3": 10.21951716997905
+},
+{
+"a": "Gasket sock F1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 64.89889566981445,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-144.88,
+-61.44878585671702,
+8.230911514416738
+],
+"min": [
+-152.0,
+-66.03792229031318,
+7.905143733132334
+]
+},
+"center": [
+-148.40451643457413,
+-63.759683003496754,
+8.066885793758477
+],
+"intent": "unintended",
+"volume_mm3": 0.15872691500711736
+},
+{
+"a": "Gasket sock F1",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.53329039844162,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-144.88,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+-151.38,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+-148.0918698158251,
+-64.12631141265244,
+10.520118817950848
+],
+"intent": "unintended",
+"volume_mm3": 5.603914928397695
+},
+{
+"a": "Gasket sock F2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.36761098472314,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-88.13,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+-96.13,
+-66.78538847673683,
+9.090716854934291
+]
+},
+"center": [
+-92.04812283294373,
+-64.38451298782516,
+12.677354023685558
+],
+"intent": "unintended",
+"volume_mm3": 10.836696934095004
+},
+{
+"a": "Gasket sock F2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 69.32612820033142,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-88.25,
+-61.44878585671702,
+8.23091151441674
+],
+"min": [
+-96.13,
+-66.03792229031318,
+7.905143733132334
+]
+},
+"center": [
+-92.35039882975214,
+-63.77182199169808,
+8.066036953013333
+],
+"intent": "unintended",
+"volume_mm3": 0.16956801833595098
+},
+{
+"a": "Gasket sock F2",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906193,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-89.63,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+-96.13,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+-92.91809352917427,
+-64.12633459457369,
+10.52011754256673
+],
+"intent": "unintended",
+"volume_mm3": 5.603993102308011
+},
+{
+"a": "Gasket sock F3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.36752057728867,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+-28.880000000000003,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+-36.88000000000003,
+-66.78538847673683,
+9.090716854934529
+]
+},
+"center": [
+-32.961877166179214,
+-64.38451298704443,
+12.677354023704602
+],
+"intent": "unintended",
+"volume_mm3": 10.836696929820414
+},
+{
+"a": "Gasket sock F3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 64.89889566981437,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+-28.880000000000003,
+-61.44878585671702,
+8.230911514416736
+],
+"min": [
+-36.0,
+-66.03792229031318,
+7.905143733132334
+]
+},
+"center": [
+-32.40451643457413,
+-63.7596830034968,
+8.066885793758473
+],
+"intent": "unintended",
+"volume_mm3": 0.15872691500710434
+},
+{
+"a": "Gasket sock F3",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.533290398441,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+-28.879999999999995,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+-35.38,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+-32.091869815825106,
+-64.12631141265243,
+10.520118817950848
+],
+"intent": "unintended",
+"volume_mm3": 5.60391492839767
+},
+{
+"a": "Gasket sock F4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.36761098471904,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+36.12000000000002,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+28.119999999999987,
+-66.78538847673683,
+9.090716854934564
+]
+},
+"center": [
+32.201877167055784,
+-64.384512987825,
+12.677354023685762
+],
+"intent": "unintended",
+"volume_mm3": 10.836696934093174
+},
+{
+"a": "Gasket sock F4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 69.32612820033155,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+36.00000000000001,
+-61.44878585671702,
+8.230911514416743
+],
+"min": [
+28.119999999999994,
+-66.03792229031318,
+7.905143733132335
+]
+},
+"center": [
+31.89960117024788,
+-63.771821991698175,
+8.066036953013333
+],
+"intent": "unintended",
+"volume_mm3": 0.16956801833595236
+},
+{
+"a": "Gasket sock F4",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906196,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+34.62,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+28.119999999999997,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+31.331906470825725,
+-64.12633459457368,
+10.52011754256673
+],
+"intent": "unintended",
+"volume_mm3": 5.603993102308038
+},
+{
+"a": "Gasket sock F5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 102.36752057729878,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+90.12,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+82.12,
+-66.78538847673683,
+9.09071685493445
+]
+},
+"center": [
+86.03812283382078,
+-64.38451298704439,
+12.677354023704599
+],
+"intent": "unintended",
+"volume_mm3": 10.836696929819905
+},
+{
+"a": "Gasket sock F5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 64.89889566981456,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+90.12,
+-61.44878585671702,
+8.230911514416736
+],
+"min": [
+82.99999999999999,
+-66.03792229031318,
+7.905143733132334
+]
+},
+"center": [
+86.59548356542588,
+-63.759683003496754,
+8.066885793758477
+],
+"intent": "unintended",
+"volume_mm3": 0.1587269150071167
+},
+{
+"a": "Gasket sock F5",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.5332903984412,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+90.12,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+83.62,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+86.90813018417487,
+-64.12631141265244,
+10.520118817950848
+],
+"intent": "unintended",
+"volume_mm3": 5.603914928397705
+},
+{
+"a": "Gasket sock F6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 97.4440245108148,
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"bbox": {
+"max": [
+146.87,
+-61.78012212703391,
+13.213843763654411
+],
+"min": [
+138.87,
+-66.78538847673683,
+9.090716854934513
+]
+},
+"center": [
+142.72577996866406,
+-64.39415856962357,
+12.767840345097545
+],
+"intent": "unintended",
+"volume_mm3": 10.219517171140156
+},
+{
+"a": "Gasket sock F6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 69.32612820033141,
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"bbox": {
+"max": [
+146.75000000000003,
+-61.44878585671702,
+8.23091151441674
+],
+"min": [
+138.87,
+-66.03792229031318,
+7.905143733132335
+]
+},
+"center": [
+142.64960117024785,
+-63.77182199169808,
+8.066036953013333
+],
+"intent": "unintended",
+"volume_mm3": 0.16956801833595156
+},
+{
+"a": "Gasket sock F6",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 91.56317501906202,
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"bbox": {
+"max": [
+145.37,
+-62.67146585255089,
+11.390995710496355
+],
+"min": [
+138.87,
+-65.56997746863202,
+9.689355868120469
+]
+},
+"center": [
+142.08190647082574,
+-64.12633459457369,
+10.520117542566728
+],
+"intent": "unintended",
+"volume_mm3": 5.6039931023080225
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.9632521819070503,
+"b": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+118.21,
+18.878032444727545,
+14.15389607310998
+],
+"min": [
+116.61,
+18.750125141998776,
+13.572842218403535
+]
+},
+"center": [
+117.41,
+18.82962258704243,
+13.867767437671022
+],
+"intent": "unintended",
+"volume_mm3": 0.03614799446129707
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.9632521819070383,
+"b": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+99.52999999999997,
+18.87803244472755,
+14.153896073109982
+],
+"min": [
+97.92999999999999,
+18.750125141998794,
+13.57284221840354
+]
+},
+"center": [
+98.72999999999999,
+18.829622587042433,
+13.867767437671025
+],
+"intent": "unintended",
+"volume_mm3": 0.03614799446130259
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.400281494865364,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+121.91000000000004,
+34.40163541234651,
+12.08230008667752
+],
+"min": [
+118.10999999999999,
+15.641855397134151,
+10.371067570578065
+]
+},
+"center": [
+120.01525560131645,
+21.321533213053467,
+11.32897042040755
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665058494155
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.400210771090684,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+98.03,
+34.4016354123479,
+12.082300821472087
+],
+"min": [
+94.22999999999996,
+15.641855397134151,
+10.371067570578065
+]
+},
+"center": [
+96.12474439418513,
+21.321533211399895,
+11.328970420393182
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665063532302
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.9632521819074087,
+"b": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-127.05900000000001,
+-38.13275302762136,
+10.167313598633271
+],
+"min": [
+-128.65900000000002,
+-38.26066033035017,
+9.586259743926732
+]
+},
+"center": [
+-127.85900000000001,
+-38.181162885306506,
+9.881184963194256
+],
+"intent": "unintended",
+"volume_mm3": 0.036147994461310305
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.963252181907406,
+"b": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-145.739,
+-38.13275302762137,
+10.167313598633278
+],
+"min": [
+-147.339,
+-38.260660330350156,
+9.586259743926734
+]
+},
+"center": [
+-146.53900000000002,
+-38.1811628853065,
+9.881184963194258
+],
+"intent": "unintended",
+"volume_mm3": 0.036147994461313226
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.40028149486492,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+-123.35900000000001,
+-22.60915006000244,
+8.095717612200815
+],
+"min": [
+-127.15900000000002,
+-41.368930075214784,
+6.3844850961013035
+]
+},
+"center": [
+-125.25374439868384,
+-35.68925225929585,
+7.342387945930781
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665058493067
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.40021077108825,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+-147.23899999999998,
+-22.609150060001046,
+8.095718346995344
+],
+"min": [
+-151.03900000000002,
+-41.368930075214784,
+6.384485096101306
+]
+},
+"center": [
+-149.14425560581452,
+-35.68925226094821,
+7.3423879459164665
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665063532107
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.9632521819073556,
+"b": "Stabilizer_Cherry_MX_2u_cp (3)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+115.82900000000002,
+-19.129157870171536,
+11.496174423458879
+],
+"min": [
+114.229,
+-19.25706517290054,
+10.915120568751691
+]
+},
+"center": [
+115.02900000000007,
+-19.177567727856754,
+11.210045788019563
+],
+"intent": "unintended",
+"volume_mm3": 0.036147994461437905
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.9632521819071864,
+"b": "Stabilizer_Cherry_MX_2u_cp (5)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+97.14900000000002,
+-19.129157870171735,
+11.496174423458807
+],
+"min": [
+95.549,
+-19.257065172900514,
+10.91512056875232
+]
+},
+"center": [
+96.34900000000006,
+-19.177567727856868,
+11.210045788019855
+],
+"intent": "unintended",
+"volume_mm3": 0.03614799446130902
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (3)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.400281494864373,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+119.52900000000002,
+-3.6055549025528038,
+9.424578437026353
+],
+"min": [
+115.729,
+-22.365334917765146,
+7.713345920926889
+]
+},
+"center": [
+117.63425560131608,
+-16.68565710184788,
+8.671248770756293
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665058492523
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.400210771090446,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+95.64900000000007,
+-3.6055549025514066,
+9.424579171820902
+],
+"min": [
+91.849,
+-22.365334917765146,
+7.713345920926889
+]
+},
+"center": [
+93.74374439418524,
+-16.6856571035024,
+8.671248770741876
+],
+"intent": "unintended",
+"volume_mm3": 1.5050665063528972
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.2212084760053876,
+"b": "Stabilizer_Cherry_MX_6_25u_cp (3)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+20.53899999999999,
+-57.166868930101,
+8.7162669960185
+],
+"min": [
+18.938999999999986,
+-57.24022818458139,
+8.347019343249356
+]
+},
+"center": [
+19.738999999999987,
+-57.19510379774217,
+8.533377370464061
+],
+"intent": "unintended",
+"volume_mm3": 0.009034085545737522
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 1.221208476005459,
+"b": "Stabilizer_Cherry_MX_6_25u_cp (5)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"bbox": {
+"max": [
+-74.261,
+-57.166868930100954,
+8.716266996018732
+],
+"min": [
+-75.86100000000002,
+-57.24022818458145,
+8.347019343249174
+]
+},
+"center": [
+-75.06100000000002,
+-57.19510379774214,
+8.533377370464063
+],
+"intent": "unintended",
+"volume_mm3": 0.009034085545766377
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (3)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.497780331626405,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+24.238999999999994,
+-41.61274521745212,
+6.780017194885848
+],
+"min": [
+20.43899999999999,
+-60.37252523266446,
+5.055624271275713
+]
+},
+"center": [
+22.23821843872473,
+-54.723870995437046,
+6.016622444093232
+],
+"intent": "unintended",
+"volume_mm3": 1.5213249230499455
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (5)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"area_mm2": 18.4976591858724,
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"bbox": {
+"max": [
+-75.76099999999998,
+-41.61274521745074,
+6.780017077431547
+],
+"min": [
+-79.561,
+-60.37252523266446,
+5.055624271275709
+]
+},
+"center": [
+-77.56021844446221,
+-54.723870971393865,
+6.016622444302563
+],
+"intent": "unintended",
+"volume_mm3": 1.5213249157403537
+},
+{
+"a": "Screen standoff 1",
+"a_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"area_mm2": 36.44247478164168,
+"b": "Screw M2.5x10 screen 1",
+"b_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"bbox": {
+"max": [
+135.25,
+-25.763631943877236,
+11.862556741086303
+],
+"min": [
+132.74999999999997,
+-28.494016515519398,
+8.306423426345187
+]
+},
+"center": [
+134.0,
+-27.12882422969832,
+10.084490083715744
+],
+"intent": "unintended",
+"volume_mm3": 16.640623586983562
+},
+{
+"a": "Screen standoff 2",
+"a_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"area_mm2": 36.44247478164172,
+"b": "Screw M2.5x10 screen 2",
+"b_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"bbox": {
+"max": [
+135.25,
+34.09021107171222,
+16.047945165733825
+],
+"min": [
+132.75,
+31.35982650007006,
+12.491811850992706
+]
+},
+"center": [
+134.0,
+32.72501878589114,
+14.269878508363263
+],
+"intent": "unintended",
+"volume_mm3": 16.64062358698352
+},
+{
+"a": "Screen standoff 3",
+"a_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"area_mm2": 36.44247478164169,
+"b": "Screw M2.5x10 screen 3",
+"b_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"bbox": {
+"max": [
+176.25000000000003,
+-25.763631943877233,
+11.862556741086303
+],
+"min": [
+173.74999999999997,
+-28.494016515519395,
+8.306423426345185
+]
+},
+"center": [
+175.0,
+-27.12882422969832,
+10.084490083715744
+],
+"intent": "unintended",
+"volume_mm3": 16.64062358698351
+},
+{
+"a": "Screen standoff 4",
+"a_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"area_mm2": 36.44247478164172,
+"b": "Screw M2.5x10 screen 4",
+"b_part": {
+"component": "Screen Waveshare 2.8 (real size)",
+"path": [
+"Screen Waveshare 2.8 (real size):1"
+],
+"path_ids": [
+59
+]
+},
+"bbox": {
+"max": [
+176.25000000000003,
+34.09021107171222,
+16.04794516573383
+],
+"min": [
+173.74999999999997,
+31.359826500070056,
+12.491811850992706
+]
+},
+"center": [
+175.0,
+32.72501878589114,
+14.269878508363265
+],
+"intent": "unintended",
+"volume_mm3": 16.640623586983526
+}
+],
+"ms": 358975.065,
+"pairs_below_threshold": 0,
+"pairs_candidate": 1406,
+"pairs_cleared": 858,
+"pairs_excluded": 1,
+"pairs_intersected": 494,
+"pairs_not_checked": 0,
+"skipped_pairs": 0,
+"slowest": [
+{
+"a": "Top_Shell_v72",
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"boolean_ms": 260264.466,
+"ms": 260264.479,
+"tessellate_ms": 0.0
+},
+{
+"a": "Bottom_Shell_v72",
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"boolean_ms": 213277.38,
+"ms": 213277.411,
+"tessellate_ms": 0.0
+},
+{
+"a": "Top_Shell_v72",
+"b": "Bottom_Shell_v72",
+"boolean_ms": 161016.655,
+"ms": 161016.672,
+"tessellate_ms": 0.0
+},
+{
+"a": "Keycap SW600 1.25u",
+"b": "Top_Shell_v72",
+"boolean_ms": 125343.136,
+"ms": 125343.145,
+"tessellate_ms": 0.0
+},
+{
+"a": "Keycap SW611 1.25u",
+"b": "Top_Shell_v72",
+"boolean_ms": 121516.835,
+"ms": 121516.846,
+"tessellate_ms": 0.0
+},
+{
+"a": "mb36: Dachshund70-Wired_PCB",
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"boolean_ms": 119507.965,
+"ms": 119507.972,
+"tessellate_ms": 0.0
+},
+{
+"a": "Keycap SW500 2.25u",
+"b": "Top_Shell_v72",
+"boolean_ms": 113794.992,
+"ms": 113795.001,
+"tessellate_ms": 0.0
+},
+{
+"a": "Keycap SW413 2.25u",
+"b": "Top_Shell_v72",
+"boolean_ms": 111872.086,
+"ms": 111872.101,
+"tessellate_ms": 0.0
+}
+],
+"tessellate_ms": 0.0,
+"threads": 32,
+"truncated": false,
+"unchecked": [
+{
+"a": "Cable_SCREEN_v71",
+"a_part": {
+"component": "Cable_SCREEN_v71",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Cable_SCREEN_v71:1"
+],
+"path_ids": [
+59,
+90
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Cable_KNOB_v72",
+"a_part": {
+"component": "Cable_KNOB_v72",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Cable_KNOB_v72:1"
+],
+"path_ids": [
+59,
+93
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_1",
+"a_part": {
+"component": "Screen_picture_1",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_1:1"
+],
+"path_ids": [
+59,
+96
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_2",
+"a_part": {
+"component": "Screen_picture_2",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_2:1"
+],
+"path_ids": [
+59,
+99
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_3",
+"a_part": {
+"component": "Screen_picture_3",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_3:1"
+],
+"path_ids": [
+59,
+102
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_4",
+"a_part": {
+"component": "Screen_picture_4",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_4:1"
+],
+"path_ids": [
+59,
+105
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_5",
+"a_part": {
+"component": "Screen_picture_5",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_5:1"
+],
+"path_ids": [
+59,
+108
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Screen_picture_6",
+"a_part": {
+"component": "Screen_picture_6",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Screen_picture_6:1"
+],
+"path_ids": [
+59,
+111
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Dachshund70-Keycap-Legends-v02",
+"a_part": {
+"component": "Dachshund70-Keycap-Legends-v02",
+"path": [
+"Screen Waveshare 2.8 (real size):1",
+"Dachshund70-Keycap-Legends-v02:1"
+],
+"path_ids": [
+59,
+114
+]
+},
+"b": null,
+"b_part": null,
+"reason": "mesh body: not checked"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW213 2u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW213 2u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:3/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW500 2.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (3) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW500 2.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (5) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4) (Mainboard Wired rev 3.2 (all parts):1/Stabilizer_Cherry_MX_2.00u:2/Stabilizer_Cherry_MX_2u_cp:1)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW413 2.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (3)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW413 2.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_2u_cp (5)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_2u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW606 6.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_6_25u_cp",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_6_25u_cp (3)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (2)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Keycap SW606 6.25u",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_6_25u_cp",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Stabilizer_Cherry_MX_6_25u_cp (5)",
+"b_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Top_Shell_v72",
+"b_part": {
+"component": "Top_Shell_v72",
+"path": [
+"Top_Shell_v72:1"
+],
+"path_ids": [
+41
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Bottom_Shell_v72",
+"b_part": {
+"component": "Bottom_Shell_v72",
+"path": [
+"Bottom_Shell_v72:1"
+],
+"path_ids": [
+44
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "mb36: Dachshund70-Wired_PCB",
+"b_part": {
+"component": "mbs",
+"path": [
+"mbs:1"
+],
+"path_ids": [
+53
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+},
+{
+"a": "Stabilizer_Cherry_MX_6_25u_cp (4)",
+"a_part": {
+"component": "parts_v67",
+"path": [
+"parts_v67:1"
+],
+"path_ids": [
+2
+]
+},
+"b": "Dachshund70-Wired-Plate-FR4-v15",
+"b_part": {
+"component": "plate15_seat",
+"path": [
+"plate15_seat:1"
+],
+"path_ids": [
+56
+]
+},
+"reason": "open body: not checked (a surface or open shell encloses no volume, so an overlap cannot be measured)"
+}
+]
+}

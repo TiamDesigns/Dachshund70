@@ -6,9 +6,16 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ## Done
 
+### Resin case rev4-v29 / v72 (cradle for the knob pin, gaskets turned round) (2026-12-25)
+
+- **`hardware/case/Dachshund70-Case-rev4-v29-3dp.sc`; print files, insert drawings, foam guide and pictures in `hardware/case/3dp-quote-v72/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v29-report-v21.pdf`; numbers in `hardware/case/final-review-v72/`.** Waiting for Tiam's OK; nothing ordered or printed. Order both v72 shells together: the v72 bottom does not fit the v71 top.
+- The post under the knob pin ends in a rounded cradle, and the top shell has room for it. The pin's up and down play goes from 0.16 to 0.05 mm (calculated).
+- Tiam found that some gaskets were backwards in the assembly: 6 of 12. Only the assembly file was wrong, not the shells or plate. The drawn encoder cable also went through the mainboard and is redrawn.
+- Clash check on the whole assembly file: no unwanted overlaps (54 pairs with open shapes can't be tested). Fit, way-in, wall, printing and top shell strength checks repeated, with the same limits as v71.
+
 ### Resin case rev4-v28 / v71 (even keycap gaps, cleaner gasket walls) (2026-12-24)
 
-- **`hardware/case/Dachshund70-Case-rev4-v28-3dp.sc`; print files, insert drawings, foam guide and pictures in `hardware/case/3dp-quote-v71/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v28-report-v20.pdf`; numbers in `hardware/case/final-review-v71/`.** Waiting for Tiam's OK; nothing ordered or printed. Do not order v70: with JLC's wall error counted at the bezel edge, a key beside the screen can touch the bezel.
+- **`hardware/case/Dachshund70-Case-rev4-v28-3dp.sc`; print files, insert drawings, foam guide and pictures in `hardware/case/3dp-quote-v71/`; report `hardware/case/dfx-report/Dachshund70-Case-rev4-v28-report-v20.pdf`; numbers in `hardware/case/final-review-v71/`.** Replaced by v72. Do not order v70: with JLC's wall error counted at the bezel edge, a key beside the screen can touch the bezel.
 - The plate, the left bezel edge and the bars between the key groups sit 0.38 mm further left, so every keycap gap is 0.92 to 0.94 mm; the 3.8 mm strips are unchanged. In 4,000 simulated kits none touch; with 0.3 mm of keycap wobble (a rough figure) 0.03 % do, against 3.5 % for v70.
 - The wall behind the gaskets is flat (no recessed steps, 1.3 mm thick) and the 12 gasket walls have a 2.3 mm inside radius. The press on the socks is the same as in v70. Fit, way-in, wall, printing and strength checks passed with the same limits as v70.
 - Foam goes in back edge first. Dropped straight down it catches about 1 mm under the back sock seats. Bottom shell and knob have the same shape as v70.
