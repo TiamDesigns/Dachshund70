@@ -8,7 +8,7 @@ Phase 15 (desktop packaging and auto-update) is done, and with it every phase in
 
 ### JLC cart: mainboard rev 3.8, hub rev 1.5, plate v15, case v69 (2026-12-24)
 
-- **Don't order yet:** case v70 (walls that hold the gasket socks in place) will replace the v69 shells in the cart.
+- **Don't order yet:** the cart still holds the v69 shells and knobs. Case v71 replaces them (v70 is skipped); its files were measured on 2026-12-25 and match v69's insert holes, height and, within 0.5 cm³, volume. The swap needs Tiam at the PC.
 - The cart holds a full set for two keyboards, **not ordered**; Tiam places the orders. Goods US$214.78. Cheapest shipped: two orders (the hub on its own by direct line, a $15 coupon on each) US$254.39, about C$365, or C$308 to 362 after JLCONE's random discount; import tax extra (about C$54), coupons unconfirmed.
 - Rev 3.8's placement, the plate's outline and slots and the shells' volumes were checked in JLC's previews. JLC's placement confirmation is on for the mainboard and the hub.
 - Open: JLC hasn't confirmed inserts in 9600 resin. Measuring the screen first (holes 60 x 41 mm, glass 73.06 x 50.54 mm) is optional: Waveshare's 3D model fits case v69. Not tested on hardware.

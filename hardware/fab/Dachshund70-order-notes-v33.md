@@ -1,6 +1,12 @@
 # Dachshund70 JLC cart, notes v33, 2026-12-24 (two kits, not ordered)
 
-**DON'T ORDER YET (2026-12-24):** case v70 will replace the v69 shells in the cart; it adds walls that keep the gasket socks from slipping off. The boards and the plate stay as they are.
+**DON'T ORDER YET (2026-12-25):** the cart still holds the v69 shells and knobs; case v71 replaces them (skip v70). The boards and the plate stay. The swap needs Tiam at the PC, after Tiam has looked at v71.
+
+**v71 files, measured** (`hardware/case/3dp-quote-v71/`, commit 32c17d5, `claude/project-thread-gpncl2`; copies in project files `fab/wired-build-v13/shells-v71/` and in `build/jlc-v12` on the PC):
+- Top shell 110.48 cm3, 24.71 mm tall, lies level (v69: 111.02). Bottom shell 178.40 cm3 (v69: 178.41). Knob mesh identical to v69's. Bottom shell and knob meshes identical to v70's. Each part is one closed piece.
+- All 10 insert holes are 3.6 mm wide and 5.00 mm deep, at the drawings' positions, with walls and resin beyond as in v69. Drawings: 8 and 2 inserts.
+- Expect about the same price as v69; not quoted yet. Upload `Top_Shell_v71.stl`, not the `_assembly_position` file.
+- Beside the bosses at R1 to R3 the new gasket walls leave notches as narrow as 0.4 to 0.8 mm. They may partly fill with resin; they have no function.
 
 **Nothing is ordered; Tiam places the orders.** Step by step instructions: the Claude Doc "Dachshund70 JLC ordering instructions".
 
